@@ -2,7 +2,7 @@
 
 Visual builder for Discord **Components V2** and **Embeds**. Design containers, sections, buttons, embeds, galleries and more — then send them directly to a channel via Bot Token or Webhook.
 
-**Live demo:** [embed-generator.urugordos.com](https://embed-generator.urugordos.com)
+**Live demo:** [embed-generator.petto.sbs](https://embed-generator.petto.sbs)
 
 ![Discord Component Builder screenshot](https://i.imgur.com/nopTtYP.png)
 
