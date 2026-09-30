@@ -12,22 +12,22 @@
         <text x="-345.236px" y="0px" style="font-family:'Arial-BoldMT', 'Arial', sans-serif;font-weight:700;font-size:52px;fill:white;">Discord Component Builder</text>
     </g>
     <g transform="matrix(1,0,0,1,600,410)">
-        <text x="-300.593px" y="0px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:26px;fill:rgb(181,186,193);">Crea mensajes con Components V2 de forma visual</text>
+        <text x="0px" y="0px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:26px;fill:rgb(181,186,193);text-anchor:middle;">Build Discord Components V2 messages visually</text>
     </g>
     <path d="M490,468L490,496C490,500.415 486.415,504 482,504L318,504C313.585,504 310,500.415 310,496L310,468C310,463.585 313.585,460 318,460L482,460C486.415,460 490,463.585 490,468Z" style="fill:rgb(43,45,49);"/>
     <g transform="matrix(1,0,0,1,400,488)">
-        <text x="-39.863px" y="0px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:18px;fill:rgb(245,196,0);">Bot <tspan x="-8.169px 0.831px 10.841px " y="0px 0px 0px ">Tok</tspan>en</text>
+        <text x="0px" y="0px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:18px;fill:rgb(245,196,0);text-anchor:middle;">Bot Token</text>
     </g>
     <path d="M690,468L690,496C690,500.415 686.415,504 682,504L518,504C513.585,504 510,500.415 510,496L510,468C510,463.585 513.585,460 518,460L682,460C686.415,460 690,463.585 690,468Z" style="fill:rgb(43,45,49);"/>
     <g transform="matrix(1,0,0,1,600,488)">
-        <text x="-37.859px" y="0px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:18px;fill:rgb(245,196,0);">W<tspan x="-21.195px -11.184px " y="0px 0px ">eb</tspan>hook</text>
+        <text x="0px" y="0px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:18px;fill:rgb(245,196,0);text-anchor:middle;">Webhook</text>
     </g>
     <path d="M890,468L890,496C890,500.415 886.415,504 882,504L718,504C713.585,504 710,500.415 710,496L710,468C710,463.585 713.585,460 718,460L882,460C886.415,460 890,463.585 890,468Z" style="fill:rgb(43,45,49);"/>
     <g transform="matrix(1,0,0,1,800,488)">
-        <text x="-48.015px" y="0px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:18px;fill:rgb(245,196,0);">Preview live</text>
+        <text x="0px" y="0px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:18px;fill:rgb(245,196,0);text-anchor:middle;">Live preview</text>
     </g>
     <g transform="matrix(1,0,0,1,600,580)">
-        <text x="-170.587px" y="0px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:18px;fill:rgb(78,80,88);">by Liam · embed-generator<tspan x="45.527px 50.528px " y="0px 0px ">.u</tspan>rugordos.com</text>
+        <text x="0px" y="0px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:18px;fill:rgb(78,80,88);text-anchor:middle;">by Liam · embed-generator.petto.sbs</text>
     </g>
     <g id="Fondo" transform="matrix(0.256754,0,0,0.256754,-1114.860798,-1513.858555)">
         <use xlink:href="#_Image1" x="6235" y="6398" width="888px" height="516px"/>
