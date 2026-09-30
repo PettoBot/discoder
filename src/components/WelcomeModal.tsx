@@ -3,7 +3,7 @@ import { useT } from '../lib/i18n';
 
 interface Props { onClose: () => void }
 
-export const VERSION = '1.4.0';
+export const VERSION = '1.5.0';
 export const SEEN_KEY = 'dcb_seen_version';
 const PETTO_URL = 'https://petto.sbs';
 

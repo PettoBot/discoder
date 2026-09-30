@@ -9,6 +9,15 @@ type Entry = { version: string; date: string; changes: [string, string][] };
 const CL: Record<string, Entry[]> = {
   es: [
     {
+      version: '1.5.0', date: '2026-09-30',
+      changes: [
+        ['Botón Petto', 'Envía el primer mensaje al dashboard de Petto con un código para compartir. El código viaja en el fragmento de la URL, que el navegador no envía a ningún servidor.'],
+        ['Abrir desde el dashboard', 'Los enlaces con #import=código cargan el mensaje en el builder y muestran un aviso. Los enlaces del formato anterior siguen funcionando.'],
+        ['Importar códigos de Petto', 'Importar acepta un código copiado del dashboard, además del JSON normal.'],
+        ['Un solo mensaje', 'Una plantilla de Petto guarda un mensaje, así que si hay varios se avisa de que solo se envía el primero. Solo pasan el texto, los embeds y los botones de enlace.'],
+      ],
+    },
+    {
       version: '1.4.0', date: '2026-09-30',
       changes: [
         ['Diseño móvil', 'Ambos builders se adaptan al celular: los paneles pasan a pestañas inferiores, los modales salen como hoja desde abajo y los controles son más grandes para tocar.'],
@@ -101,6 +110,15 @@ const CL: Record<string, Entry[]> = {
   ],
   en: [
     {
+      version: '1.5.0', date: '2026-09-30',
+      changes: [
+        ['Petto button', 'Send the first message to the Petto dashboard with a share code. The code travels in the URL fragment, which the browser does not send to any server.'],
+        ['Open from the dashboard', 'Links with #import=code load the message in the builder and show a notice. Links in the old format still work.'],
+        ['Import Petto codes', 'Import accepts a code copied from the dashboard, next to plain JSON.'],
+        ['One message', 'A Petto template holds one message, so with several a notice says only the first is sent. Only the text, embeds and link buttons carry over.'],
+      ],
+    },
+    {
       version: '1.4.0', date: '2026-09-30',
       changes: [
         ['Mobile layout', 'Both builders adapt to phones: panels become bottom tabs, modals open as bottom sheets, and controls are bigger to tap.'],
@@ -192,6 +210,15 @@ const CL: Record<string, Entry[]> = {
     },
   ],
   pt: [
+    {
+      version: '1.5.0', date: '2026-09-30',
+      changes: [
+        ['Botão Petto', 'Envie a primeira mensagem ao dashboard do Petto com um código de compartilhamento. O código viaja no fragmento da URL, que o navegador não envia a nenhum servidor.'],
+        ['Abrir pelo dashboard', 'Links com #import=código carregam a mensagem no builder e mostram um aviso. Os links do formato antigo continuam funcionando.'],
+        ['Importar códigos do Petto', 'Importar aceita um código copiado do dashboard, além do JSON normal.'],
+        ['Uma mensagem', 'Um modelo do Petto guarda uma mensagem, então com várias um aviso diz que só a primeira é enviada. Só passam o texto, os embeds e os botões de link.'],
+      ],
+    },
     {
       version: '1.4.0', date: '2026-09-30',
       changes: [

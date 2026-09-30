@@ -139,6 +139,12 @@ Output goes to `dist/`.
 
 ## Changelog
 
+### v1.5.0 — 2026-09-30
+
+- **Petto button** — Send the first message to the Petto dashboard with a share code that travels in the URL fragment
+- **Open from the dashboard** — `#import=` links load the message in the builder, and Import accepts a code copied from the dashboard
+- **One message** — A Petto template holds one message, so with several only the first is sent
+
 ### v1.4.0 — 2026-09-30
 
 - **Mobile layout** — Both builders adapt to phones: panels become bottom tabs, modals open as bottom sheets, larger touch targets, no iOS input zoom
