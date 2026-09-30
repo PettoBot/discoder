@@ -17,6 +17,10 @@ Because it is a Petto product, using it is covered by Petto's own documents:
 - [Terms of Service](https://petto.sbs/terms)
 - [Privacy Policy](https://petto.sbs/privacy)
 
+**Sending a message to the Petto dashboard**
+
+The Petto button opens `https://petto.sbs/dash/import#import=<code>`. The code is the message encoded in the URL fragment, which browsers never send to a server, so the message stays between your browser and the dashboard. The dashboard lets you pick a server you manage, and nothing is saved until you name the template and confirm. Only the text, the embeds and link buttons carry over, since Petto templates hold one message.
+
 **What happens with your data**
 
 - Your bot token, channel, webhook URLs, templates, and preferences are saved only in your browser (`localStorage`). Clearing your browser data removes them.
@@ -52,6 +56,7 @@ The code stays open source under the [MIT license](LICENSE), and contributions a
 - **State in URL** — share builds via link hash
 - **Export JSON** — download the payload for direct API use
 - **Export PNG** — export the preview as a PNG via print dialog
+- **Petto dashboard link** — the Petto button in the embed builder sends the first message to your Petto dashboard, where you name it and save it as a template. Messages copied from the dashboard (a share code starting with `p1.`) can be pasted into Import, or opened directly through a `#import=` link
 
 ### Editor tools
 

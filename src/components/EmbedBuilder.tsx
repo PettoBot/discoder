@@ -7,6 +7,7 @@ import FormatToolbar from './FormatToolbar';
 import SendHistoryModal, { recordSend } from './SendHistoryModal';
 import TemplatesModal from './TemplatesModal';
 import ImportModal, { type ImportedPayload } from './ImportModal';
+import { decodePettoCode, templateToPayload, payloadToTemplate, pettoImportLink } from '../lib/petto';
 import DiffModal from './DiffModal';
 import WebhookAppearanceModal from './WebhookAppearanceModal';
 
@@ -642,9 +643,41 @@ function MessageSection({msg,onChange,onRemove,onDup,index,total,forceCollapse,d
 
 // ── App ───────────────────────────────────────────────────────────────────────
 
+let openedFromPetto=false;
+
+// A Discord message body as one of the builder's messages. Returns null when there is nothing to show.
+function messageFromPayload(payload:ImportedPayload):DiscordMessage|null{
+  if(!(payload.embeds||payload.content||payload.components))return null;
+  return {
+      _id:uid(),
+      content:payload.content||'',
+      rows:(payload.components||[]).filter((c:any)=>c.type===1&&Array.isArray(c.components)).map((row:any)=>({
+        _id:uid(),
+        buttons:row.components.filter((b:any)=>b.style===5).map((b:any)=>({
+          _id:uid(),label:b.label||'',url:b.url||'',emoji:b.emoji?.name||'',disabled:!!b.disabled,
+        }))
+      })),
+      embeds:(payload.embeds||[]).map((e:any)=>({
+        _id:uid(),
+        color:e.color??null,
+        author_name:e.author?.name||'',author_url:e.author?.url||'',author_icon:e.author?.icon_url||'',
+        title:e.title||'',url:e.url||'',description:e.description||'',
+        fields:(e.fields||[]).map((f:any)=>({_id:uid(),name:f.name||'',value:f.value||'',inline:!!f.inline})),
+        image:e.image?.url||'',thumbnail:e.thumbnail?.url||'',
+        footer_text:e.footer?.text||'',footer_icon:e.footer?.icon_url||'',timestamp:!!e.timestamp,
+      })),
+    };
+}
+
 function loadState():AppState{
   try{
     const h=typeof window!=='undefined'?window.location.hash.slice(1):'';
+    if(h.startsWith('import=')){
+      // A message sent from the Petto dashboard, as a share code.
+      const template=decodePettoCode(decodeURIComponent(h.slice(7)));
+      const message=template?messageFromPayload(templateToPayload(template)):null;
+      if(message){openedFromPetto=true;return {messages:[message]};}
+    }
     if(h){
       const s=decodeState(h) as any;
       if(s?.messages){
@@ -785,30 +818,25 @@ function EmbedBuilderCore(){
   },[]);
 
   const handleImport=useCallback((payload:ImportedPayload)=>{
-    const msgs=payload.embeds||payload.content||payload.components?[{
-      _id:uid(),
-      content:payload.content||'',
-      rows:(payload.components||[]).filter((c:any)=>c.type===1&&Array.isArray(c.components)).map((row:any)=>({
-        _id:uid(),
-        buttons:row.components.filter((b:any)=>b.style===5).map((b:any)=>({
-          _id:uid(),label:b.label||'',url:b.url||'',emoji:b.emoji?.name||'',disabled:!!b.disabled,
-        }))
-      })),
-      embeds:(payload.embeds||[]).map((e:any)=>({
-        _id:uid(),
-        color:e.color??null,
-        author_name:e.author?.name||'',author_url:e.author?.url||'',author_icon:e.author?.icon_url||'',
-        title:e.title||'',url:e.url||'',description:e.description||'',
-        fields:(e.fields||[]).map((f:any)=>({_id:uid(),name:f.name||'',value:f.value||'',inline:!!f.inline})),
-        image:e.image?.url||'',thumbnail:e.thumbnail?.url||'',
-        footer_text:e.footer?.text||'',footer_icon:e.footer?.icon_url||'',timestamp:!!e.timestamp,
-      })),
-    }]:null;
+    const message=messageFromPayload(payload);
+    const msgs=message?[message]:null;
     if(!msgs){addToast(t('import_err'),'err');return;}
     setState({messages:msgs});
     if(payload.username)setWhName(payload.username);
     if(payload.avatar_url)setWhAvatar(payload.avatar_url);
   },[t]);
+
+  // Sends the first enabled message to the Petto dashboard, where it can be saved as a template.
+  const handleSendToPetto=()=>{
+    const enabled=state.messages.filter(m=>!disabledMsgs.has(m._id));
+    const first=enabled[0];
+    const payload=first?serializeMessage(first):null;
+    if(!payload||(!payload.content&&(!payload.embeds||!payload.embeds.length))){addToast(t('eb_no_content'),'err');return;}
+    if(enabled.length>1)addToast(t('petto_multi'),'warn');
+    window.open(pettoImportLink(payloadToTemplate(payload)),'_blank','noopener');
+  };
+
+  useEffect(()=>{if(openedFromPetto){openedFromPetto=false;addToast(t('petto_imported'),'ok');}},[]);
 
   const getErr=(data:any)=>{let h='';if(data.errors){const m=JSON.stringify(data.errors).match(/"message":"([^"]+)"/);if(m)h=` — ${m[1]}`;}return`Error ${data.status??''}${data.code?` (${data.code})`:''}${data.message?': '+data.message:''}${h}`;};
 
@@ -939,6 +967,9 @@ function EmbedBuilderCore(){
         <LangSwitch/>
         <button className="btn-secondary" title={t('copy_link')} onClick={()=>{navigator.clipboard.writeText(window.location.href);addToast(t('copy_link_ok'),'ok');}} style={{padding:'6px 10px',fontSize:12}}>
           <i className="fi fi-sr-link"/>
+        </button>
+        <button className="btn-secondary" title={t('petto_send_title')} onClick={handleSendToPetto} style={{padding:'6px 10px',fontSize:12}}>
+          <i className="fi fi-sr-paper-plane"/> Petto
         </button>
         <button className="btn-secondary" title={t('import_title')} onClick={()=>setImportOpen(true)} style={{padding:'6px 10px',fontSize:12}}>
           <i className="fi fi-sr-upload"/>
