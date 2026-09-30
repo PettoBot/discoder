@@ -16,7 +16,7 @@ type LangContent = {
   welcome: { desc: string; author: string; version: string; news: string; newsItems: string[] };
   step1: StepDef; step2: StepDef; step3: StepDef; step4: StepDef;
   phone: { desc: string; tabs: Item[]; tip: string };
-  petto: { desc: string; tagline: string; items: Item[]; cta: string };
+  petto: { desc: string; tagline: string; items: Item[]; cta: string; legal: string; terms: [label: string, url: string]; privacy: [label: string, url: string] };
   tip: string; warn: string; of: string;
   prev: string; next: string; start: string; done: string; skip: string;
 };
@@ -104,6 +104,9 @@ const CONTENT: Record<string, LangContent> = {
         ['Niveles y comandos', 'Niveles configurables, roles por reacción y comandos personalizados.'],
       ],
       cta: 'Visitar petto.sbs',
+      legal: 'Embed Builder sigue los Términos de servicio y la Política de privacidad de Petto, que publica el Equipo Petto. Tu token, tus webhooks y tus plantillas se guardan solo en tu navegador.',
+      terms: ['Términos de servicio', 'https://petto.sbs/es/terms'],
+      privacy: ['Política de privacidad', 'https://petto.sbs/es/privacy'],
     },
     tip: 'Tip', warn: 'Ojo', of: 'de',
     prev: 'Atrás', next: 'Siguiente', start: 'Empezar', done: 'Listo', skip: 'Saltar',
@@ -190,6 +193,9 @@ const CONTENT: Record<string, LangContent> = {
         ['Levels and commands', 'Customizable leveling, reaction roles and custom commands.'],
       ],
       cta: 'Visit petto.sbs',
+      legal: 'Embed Builder follows the Terms of Service and the Privacy Policy of Petto, published by Petto Team. Your token, webhooks, and templates are saved only in your browser.',
+      terms: ['Terms of Service', 'https://petto.sbs/terms'],
+      privacy: ['Privacy Policy', 'https://petto.sbs/privacy'],
     },
     tip: 'Tip', warn: 'Heads up', of: 'of',
     prev: 'Back', next: 'Next', start: 'Get started', done: 'Done', skip: 'Skip',
@@ -276,6 +282,9 @@ const CONTENT: Record<string, LangContent> = {
         ['Níveis e comandos', 'Níveis configuráveis, cargos por reação e comandos personalizados.'],
       ],
       cta: 'Visitar petto.sbs',
+      legal: 'O Embed Builder segue os Termos de serviço e a Política de privacidade do Petto, publicados pela Equipe Petto. Seu token, seus webhooks e seus modelos ficam salvos só no seu navegador.',
+      terms: ['Termos de serviço', 'https://petto.sbs/pt-br/terms'],
+      privacy: ['Política de privacidade', 'https://petto.sbs/pt-br/privacy'],
     },
     tip: 'Dica', warn: 'Atenção', of: 'de',
     prev: 'Voltar', next: 'Próximo', start: 'Começar', done: 'Concluir', skip: 'Pular',
@@ -381,6 +390,11 @@ export default function WelcomeModal({ onClose }: Props) {
       <div className="tour-quote">{c.petto.tagline}</div>
       <ItemCards items={c.petto.items} />
       <a className="btn-primary tour-link" href={PETTO_URL} target="_blank" rel="noopener noreferrer">{c.petto.cta}</a>
+      <p className="tour-legal">{c.petto.legal}</p>
+      <div className="tour-legal-links">
+        <a href={c.petto.terms[1]} target="_blank" rel="noopener noreferrer">{c.petto.terms[0]}</a>
+        <a href={c.petto.privacy[1]} target="_blank" rel="noopener noreferrer">{c.petto.privacy[0]}</a>
+      </div>
     </div>,
   ];
 

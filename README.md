@@ -8,6 +8,26 @@ Visual builder for Discord **Components V2** and **Embeds**. Design containers, 
 
 ---
 
+## Part of Petto
+
+Embed Builder is a [Petto](https://petto.sbs) product. Since September 30, 2026 it is maintained by Petto Team, and the announcement is on the [Petto blog](https://petto.sbs/blog/embed-builder-joins-petto). It is a web tool, not a bot: you do not add it to a server and it has no commands.
+
+Because it is a Petto product, using it is covered by Petto's own documents:
+
+- [Terms of Service](https://petto.sbs/terms)
+- [Privacy Policy](https://petto.sbs/privacy)
+
+**What happens with your data**
+
+- Your bot token, channel, webhook URLs, templates, and preferences are saved only in your browser (`localStorage`). Clearing your browser data removes them.
+- When you send a message, the server routes in `src/pages/api/` pass your request straight to Discord's API. They have no database and do not store the token, the webhook, or the message.
+- Treat tokens like passwords. Prefer a webhook when you can, never share a token, and reset it in the Discord Developer Portal if you think it leaked.
+- You send messages under Discord's own Terms of Service, and you are responsible for what you send with your credentials.
+
+The code stays open source under the [MIT license](LICENSE), and contributions are welcome through pull requests.
+
+---
+
 ## Features
 
 ### Two builders in one

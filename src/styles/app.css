@@ -381,6 +381,10 @@ small { font-size: 11px; color: var(--text3); }
 .tour-quote { font-size: 15px; font-weight: 600; color: var(--text); padding-left: 12px; border-left: 2px solid var(--accent); }
 .tour-link { display: inline-flex; align-items: center; justify-content: center; width: fit-content; padding: 8px 18px; border-radius: var(--radius); font-size: 13px; font-weight: 600; text-decoration: none; }
 .tour-link:hover { background: var(--accent-h); }
+.tour-legal { font-size: 12px; line-height: 1.5; color: var(--text2); margin: 4px 0 0; }
+.tour-legal-links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; }
+.tour-legal-links a { color: var(--accent); text-decoration: none; }
+.tour-legal-links a:hover { text-decoration: underline; }
 
 /* Phone mock */
 .tour-phone { width: 170px; margin: 0 auto; border: 2px solid var(--bg4); border-radius: 16px; overflow: hidden; background: var(--bg); }
