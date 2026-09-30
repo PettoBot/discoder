@@ -148,7 +148,13 @@ function BuilderCore() {
   const [state, setState]       = useState<BuilderState>(DEFAULT_STATE);
   const [activeMsg, setActiveMsg] = useState(0);
   const [disabledMsgs, setDisabledMsgs] = useState<Set<number>>(new Set());
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelectedRaw] = useState<string | null>(null);
+  const [mobileTab, setMobileTab] = useState<'tree' | 'preview' | 'props'>('tree');
+  const setSelected = useCallback((id: string | null) => {
+    setSelectedRaw(id);
+    // On phones the panels are tabs: jump to the editor when a component is picked
+    if (id && typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches) setMobileTab('props');
+  }, []);
   const [token, setToken]       = useState('');
   const [channelId, setChannelId] = useState('');
   const [webhookUrl, setWebhookUrl] = useState('');
@@ -828,9 +834,9 @@ function BuilderCore() {
         </button>
       </header>
 
-      <div className="app-body">
+      <div className="app-body" data-mtab={mobileTab}>
         {/* ── LEFT ── */}
-        <aside className="panel-left">
+        <aside className="panel-left mp-tree">
           <div className="config-bar">
             {/* Send mode toggle */}
             <div className="send-mode-toggle">
@@ -992,18 +998,27 @@ function BuilderCore() {
         </aside>
 
         {/* ── CENTER ── */}
-        <main ref={previewRef} className="panel-center">
+        <main ref={previewRef} className="panel-center mp-preview">
           <Preview nodes={activeNodes} selected={selected} onSelect={setSelected} botInfo={sendMode==='webhook'&&(whName||whAvatar)?{username:whName||botInfo?.username||'Webhook',avatar:whAvatar||botInfo?.avatar||null}:botInfo} />
         </main>
 
         {/* ── RIGHT ── */}
-        <aside className="panel-right">
+        <aside className="panel-right mp-props">
           <div className="panel-header">{t('panel_props')}</div>
           <div className="panel-body">
             <PropertyEditor node={selectedNode} onChange={handleChange} />
           </div>
         </aside>
       </div>
+
+      {/* Mobile tab bar (hidden on desktop) */}
+      <nav className="mobile-tabs">
+        {([['tree', 'tab_tree', 'box'], ['preview', 'tab_preview', 'eye'], ['props', 'tab_props', 'settings-sliders']] as const).map(([id, label, icon]) => (
+          <button key={id} className={mobileTab === id ? 'active' : ''} onClick={() => setMobileTab(id)}>
+            <Fi name={icon} /> <span>{t(label)}</span>
+          </button>
+        ))}
+      </nav>
 
       {/* Status bar */}
       <div className="status-bar">

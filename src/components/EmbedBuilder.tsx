@@ -374,7 +374,7 @@ function Tex({label,value,onChange,placeholder,rows=3,maxLen}:{label?:string;val
     </div>
   );
 }
-function Row2({children}:{children:React.ReactNode}){return<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{children}</div>;}
+function Row2({children}:{children:React.ReactNode}){return<div className="grid-2">{children}</div>;}
 function Row3({children}:{children:React.ReactNode}){return<div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8}}>{children}</div>;}
 
 function Collapsible({label,icon,children,defaultOpen=false}:{label:string;icon?:string;children:React.ReactNode;defaultOpen?:boolean}){
@@ -678,6 +678,7 @@ function EmbedBuilderCore(){
   const [historyOpen,setHistoryOpen]=useState(false);
   const [templatesOpen,setTemplatesOpen]=useState(false);
   const [importOpen,setImportOpen]=useState(false);
+  const [mobileTab,setMobileTab]=useState<'edit'|'preview'>('edit');
   const [compactAll,setCompactAll]=useState(false);
   const [disabledMsgs,setDisabledMsgs]=useState<Set<string>>(new Set());
   const [diffOpen,setDiffOpen]=useState(false);
@@ -965,9 +966,9 @@ function EmbedBuilderCore(){
         </button>
       </header>
 
-      <div className="app-body">
+      <div className="app-body" data-mtab={mobileTab}>
         {/* Left panel */}
-        <div className="panel-left"style={{width:450}}>
+        <div className="panel-left panel-wide mp-tree">
           {/* Config */}
           <div className="config-bar">
             <div className="send-mode-toggle">
@@ -1048,17 +1049,23 @@ function EmbedBuilderCore(){
         </div>
 
         {/* Preview */}
-        <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:'#313338'}}>
+        <div className="mp-preview" style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:'#313338',minWidth:0}}>
           <div className="panel-header"style={{display:'flex',alignItems:'center',gap:6}}>
             <i className="fi fi-sr-eye"style={{fontSize:10}}/> Preview
           </div>
-          <div style={{flex:1,overflowY:'auto',padding:'12px 28px'}}>
+          <div className="preview-scroll" style={{flex:1,overflowY:'auto',padding:'12px 28px'}}>
             <div ref={previewRef} style={{maxWidth:680,margin:'0 auto'}}>
               {state.messages.map((m,mi)=><MessagePreview key={m._id}msg={m}idx={mi}whName={whName}whAvatar={whAvatar}fetchedInfo={mode==='webhook'?webhookFetchedInfo:botFetchedInfo}/>)}
             </div>
           </div>
         </div>
       </div>
+
+      {/* Mobile tab bar (hidden on desktop) */}
+      <nav className="mobile-tabs">
+        <button className={mobileTab==='edit'?'active':''}onClick={()=>setMobileTab('edit')}><i className="fi fi-sr-pencil"/> <span>{t('tab_edit')}</span></button>
+        <button className={mobileTab==='preview'?'active':''}onClick={()=>setMobileTab('preview')}><i className="fi fi-sr-eye"/> <span>{t('tab_preview')}</span></button>
+      </nav>
 
       {/* Status bar */}
       <div className="status-bar">

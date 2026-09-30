@@ -43,6 +43,7 @@ const T = {
     add_message_btn: 'Nuevo mensaje',
     panel_tree: 'Árbol · Msg {0}',
     panel_props: 'Propiedades',
+    tab_tree: 'Estructura', tab_preview: 'Vista previa', tab_props: 'Propiedades', tab_edit: 'Editor',
     props_empty: 'Selecciona un componente para editarlo.',
     props_editing: 'Editando:',
 
@@ -299,6 +300,7 @@ const T = {
     add_message_btn: 'New message',
     panel_tree: 'Tree · Msg {0}',
     panel_props: 'Properties',
+    tab_tree: 'Structure', tab_preview: 'Preview', tab_props: 'Properties', tab_edit: 'Editor',
     props_empty: 'Select a component to edit its properties.',
     props_editing: 'Editing:',
 
@@ -519,6 +521,7 @@ const T = {
     add_message_btn: 'Nova mensagem',
     panel_tree: 'Árvore · Msg {0}',
     panel_props: 'Propriedades',
+    tab_tree: 'Estrutura', tab_preview: 'Pré-visualização', tab_props: 'Propriedades', tab_edit: 'Editor',
     props_empty: 'Selecione um componente para editar suas propriedades.',
     props_editing: 'Editando:',
 
