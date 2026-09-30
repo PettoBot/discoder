@@ -329,6 +329,68 @@ small { font-size: 11px; color: var(--text3); }
   font-size: 12px; color: var(--text3); line-height: 1.5;
 }
 
+/* ── Tutorial tour ────────────────────────────────────────────────────────── */
+.tour-modal { width: 520px; }
+.tour-header { flex-direction: column; align-items: flex-start; gap: 0; }
+.tour-eyebrow { display: block; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.tour-progress { height: 2px; background: var(--border); flex-shrink: 0; }
+.tour-progress div { height: 100%; background: var(--accent); transition: width .3s ease; }
+.tour-page { animation: tour-in .25s ease; }
+@keyframes tour-in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+.tour-desc, .tour-lead { font-size: 14px; color: var(--text); line-height: 1.55; }
+.tour-mobile-hint { display: none; font-size: 12px; font-weight: 600; color: var(--accent); }
+.tour-mobile-hint::before { content: "→ "; }
+
+.modal-page-dot { border: none; padding: 0; min-height: 0; cursor: pointer; flex-shrink: 0; }
+.modal-page-dot.done { background: var(--text3); }
+.modal-page-dot.active { background: var(--accent); }
+
+/* Schematic map with the highlighted panel */
+.panel-map { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.map-header { display: flex; align-items: center; gap: 6px; background: var(--bg2); border-radius: 6px; padding: 5px 8px; }
+.map-dots { display: flex; gap: 3px; }
+.map-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--bg4); }
+.map-send { font-size: 10px; font-weight: 700; background: var(--bg4); color: var(--text3); border-radius: 5px; padding: 3px 9px; }
+.map-body { display: flex; gap: 6px; height: 76px; }
+.map-block { flex: 1; border-radius: 6px; background: var(--bg2); border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; transition: all .2s; }
+.map-block small { font-size: 10px; font-weight: 700; color: var(--text3); text-align: center; padding: 0 4px; }
+.map-focus { border: 1px solid var(--accent) !important; background: rgba(88,101,242,.14) !important; animation: map-pulse 1.8s ease-in-out infinite; }
+.map-focus small { color: var(--text) !important; }
+.map-send.map-focus { background: var(--accent) !important; color: #fff; }
+@keyframes map-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(88,101,242,.55); } 50% { box-shadow: 0 0 0 5px rgba(88,101,242,0); } }
+.map-here { text-align: center; font-size: 11px; font-weight: 600; color: var(--text3); }
+
+/* Items */
+.tour-items { display: flex; flex-direction: column; gap: 2px; }
+.tour-item { padding: 8px 0 8px 12px; border-left: 2px solid var(--border); animation: tour-in .3s ease both; transition: border-color .15s; }
+.tour-item:hover { border-left-color: var(--accent); }
+.tour-item strong { display: block; font-size: 13px; color: var(--text); }
+.tour-item em { display: block; font-style: normal; font-size: 12px; color: var(--text2); line-height: 1.45; margin-top: 1px; }
+.tour-tip { border-top: 1px solid var(--border); padding-top: 12px; font-size: 12px; line-height: 1.5; color: var(--text2); }
+.tour-tip b { color: var(--accent); margin-right: 4px; }
+.tour-tip-warn b { color: #fcc419; }
+
+/* Welcome */
+.tour-meta { display: flex; gap: 18px; font-size: 12px; color: var(--text3); }
+.tour-meta b { color: var(--text); font-weight: 600; margin-left: 3px; }
+.tour-news { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.tour-news-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text3); }
+.tour-news-item { font-size: 13px; color: var(--text); padding-left: 12px; border-left: 2px solid var(--accent); animation: tour-in .3s ease both; }
+
+/* Petto */
+.tour-quote { font-size: 15px; font-weight: 600; color: var(--text); padding-left: 12px; border-left: 2px solid var(--accent); }
+.tour-link { display: inline-flex; align-items: center; justify-content: center; width: fit-content; padding: 8px 18px; border-radius: var(--radius); font-size: 13px; font-weight: 600; text-decoration: none; }
+.tour-link:hover { background: var(--accent-h); }
+
+/* Phone mock */
+.tour-phone { width: 170px; margin: 0 auto; border: 2px solid var(--bg4); border-radius: 16px; overflow: hidden; background: var(--bg); }
+.tour-phone-screen { height: 56px; background: var(--bg3); }
+.tour-phone-tabs { display: flex; background: var(--bg2); border-top: 1px solid var(--border); }
+.tour-phone-tabs span { flex: 1; text-align: center; padding: 7px 0; font-size: 8px; font-weight: 700; color: var(--text3); border-top: 2px solid transparent; }
+.tour-phone-tabs span.on { color: var(--text); border-top-color: var(--accent); background: rgba(88,101,242,.14); animation: map-pulse 1.8s ease-in-out infinite; }
+@media (max-width: 900px) { .tour-mobile-hint { display: block; } .modal-page-dot { width: 9px; height: 9px; } }
+@media (prefers-reduced-motion: reduce) { .tour-page, .tour-item, .tour-news-item, .map-focus, .tour-phone-tabs span.on { animation: none !important; } }
+
 /* Send mode toggle */
 .send-mode-toggle {
   display: flex; border-radius: var(--radius); overflow: hidden;
@@ -414,6 +476,11 @@ small { font-size: 11px; color: var(--text3); }
   .app-body[data-mtab="edit"] .mp-tree,
   .app-body[data-mtab="props"] .mp-props,
   .app-body[data-mtab="preview"] .mp-preview { display: flex !important; }
+  /* Embed builder: the left column is split in two tabs (setup / messages) */
+  .app-body[data-mtab="setup"] .mp-tree { display: flex !important; }
+  .app-body[data-mtab="setup"] .mp-msgs,
+  .app-body[data-mtab="edit"] .mp-cfg { display: none !important; }
+  .app-body[data-mtab="setup"] .mp-cfg { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; border-bottom: none; }
   .app-body[data-mtab="preview"] .panel-center.mp-preview { display: block !important; }
   .panel-center { padding: 14px 10px; }
   .panel-body { -webkit-overflow-scrolling: touch; padding-bottom: 16px; }
@@ -429,6 +496,8 @@ small { font-size: 11px; color: var(--text3); }
     border-radius: 0; background: transparent; color: var(--text3);
     font-size: 11px; font-weight: 600; border-top: 2px solid transparent;
   }
+  .mobile-tabs button { position: relative; }
+  .tab-dot { position: absolute; top: 7px; left: calc(50% + 10px); width: 8px; height: 8px; border-radius: 50%; background: #ed4245; }
   .mobile-tabs button i { font-size: 17px; line-height: 1; }
   .mobile-tabs button.active { color: #fff; border-top-color: var(--accent); background: rgba(88,101,242,.12); }
 
@@ -441,6 +510,14 @@ small { font-size: 11px; color: var(--text3); }
   .tree-node { min-height: 40px; padding: 6px 8px; }
   .tree-add-opt { padding: 9px 12px; font-size: 13px; }
   .config-bar { padding: 12px; }
+
+  /* Inline-styled controls in the embed builder need !important to grow */
+  .mp-tree input, .mp-tree textarea, .mp-tree select { font-size: 16px !important; padding: 10px !important; }
+  .mp-tree input[type="color"] { padding: 2px !important; height: 40px; width: 48px !important; }
+  .mp-msgs button { min-width: 36px; min-height: 36px; }
+  .mp-msgs .swatch { width: 28px !important; height: 28px !important; border-radius: 6px !important; }
+  .mp-msgs textarea { min-height: 120px !important; }
+  .mp-msgs { padding: 10px 10px 24px !important; }
 
   .status-bar { padding: 4px 10px; gap: 8px; overflow: hidden; white-space: nowrap; }
   .status-bar .msg { overflow: hidden; text-overflow: ellipsis; min-width: 0; }

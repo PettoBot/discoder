@@ -9,6 +9,17 @@ type Entry = { version: string; date: string; changes: [string, string][] };
 const CL: Record<string, Entry[]> = {
   es: [
     {
+      version: '1.4.0', date: '2026-09-30',
+      changes: [
+        ['Diseño móvil', 'Ambos builders se adaptan al celular: los paneles pasan a pestañas inferiores, los modales salen como hoja desde abajo y los controles son más grandes para tocar.'],
+        ['Pestañas en el Embed normal', 'Ajustes (token, webhook, IDs), Mensajes y Vista previa van en pestañas separadas. Un punto rojo avisa si faltan credenciales.'],
+        ['Tutorial renovado', 'Nuevo tutorial con mapa de paneles resaltados, tarjetas con emojis, barra de progreso, atajos de teclado y una página extra para el celular.'],
+        ['Tutorial solo cuando toca', 'La bienvenida aparece una vez por versión en vez de en cada recarga.'],
+        ['Selección por mensaje', 'Activa o desactiva qué mensajes se envían en ambos builders.'],
+        ['Parte de Petto', 'Embed Builder ahora es un producto de Petto (petto.sbs). Nueva página en el tutorial.'],
+      ],
+    },
+    {
       version: '1.3.1', date: '2026-06-17',
       changes: [
         ['Responder mensaje', 'Campo "REPLY TO" en ambos builders: pegá el ID del mensaje a responder y el mensaje se envía como respuesta de Discord. Se oculta al editar.'],
@@ -90,6 +101,17 @@ const CL: Record<string, Entry[]> = {
   ],
   en: [
     {
+      version: '1.4.0', date: '2026-09-30',
+      changes: [
+        ['Mobile layout', 'Both builders adapt to phones: panels become bottom tabs, modals open as bottom sheets, and controls are bigger to tap.'],
+        ['Embed builder tabs', 'Setup (token, webhook, IDs), Messages and Preview live in separate tabs. A red dot warns you when credentials are missing.'],
+        ['Refreshed tutorial', 'New tutorial with a highlighted panel map, emoji cards, a progress bar, keyboard shortcuts and an extra page for phones.'],
+        ['Tutorial only when needed', 'The welcome tour shows once per version instead of on every reload.'],
+        ['Per-message selection', 'Toggle which messages get sent in both builders.'],
+        ['Part of Petto', 'Embed Builder is now a Petto product (petto.sbs). New page in the tutorial.'],
+      ],
+    },
+    {
       version: '1.3.1', date: '2026-06-17',
       changes: [
         ['Reply to message', '"REPLY TO" field in both builders: paste the target message ID and the message is sent as a Discord reply. Hidden when editing.'],
@@ -170,6 +192,17 @@ const CL: Record<string, Entry[]> = {
     },
   ],
   pt: [
+    {
+      version: '1.4.0', date: '2026-09-30',
+      changes: [
+        ['Layout mobile', 'Os dois builders se adaptam ao celular: painéis viram abas inferiores, modais abrem como folha por baixo e os controles são maiores para tocar.'],
+        ['Abas no Embed normal', 'Ajustes (token, webhook, IDs), Mensagens e Pré-visualização ficam em abas separadas. Um ponto vermelho avisa quando faltam credenciais.'],
+        ['Tutorial renovado', 'Novo tutorial com mapa de painéis destacados, cartões com emojis, barra de progresso, atalhos de teclado e uma página extra para celular.'],
+        ['Tutorial só quando preciso', 'A boas-vindas aparece uma vez por versão em vez de a cada recarga.'],
+        ['Seleção por mensagem', 'Ative ou desative quais mensagens são enviadas nos dois builders.'],
+        ['Parte do Petto', 'O Embed Builder agora é um produto do Petto (petto.sbs). Nova página no tutorial.'],
+      ],
+    },
     {
       version: '1.3.1', date: '2026-06-17',
       changes: [

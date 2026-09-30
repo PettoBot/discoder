@@ -114,6 +114,13 @@ Output goes to `dist/`.
 
 ## Changelog
 
+### v1.4.0 — 2026-09-30
+
+- **Mobile layout** — Both builders adapt to phones: panels become bottom tabs, modals open as bottom sheets, larger touch targets, no iOS input zoom
+- **Embed builder tabs** — Setup / Messages / Preview in separate tabs, with a red dot when credentials are missing
+- **Refreshed tutorial** — Highlighted panel map, progress bar, keyboard navigation, a mobile page and a Petto page; shown once per version
+- **Part of Petto** — Embed Builder is now a [Petto](https://petto.sbs) product
+
 ### v1.3.0 — 2026-06-15
 
 - **Embed Builder** — New dedicated builder for embed messages: content, up to 10 embeds with all fields (title, description, author, footer, fields, image, thumbnail, color), link buttons, and webhook/bot modes

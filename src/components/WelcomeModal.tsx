@@ -1,210 +1,319 @@
-import React, { useState } from 'react';
-import { IcBox, IcLayout, IcSend, IcText, IcHelpCircle, IcUser, Fi } from './Icons';
+import React, { useState, useEffect } from 'react';
 import { useT } from '../lib/i18n';
 
 interface Props { onClose: () => void }
 
-const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
+export const SEEN_KEY = 'dcb_seen_version';
+const PETTO_URL = 'https://petto.sbs';
 
-type PageDef = { title: string; subtitle: string; icon: React.ReactNode };
+type Item = [title: string, desc: string];
+type Focus = 'left' | 'center' | 'right' | 'send';
+type StepDef = { desc: string; items: Item[]; tip?: string; mobile: string };
 type LangContent = {
-  pages: PageDef[];
-  welcome: { author: string; contact: string; version: string; desc: React.ReactNode };
-  step1: { badge: string; desc: string; items: [string, string][]; tip: string };
-  step2: { badge: string; desc: string; items: [string, string][] };
-  step3: { badge: string; desc: string; items: [string, string][]; tip: string };
-  step4: { badge: string; desc: React.ReactNode; items: [React.ReactNode, string][]; tip: string };
-  prev: string; next: string; start: string; done: string;
+  map: { left: string; center: string; right: string; send: string; here: string };
+  pages: { title: string; subtitle: string }[];
+  welcome: { desc: string; author: string; version: string; news: string; newsItems: string[] };
+  step1: StepDef; step2: StepDef; step3: StepDef; step4: StepDef;
+  phone: { desc: string; tabs: Item[]; tip: string };
+  petto: { desc: string; tagline: string; items: Item[]; cta: string };
+  tip: string; warn: string; of: string;
+  prev: string; next: string; start: string; done: string; skip: string;
 };
 
 const CONTENT: Record<string, LangContent> = {
   es: {
+    map: { left: 'Estructura', center: 'Vista previa', right: 'Propiedades', send: 'Enviar', here: 'Estás aquí' },
     pages: [
-      { title: 'Discord Component Builder', subtitle: 'Herramienta de componentes V2', icon: <IcBox size={22} /> },
-      { title: 'Paso 1: Agregar componentes',   subtitle: 'Panel izquierdo',             icon: <IcLayout size={22} /> },
-      { title: 'Paso 2: Editar propiedades',    subtitle: 'Panel derecho',               icon: <IcText size={22} /> },
-      { title: 'Paso 3: Preview en tiempo real',subtitle: 'Panel central',               icon: <IcHelpCircle size={22} /> },
-      { title: 'Paso 4: Enviar el mensaje',     subtitle: 'Bot Token o Webhook',         icon: <IcSend size={22} /> },
+      { title: 'Bienvenido', subtitle: 'Discord Component Builder' },
+      { title: 'Arma tu mensaje', subtitle: 'Panel izquierdo' },
+      { title: 'Ajusta cada detalle', subtitle: 'Panel derecho' },
+      { title: 'Míralo en vivo', subtitle: 'Panel central' },
+      { title: 'Envíalo', subtitle: 'Bot Token o Webhook' },
+      { title: 'En el celular', subtitle: 'Pestañas táctiles' },
+      { title: 'Parte de Petto', subtitle: 'Embed Builder ahora es un producto de Petto' },
     ],
     welcome: {
-      author: 'Autor', contact: 'Contacto', version: 'Versión',
-      desc: <>Crea mensajes con <strong style={{ color: '#dbdee1' }}>componentes V2 de Discord</strong> visualmente.<br />Diseña Containers, Secciones, Botones, Galerías y más — sin tocar código.<br />Envía usando tu <strong style={{ color: '#dbdee1' }}>Bot Token</strong> o un <strong style={{ color: '#dbdee1' }}>Webhook</strong>.</>,
+      desc: 'Crea mensajes con componentes V2 de Discord de forma visual: contenedores, botones, galerías y más, sin escribir código. Cuatro pasos y listo.',
+      author: 'Autor', version: 'Versión',
+      news: 'Novedades', newsItems: ['Diseño móvil con pestañas', 'Tutorial renovado', 'Embed Builder ahora es parte de Petto'],
     },
     step1: {
-      badge: 'Panel izquierdo',
-      desc: 'Desde aquí construyes la estructura del mensaje.',
+      desc: 'Aquí construyes la estructura. Toca un bloque para agregarlo.',
       items: [
-        ['Container', 'Bloque principal del mensaje V2. Puede tener color de acento lateral.'],
-        ['Action Row', 'Fila de botones o un select menu. Máx. 5 botones O 1 select.'],
-        ['Texto', 'Texto con markdown de Discord (# heading, **bold**, *italic*, emojis…).'],
-        ['Section', 'Texto acompañado de un thumbnail o botón a la derecha.'],
-        ['Gallery', 'Cuadrícula de hasta 10 imágenes.'],
-        ['Divider', 'Separador horizontal con espaciado configurable.'],
+        ['Container', 'El bloque principal. Puede tener un color de acento al costado.'],
+        ['Action Row', 'Una fila de botones o un select. Máx. 5 botones o 1 select.'],
+        ['Texto', 'Texto con markdown de Discord (# título, **negrita**, emojis).'],
+        ['Section', 'Texto con una miniatura o botón a la derecha.'],
+        ['Gallery', 'Una cuadrícula de hasta 10 imágenes.'],
+        ['Divider', 'Un separador con espaciado configurable.'],
       ],
-      tip: 'Usa el "+" junto a un Container para agregar elementos dentro de él.',
+      tip: 'Usa el "+" junto a un Container para meter elementos dentro de él.',
+      mobile: 'Pestaña Estructura',
     },
     step2: {
-      badge: 'Panel derecho',
-      desc: 'Selecciona cualquier nodo para editar sus propiedades aquí.',
+      desc: 'Toca cualquier elemento y edítalo aquí. En el celular saltas a esta pestaña automáticamente.',
       items: [
-        ['Markdown', '# Heading, **bold**, *italic*, __underline__, ~~tachado~~, `código`, ||spoiler||.'],
-        ['Emojis Unicode', ':campana: :fuego: :corazon: — más de 100 shortcodes incluidos.'],
-        ['Emojis custom', '<:nombre:id> o <a:nombre:id> para animados.'],
-        ['Menciones', '@usuario, @rol, @everyone — se renderizan como chips.'],
-        ['Botones', 'Asigna un Custom ID (obligatorio, excepto tipo Link).'],
-        ['Select menus', 'Tipos: texto, usuarios, roles, menciones o canales.'],
+        ['Markdown', '# Título, **negrita**, *cursiva*, __subrayado__, ~~tachado~~, `código`, ||spoiler||.'],
+        ['Emojis', ':fuego: :corazon: :campana: — más de 100 atajos incluidos.'],
+        ['Emojis custom', '<:nombre:id> o <a:nombre:id> para los animados.'],
+        ['Menciones', '@usuario, @rol, @everyone — se ven como chips.'],
+        ['Botones', 'Necesitan un Custom ID (excepto los de tipo Link).'],
+        ['Select menus', 'De texto, usuarios, roles, menciones o canales.'],
       ],
+      mobile: 'Pestaña Propiedades',
     },
     step3: {
-      badge: 'Panel central',
-      desc: 'Visualiza el mensaje tal como aparecerá en Discord, en tiempo real.',
+      desc: 'Así se verá tu mensaje en Discord, en tiempo real.',
       items: [
-        ['Click para seleccionar', 'Haz clic en cualquier elemento del preview para seleccionarlo.'],
-        ['Bot frame', 'El avatar y nombre del bot se cargan automáticamente con el token.'],
-        ['Markdown live', 'Headings, bold, cursiva, emojis y shortcodes se renderizan al instante.'],
-        ['Outline azul', 'El borde azul indica el componente actualmente seleccionado.'],
+        ['Toca para elegir', 'Toca cualquier parte del preview para seleccionarla.'],
+        ['Marco del bot', 'El avatar y nombre del bot se cargan solos con el token.'],
+        ['Markdown en vivo', 'Títulos, negrita y emojis se ven al instante.'],
+        ['Borde azul', 'Marca el componente que tienes seleccionado.'],
       ],
-      tip: 'El estado se guarda en la URL — puedes copiar el link para compartirlo.',
+      tip: 'Todo se guarda en la URL: copia el link para compartir tu diseño.',
+      mobile: 'Pestaña Vista previa',
     },
     step4: {
-      badge: 'Envío',
-      desc: <>Envía el mensaje usando <strong style={{ color: '#dbdee1' }}>Bot Token</strong> o <strong style={{ color: '#dbdee1' }}>Webhook</strong>.</>,
+      desc: 'Elige cómo enviarlo y presiona el botón verde.',
       items: [
-        [<><Fi name="robot" style={{ marginRight: 4 }} />Bot Token</>, 'Token del bot + Channel ID. El bot publica el mensaje en el canal.'],
-        [<><Fi name="link" style={{ marginRight: 4 }} />Webhook</>, 'Solo la URL del webhook. No necesitas un bot configurado.'],
-        ['Pings ON/OFF', 'Controla si las menciones (@usuario, @rol) generan notificaciones.'],
-        ['Exportar JSON', 'Descarga el JSON para usarlo directamente con la API de Discord.'],
-        ['▶ Enviar', 'Valida los componentes automáticamente antes de enviar.'],
+        ['Bot Token', 'Token del bot + Channel ID. El bot publica en el canal.'],
+        ['Webhook', 'Solo la URL del webhook. No necesitas un bot.'],
+        ['Pings ON/OFF', 'Controla si las menciones generan notificaciones.'],
+        ['Exportar JSON', 'Descarga el JSON para usarlo con la API de Discord.'],
+        ['Enviar', 'Valida los componentes antes de mandarlos.'],
       ],
-      tip: 'Los Action Rows no pueden mezclar botones y select menus — el builder lo valida antes de enviar.',
+      tip: 'Los Action Rows no pueden mezclar botones y selects. Te avisamos antes de enviar.',
+      mobile: 'Botón verde Enviar, arriba a la derecha',
     },
-    prev: '← Anterior', next: 'Siguiente →', start: 'Ver tutorial →', done: '¡Listo! ✓',
+    phone: {
+      desc: 'En pantallas pequeñas los paneles se convierten en pestañas abajo, una cosa a la vez.',
+      tabs: [
+        ['Estructura', 'Agrega y ordena componentes.'],
+        ['Vista previa', 'Mira cómo queda.'],
+        ['Propiedades', 'Se abre sola al tocar un componente.'],
+      ],
+      tip: 'En el Embed normal las pestañas son Ajustes, Mensajes y Vista previa. Un punto rojo avisa si faltan credenciales.',
+    },
+    petto: {
+      desc: 'Embed Builder ahora es un producto de Petto, el bot de Discord que junta lo que tu servidor necesita en un solo lugar.',
+      tagline: 'Un bot, no ocho pestañas de administración abiertas.',
+      items: [
+        ['Moderación', 'Casos con búsqueda y expiración automática.'],
+        ['Tickets y sorteos', 'Tickets con transcripts y sorteos con multiplicadores por rol.'],
+        ['Niveles y comandos', 'Niveles configurables, roles por reacción y comandos personalizados.'],
+      ],
+      cta: 'Visitar petto.sbs',
+    },
+    tip: 'Tip', warn: 'Ojo', of: 'de',
+    prev: 'Atrás', next: 'Siguiente', start: 'Empezar', done: 'Listo', skip: 'Saltar',
   },
   en: {
+    map: { left: 'Structure', center: 'Preview', right: 'Properties', send: 'Send', here: 'You are here' },
     pages: [
-      { title: 'Discord Component Builder', subtitle: 'Components V2 tool',   icon: <IcBox size={22} /> },
-      { title: 'Step 1: Add components',    subtitle: 'Left panel',            icon: <IcLayout size={22} /> },
-      { title: 'Step 2: Edit properties',   subtitle: 'Right panel',           icon: <IcText size={22} /> },
-      { title: 'Step 3: Live preview',      subtitle: 'Center panel',          icon: <IcHelpCircle size={22} /> },
-      { title: 'Step 4: Send the message',  subtitle: 'Bot Token or Webhook',  icon: <IcSend size={22} /> },
+      { title: 'Welcome', subtitle: 'Discord Component Builder' },
+      { title: 'Build your message', subtitle: 'Left panel' },
+      { title: 'Fine-tune everything', subtitle: 'Right panel' },
+      { title: 'Watch it live', subtitle: 'Center panel' },
+      { title: 'Send it', subtitle: 'Bot Token or Webhook' },
+      { title: 'On your phone', subtitle: 'Touch-friendly tabs' },
+      { title: 'Part of Petto', subtitle: 'Embed Builder is now a Petto product' },
     ],
     welcome: {
-      author: 'Author', contact: 'Contact', version: 'Version',
-      desc: <>Build messages with <strong style={{ color: '#dbdee1' }}>Discord Components V2</strong> visually.<br />Design Containers, Sections, Buttons, Galleries and more — no code needed.<br />Send using your <strong style={{ color: '#dbdee1' }}>Bot Token</strong> or a <strong style={{ color: '#dbdee1' }}>Webhook</strong>.</>,
+      desc: 'Build Discord Components V2 messages visually: containers, buttons, galleries and more, with no code. Four steps and you are done.',
+      author: 'Author', version: 'Version',
+      news: "What's new", newsItems: ['Mobile layout with tabs', 'Refreshed tutorial', 'Embed Builder is now part of Petto'],
     },
     step1: {
-      badge: 'Left panel',
-      desc: 'Build the message structure from here.',
+      desc: 'Build the structure here. Tap a block to add it.',
       items: [
-        ['Container', 'Main block of a V2 message. Can have a lateral accent color.'],
-        ['Action Row', 'Row of buttons or a select menu. Max 5 buttons OR 1 select.'],
-        ['Text', 'Text with Discord markdown (# heading, **bold**, *italic*, emojis…).'],
-        ['Section', 'Text with a thumbnail or button accessory on the right.'],
-        ['Gallery', 'Grid of up to 10 images.'],
-        ['Divider', 'Horizontal separator with configurable spacing.'],
+        ['Container', 'The main block. Can have an accent color on the side.'],
+        ['Action Row', 'A row of buttons or a select. Max 5 buttons or 1 select.'],
+        ['Text', 'Text with Discord markdown (# heading, **bold**, emojis).'],
+        ['Section', 'Text with a thumbnail or button on the right.'],
+        ['Gallery', 'A grid of up to 10 images.'],
+        ['Divider', 'A separator with configurable spacing.'],
       ],
-      tip: 'Use the "+" next to a Container to add elements inside it.',
+      tip: 'Use the "+" next to a Container to put elements inside it.',
+      mobile: 'Structure tab',
     },
     step2: {
-      badge: 'Right panel',
-      desc: 'Select any node to edit its properties here.',
+      desc: 'Tap any element and edit it here. On phones you jump to this tab automatically.',
       items: [
         ['Markdown', '# Heading, **bold**, *italic*, __underline__, ~~strike~~, `code`, ||spoiler||.'],
-        ['Unicode emojis', ':bell: :fire: :heart: — over 100 shortcodes included.'],
-        ['Custom emojis', '<:name:id> or <a:name:id> for animated.'],
-        ['Mentions', '@user, @role, @everyone — rendered as chips.'],
-        ['Buttons', 'Assign a Custom ID (required, except for Link type).'],
-        ['Select menus', 'Types: text, users, roles, mentions or channels.'],
+        ['Emojis', ':fire: :heart: :bell: — over 100 shortcodes included.'],
+        ['Custom emojis', '<:name:id> or <a:name:id> for animated ones.'],
+        ['Mentions', '@user, @role, @everyone — shown as chips.'],
+        ['Buttons', 'They need a Custom ID (except Link buttons).'],
+        ['Select menus', 'Text, users, roles, mentions or channels.'],
       ],
+      mobile: 'Properties tab',
     },
     step3: {
-      badge: 'Center panel',
-      desc: 'See the message exactly as it will appear in Discord, in real time.',
+      desc: 'This is how your message will look in Discord, in real time.',
       items: [
-        ['Click to select', 'Click any element in the preview to select it.'],
-        ['Bot frame', 'Bot avatar and name are loaded automatically with the token.'],
-        ['Live markdown', 'Headings, bold, italic, emojis and shortcodes render instantly.'],
-        ['Blue outline', 'The blue border marks the currently selected component.'],
+        ['Tap to select', 'Tap anything in the preview to select it.'],
+        ['Bot frame', 'The bot avatar and name load automatically with the token.'],
+        ['Live markdown', 'Headings, bold and emojis render instantly.'],
+        ['Blue outline', 'Marks the component you have selected.'],
       ],
-      tip: 'State is saved in the URL — copy the link to share your build.',
+      tip: 'Everything is saved in the URL: copy the link to share your design.',
+      mobile: 'Preview tab',
     },
     step4: {
-      badge: 'Sending',
-      desc: <>Send the message using <strong style={{ color: '#dbdee1' }}>Bot Token</strong> or <strong style={{ color: '#dbdee1' }}>Webhook</strong>.</>,
+      desc: 'Pick how to send it and press the green button.',
       items: [
-        [<><Fi name="robot" style={{ marginRight: 4 }} />Bot Token</>, 'Bot token + Channel ID. The bot posts the message in the channel.'],
-        [<><Fi name="link" style={{ marginRight: 4 }} />Webhook</>, 'Just the webhook URL. No bot setup required.'],
-        ['Pings ON/OFF', 'Controls whether mentions (@user, @role) send notifications.'],
-        ['Export JSON', 'Download the JSON to use it directly with the Discord API.'],
-        ['▶ Send', 'Components are validated automatically before sending.'],
+        ['Bot Token', 'Bot token + Channel ID. The bot posts in the channel.'],
+        ['Webhook', 'Just the webhook URL. No bot needed.'],
+        ['Pings ON/OFF', 'Controls whether mentions send notifications.'],
+        ['Export JSON', 'Download the JSON to use with the Discord API.'],
+        ['Send', 'Components are validated before sending.'],
       ],
-      tip: 'Action Rows cannot mix buttons and select menus — the builder validates this before sending.',
+      tip: 'Action Rows cannot mix buttons and selects. We warn you before sending.',
+      mobile: 'Green Send button, top right',
     },
-    prev: '← Back', next: 'Next →', start: 'View tutorial →', done: 'Done! ✓',
+    phone: {
+      desc: 'On small screens the panels become tabs at the bottom, one thing at a time.',
+      tabs: [
+        ['Structure', 'Add and arrange components.'],
+        ['Preview', 'See how it looks.'],
+        ['Properties', 'Opens by itself when you tap a component.'],
+      ],
+      tip: 'In the regular Embed builder the tabs are Setup, Messages and Preview. A red dot warns you when credentials are missing.',
+    },
+    petto: {
+      desc: 'Embed Builder is now a Petto product. Petto is the Discord bot that brings everything your server needs into one place.',
+      tagline: 'One bot, not eight admin tabs open.',
+      items: [
+        ['Moderation', 'Searchable case logs with automatic expiry.'],
+        ['Tickets and giveaways', 'Tickets with transcripts, giveaways with role-based multipliers.'],
+        ['Levels and commands', 'Customizable leveling, reaction roles and custom commands.'],
+      ],
+      cta: 'Visit petto.sbs',
+    },
+    tip: 'Tip', warn: 'Heads up', of: 'of',
+    prev: 'Back', next: 'Next', start: 'Get started', done: 'Done', skip: 'Skip',
   },
   pt: {
+    map: { left: 'Estrutura', center: 'Pré-visualização', right: 'Propriedades', send: 'Enviar', here: 'Você está aqui' },
     pages: [
-      { title: 'Discord Component Builder', subtitle: 'Ferramenta de componentes V2', icon: <IcBox size={22} /> },
-      { title: 'Passo 1: Adicionar componentes', subtitle: 'Painel esquerdo',          icon: <IcLayout size={22} /> },
-      { title: 'Passo 2: Editar propriedades',   subtitle: 'Painel direito',           icon: <IcText size={22} /> },
-      { title: 'Passo 3: Preview em tempo real',  subtitle: 'Painel central',          icon: <IcHelpCircle size={22} /> },
-      { title: 'Passo 4: Enviar a mensagem',      subtitle: 'Bot Token ou Webhook',    icon: <IcSend size={22} /> },
+      { title: 'Bem-vindo', subtitle: 'Discord Component Builder' },
+      { title: 'Monte sua mensagem', subtitle: 'Painel esquerdo' },
+      { title: 'Ajuste cada detalhe', subtitle: 'Painel direito' },
+      { title: 'Veja ao vivo', subtitle: 'Painel central' },
+      { title: 'Envie', subtitle: 'Bot Token ou Webhook' },
+      { title: 'No celular', subtitle: 'Abas para toque' },
+      { title: 'Parte do Petto', subtitle: 'O Embed Builder agora é um produto do Petto' },
     ],
     welcome: {
-      author: 'Autor', contact: 'Contato', version: 'Versão',
-      desc: <>Crie mensagens com <strong style={{ color: '#dbdee1' }}>componentes V2 do Discord</strong> visualmente.<br />Projete Containers, Seções, Botões, Galerias e mais — sem tocar em código.<br />Envie usando seu <strong style={{ color: '#dbdee1' }}>Bot Token</strong> ou um <strong style={{ color: '#dbdee1' }}>Webhook</strong>.</>,
+      desc: 'Crie mensagens com componentes V2 do Discord de forma visual: containers, botões, galerias e mais, sem código. Quatro passos e pronto.',
+      author: 'Autor', version: 'Versão',
+      news: 'Novidades', newsItems: ['Layout mobile com abas', 'Tutorial renovado', 'Embed Builder agora faz parte do Petto'],
     },
     step1: {
-      badge: 'Painel esquerdo',
-      desc: 'Construa a estrutura da mensagem a partir daqui.',
+      desc: 'Aqui você monta a estrutura. Toque num bloco para adicioná-lo.',
       items: [
-        ['Container', 'Bloco principal da mensagem V2. Pode ter cor de destaque lateral.'],
-        ['Action Row', 'Linha de botões ou um select menu. Máx. 5 botões OU 1 select.'],
-        ['Texto', 'Texto com markdown do Discord (# heading, **bold**, *italic*, emojis…).'],
-        ['Section', 'Texto com um thumbnail ou botão acessório à direita.'],
-        ['Gallery', 'Grade de até 10 imagens.'],
-        ['Divider', 'Separador horizontal com espaçamento configurável.'],
+        ['Container', 'O bloco principal. Pode ter uma cor de destaque ao lado.'],
+        ['Action Row', 'Uma linha de botões ou um select. Máx. 5 botões ou 1 select.'],
+        ['Texto', 'Texto com markdown do Discord (# título, **negrito**, emojis).'],
+        ['Section', 'Texto com uma miniatura ou botão à direita.'],
+        ['Gallery', 'Uma grade de até 10 imagens.'],
+        ['Divider', 'Um separador com espaçamento configurável.'],
       ],
-      tip: 'Use o "+" ao lado de um Container para adicionar elementos dentro dele.',
+      tip: 'Use o "+" ao lado de um Container para colocar elementos dentro dele.',
+      mobile: 'Aba Estrutura',
     },
     step2: {
-      badge: 'Painel direito',
-      desc: 'Selecione qualquer nó para editar suas propriedades aqui.',
+      desc: 'Toque em qualquer elemento e edite aqui. No celular você vai para esta aba automaticamente.',
       items: [
-        ['Markdown', '# Heading, **bold**, *italic*, __sublinhado__, ~~tachado~~, `código`, ||spoiler||.'],
-        ['Emojis Unicode', ':sino: :fogo: :coração: — mais de 100 shortcodes incluídos.'],
-        ['Emojis personalizados', '<:nome:id> ou <a:nome:id> para animados.'],
-        ['Menções', '@usuário, @cargo, @everyone — renderizados como chips.'],
-        ['Botões', 'Atribua um Custom ID (obrigatório, exceto tipo Link).'],
-        ['Select menus', 'Tipos: texto, usuários, cargos, menções ou canais.'],
+        ['Markdown', '# Título, **negrito**, *itálico*, __sublinhado__, ~~tachado~~, `código`, ||spoiler||.'],
+        ['Emojis', ':fogo: :coração: :sino: — mais de 100 atalhos incluídos.'],
+        ['Emojis personalizados', '<:nome:id> ou <a:nome:id> para os animados.'],
+        ['Menções', '@usuário, @cargo, @everyone — aparecem como chips.'],
+        ['Botões', 'Precisam de um Custom ID (exceto os do tipo Link).'],
+        ['Select menus', 'De texto, usuários, cargos, menções ou canais.'],
       ],
+      mobile: 'Aba Propriedades',
     },
     step3: {
-      badge: 'Painel central',
-      desc: 'Visualize a mensagem exatamente como aparecerá no Discord, em tempo real.',
+      desc: 'Assim sua mensagem vai aparecer no Discord, em tempo real.',
       items: [
-        ['Clique para selecionar', 'Clique em qualquer elemento do preview para selecioná-lo.'],
-        ['Bot frame', 'O avatar e nome do bot são carregados automaticamente com o token.'],
-        ['Markdown ao vivo', 'Headings, negrito, itálico, emojis e shortcodes renderizam na hora.'],
-        ['Contorno azul', 'A borda azul indica o componente atualmente selecionado.'],
+        ['Toque para escolher', 'Toque em qualquer parte do preview para selecioná-la.'],
+        ['Moldura do bot', 'O avatar e o nome do bot carregam sozinhos com o token.'],
+        ['Markdown ao vivo', 'Títulos, negrito e emojis aparecem na hora.'],
+        ['Contorno azul', 'Marca o componente selecionado.'],
       ],
-      tip: 'O estado é salvo na URL — copie o link para compartilhar seu build.',
+      tip: 'Tudo é salvo na URL: copie o link para compartilhar seu design.',
+      mobile: 'Aba Pré-visualização',
     },
     step4: {
-      badge: 'Envio',
-      desc: <>Envie a mensagem usando <strong style={{ color: '#dbdee1' }}>Bot Token</strong> ou <strong style={{ color: '#dbdee1' }}>Webhook</strong>.</>,
+      desc: 'Escolha como enviar e aperte o botão verde.',
       items: [
-        [<><Fi name="robot" style={{ marginRight: 4 }} />Bot Token</>, 'Token do bot + Channel ID. O bot publica a mensagem no canal.'],
-        [<><Fi name="link" style={{ marginRight: 4 }} />Webhook</>, 'Apenas a URL do webhook. Não precisa de bot configurado.'],
-        ['Pings ON/OFF', 'Controla se as menções (@usuário, @cargo) geram notificações.'],
-        ['Exportar JSON', 'Baixe o JSON para usá-lo diretamente com a API do Discord.'],
-        ['▶ Enviar', 'Os componentes são validados automaticamente antes de enviar.'],
+        ['Bot Token', 'Token do bot + Channel ID. O bot publica no canal.'],
+        ['Webhook', 'Só a URL do webhook. Não precisa de bot.'],
+        ['Pings ON/OFF', 'Controla se as menções geram notificações.'],
+        ['Exportar JSON', 'Baixe o JSON para usar com a API do Discord.'],
+        ['Enviar', 'Os componentes são validados antes de enviar.'],
       ],
-      tip: 'Action Rows não podem misturar botões e select menus — o builder valida isso antes de enviar.',
+      tip: 'Action Rows não podem misturar botões e selects. Avisamos antes de enviar.',
+      mobile: 'Botão verde Enviar, no topo à direita',
     },
-    prev: '← Anterior', next: 'Próximo →', start: 'Ver tutorial →', done: 'Pronto! ✓',
+    phone: {
+      desc: 'Em telas pequenas os painéis viram abas embaixo, uma coisa de cada vez.',
+      tabs: [
+        ['Estrutura', 'Adicione e organize componentes.'],
+        ['Pré-visualização', 'Veja como fica.'],
+        ['Propriedades', 'Abre sozinha ao tocar num componente.'],
+      ],
+      tip: 'No Embed normal as abas são Ajustes, Mensagens e Pré-visualização. Um ponto vermelho avisa quando faltam credenciais.',
+    },
+    petto: {
+      desc: 'O Embed Builder agora é um produto do Petto, o bot de Discord que reúne tudo o que seu servidor precisa em um só lugar.',
+      tagline: 'Um bot, não oito abas de administração abertas.',
+      items: [
+        ['Moderação', 'Casos pesquisáveis com expiração automática.'],
+        ['Tickets e sorteios', 'Tickets com transcrições e sorteios com multiplicadores por cargo.'],
+        ['Níveis e comandos', 'Níveis configuráveis, cargos por reação e comandos personalizados.'],
+      ],
+      cta: 'Visitar petto.sbs',
+    },
+    tip: 'Dica', warn: 'Atenção', of: 'de',
+    prev: 'Voltar', next: 'Próximo', start: 'Começar', done: 'Concluir', skip: 'Pular',
   },
 };
+
+/** Small schematic of the app: the panel you should look at is highlighted. */
+function PanelMap({ focus, c }: { focus: Focus; c: LangContent['map'] }) {
+  const cls = (f: Focus) => `map-block${focus === f ? ' map-focus' : ''}`;
+  return (
+    <div className="panel-map" aria-hidden="true">
+      <div className="map-header">
+        <span className="map-dots"><i /><i /><i /></span>
+        <span className="spacer" />
+        <span className={`map-send${focus === 'send' ? ' map-focus' : ''}`}>{c.send}</span>
+      </div>
+      <div className="map-body">
+        <div className={cls('left')}><small>{c.left}</small></div>
+        <div className={cls('center')} style={{ flex: 1.4 }}><small>{c.center}</small></div>
+        <div className={cls('right')}><small>{c.right}</small></div>
+      </div>
+      <div className="map-here">{c.here}: {focus === 'send' ? c.send : c[focus]}</div>
+    </div>
+  );
+}
+
+function ItemCards({ items }: { items: Item[] }) {
+  return (
+    <div className="tour-items">
+      {items.map(([title, desc], i) => (
+        <div key={title} className="tour-item" style={{ animationDelay: `${i * 55}ms` }}>
+          <strong>{title}</strong>
+          <em>{desc}</em>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function WelcomeModal({ onClose }: Props) {
   const { lang } = useT();
@@ -215,113 +324,92 @@ export default function WelcomeModal({ onClose }: Props) {
   const isFirst = page === 0;
   const info = c.pages[page];
 
+  const close = () => {
+    try { localStorage.setItem(SEEN_KEY, VERSION); } catch { /* ignore */ }
+    onClose();
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') setPage(p => Math.min(p + 1, total - 1));
+      else if (e.key === 'ArrowLeft') setPage(p => Math.max(p - 1, 0));
+      else if (e.key === 'Escape') close();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [total]);
+
+  const step = (def: StepDef, focus: Focus, warn = false) => (
+    <div className="tutorial-step tour-page" key={focus}>
+      <PanelMap focus={focus} c={c.map} />
+      <div className="tour-desc">{def.desc}</div>
+      <div className="tour-mobile-hint">{def.mobile}</div>
+      <ItemCards items={def.items} />
+      {def.tip && <div className={`tour-tip${warn ? ' tour-tip-warn' : ''}`}><b>{warn ? c.warn : c.tip}</b> {def.tip}</div>}
+    </div>
+  );
+
   const body = [
-    // Page 0: welcome
-    <div className="tutorial-step">
-      <div className="welcome-card">
-        <div className="welcome-card-row">
-          <div className="welcome-card-icon"><IcUser size={16} /></div>
-          <div><div className="welcome-card-label">{c.welcome.author}</div><div className="welcome-card-value">Liam</div></div>
+    <div className="tutorial-step tour-page" key="welcome">
+      <p className="tour-lead">{c.welcome.desc}</p>
+      <div className="tour-meta">
+        <span>{c.welcome.author} <b>Liam</b></span>
+        <span>{c.welcome.version} <b>{VERSION}</b></span>
+      </div>
+      <div className="tour-news">
+        <div className="tour-news-title">{c.welcome.news}</div>
+        {c.welcome.newsItems.map((n, i) => <div key={n} className="tour-news-item" style={{ animationDelay: `${i * 80}ms` }}>{n}</div>)}
+      </div>
+    </div>,
+    step(c.step1, 'left'),
+    step(c.step2, 'right'),
+    step(c.step3, 'center'),
+    step(c.step4, 'send', true),
+    <div className="tutorial-step tour-page" key="phone">
+      <div className="tour-desc">{c.phone.desc}</div>
+      <div className="tour-phone" aria-hidden="true">
+        <div className="tour-phone-screen" />
+        <div className="tour-phone-tabs">
+          {c.phone.tabs.map(([n], i) => <span key={n} className={i === 0 ? 'on' : ''}>{n}</span>)}
         </div>
-        <div className="welcome-card-row">
-          <div className="welcome-card-icon"><Fi name="envelope" /></div>
-          <div><div className="welcome-card-label">{c.welcome.contact}</div><div className="welcome-card-value" style={{ fontSize: 12 }}>contact@liamt.xyz</div></div>
-        </div>
-        <div className="welcome-card-row">
-          <div className="welcome-card-icon"><Fi name="bookmark" /></div>
-          <div><div className="welcome-card-label">{c.welcome.version}</div><div className="welcome-card-value">{VERSION}</div></div>
-        </div>
       </div>
-      <p style={{ color: '#b5bac1', fontSize: 13, lineHeight: 1.6 }}>{c.welcome.desc}</p>
+      <ItemCards items={c.phone.tabs} />
+      <div className="tour-tip"><b>{c.tip}</b> {c.phone.tip}</div>
     </div>,
-    // Page 1: step 1
-    <div className="tutorial-step">
-      <div className="tutorial-step-badge"><IcBox size={12} /> {c.step1.badge}</div>
-      <div className="tutorial-step-desc">{c.step1.desc}</div>
-      <div className="tutorial-step-list">
-        {c.step1.items.map(([n, d]) => (
-          <div key={n} className="tutorial-step-item">
-            <div className="tutorial-step-item-dot" />
-            <span><strong style={{ color: '#dbdee1' }}>{n}</strong> — {d}</span>
-          </div>
-        ))}
-      </div>
-      <div className="tutorial-tip"><Fi name="bulb" /> {c.step1.tip}</div>
-    </div>,
-    // Page 2: step 2
-    <div className="tutorial-step">
-      <div className="tutorial-step-badge"><IcText size={12} /> {c.step2.badge}</div>
-      <div className="tutorial-step-desc">{c.step2.desc}</div>
-      <div className="tutorial-step-list">
-        {c.step2.items.map(([n, d]) => (
-          <div key={n} className="tutorial-step-item">
-            <div className="tutorial-step-item-dot" />
-            <span><strong style={{ color: '#dbdee1' }}>{n}</strong> — {d}</span>
-          </div>
-        ))}
-      </div>
-    </div>,
-    // Page 3: step 3
-    <div className="tutorial-step">
-      <div className="tutorial-step-badge"><IcHelpCircle size={12} /> {c.step3.badge}</div>
-      <div className="tutorial-step-desc">{c.step3.desc}</div>
-      <div className="tutorial-step-list">
-        {c.step3.items.map(([n, d]) => (
-          <div key={n} className="tutorial-step-item">
-            <div className="tutorial-step-item-dot" />
-            <span><strong style={{ color: '#dbdee1' }}>{n}</strong> — {d}</span>
-          </div>
-        ))}
-      </div>
-      <div className="tutorial-tip"><Fi name="bulb" /> {c.step3.tip}</div>
-    </div>,
-    // Page 4: step 4
-    <div className="tutorial-step">
-      <div className="tutorial-step-badge"><IcSend size={12} /> {c.step4.badge}</div>
-      <div className="tutorial-step-desc">{c.step4.desc}</div>
-      <div className="tutorial-step-list">
-        {(c.step4.items as [React.ReactNode, string][]).map(([n, d], i) => (
-          <div key={i} className="tutorial-step-item">
-            <div className="tutorial-step-item-dot" />
-            <span><strong style={{ color: '#dbdee1' }}>{n}</strong> — {d}</span>
-          </div>
-        ))}
-      </div>
-      <div className="tutorial-tip"><Fi name="triangle-warning" /> {c.step4.tip}</div>
+    <div className="tutorial-step tour-page" key="petto">
+      <p className="tour-lead">{c.petto.desc}</p>
+      <div className="tour-quote">{c.petto.tagline}</div>
+      <ItemCards items={c.petto.items} />
+      <a className="btn-primary tour-link" href={PETTO_URL} target="_blank" rel="noopener noreferrer">{c.petto.cta}</a>
     </div>,
   ];
 
   return (
-    <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal">
-        <div className="modal-header">
-          <div className="modal-header-icon">{info.icon}</div>
+    <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget) close(); }}>
+      <div className="modal tour-modal">
+        <div className="modal-header tour-header">
           <div className="modal-header-text">
+            <span className="tour-eyebrow">{page + 1} {c.of} {total}</span>
             <h2>{info.title}</h2>
             <p>{info.subtitle}</p>
           </div>
+          <button className="modal-close" onClick={close} aria-label={c.skip}>✕</button>
         </div>
+        <div className="tour-progress"><div style={{ width: `${((page + 1) / total) * 100}%` }} /></div>
         <div className="modal-body">{body[page]}</div>
         <div className="modal-footer">
           <div className="modal-page-dots">
-            {c.pages.map((_, i) => (
-              <div key={i} className={`modal-page-dot ${i === page ? 'active' : ''}`}
-                onClick={() => setPage(i)} style={{ cursor: 'pointer' }} />
+            {c.pages.map((p, i) => (
+              <button key={i} className={`modal-page-dot ${i === page ? 'active' : ''} ${i < page ? 'done' : ''}`}
+                onClick={() => setPage(i)} title={p.title} aria-label={p.title} />
             ))}
-            <span style={{ fontSize: 11, color: '#80848e', marginLeft: 6 }}>{page + 1}/{total}</span>
           </div>
-          {!isFirst && (
-            <button className="btn-secondary" style={{ fontSize: 12, padding: '6px 14px' }} onClick={() => setPage(p => p - 1)}>
-              {c.prev}
-            </button>
-          )}
-          {isLast ? (
-            <button className="btn-primary" style={{ fontSize: 12, padding: '6px 16px' }} onClick={onClose}>{c.done}</button>
-          ) : (
-            <button className="btn-primary" style={{ fontSize: 12, padding: '6px 16px' }} onClick={() => setPage(p => p + 1)}>
-              {isFirst ? c.start : c.next}
-            </button>
-          )}
+          {isFirst
+            ? <button className="btn-secondary" style={{ fontSize: 12, padding: '6px 14px' }} onClick={close}>{c.skip}</button>
+            : <button className="btn-secondary" style={{ fontSize: 12, padding: '6px 14px' }} onClick={() => setPage(p => p - 1)}>{c.prev}</button>}
+          {isLast
+            ? <button className="btn-primary" style={{ fontSize: 12, padding: '6px 16px' }} onClick={close}>{c.done}</button>
+            : <button className="btn-primary" style={{ fontSize: 12, padding: '6px 16px' }} onClick={() => setPage(p => p + 1)}>{isFirst ? c.start : c.next}</button>}
         </div>
       </div>
     </div>

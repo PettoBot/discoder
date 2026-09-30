@@ -432,12 +432,12 @@ function EmbedItem({embed,onChange,onRemove,onDup,onMoveUp,onMoveDown,canUp,canD
           {/* Color */}
           <div style={{display:'flex',flexDirection:'column',marginBottom:10}}>
             <label style={LS}>{t('eb_color')}</label>
-            <div style={{display:'flex',gap:8,alignItems:'center'}}>
+            <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
               <input type="color"value={colorToHex(embed.color)}onChange={e=>onChange({color:hexToColor(e.target.value)})}style={{width:34,height:28,border:'none',borderRadius:4,cursor:'pointer',padding:2,background:'#1e1f22',flexShrink:0}}/>
               <input value={colorToHex(embed.color)}onChange={e=>{const v=e.target.value;if(/^#[0-9a-fA-F]{6}$/.test(v))onChange({color:hexToColor(v)});}}style={{...IS,width:90,fontFamily:'monospace'}}placeholder="#5865f2"/>
               <div style={{display:'flex',gap:4,flexWrap:'wrap'}}>
                 {['#5865f2','#57f287','#fee75c','#eb459e','#ed4245','#ff7b00','#2aa198'].map(c=>(
-                  <div key={c}onClick={()=>onChange({color:hexToColor(c)})}style={{width:16,height:16,borderRadius:3,background:c,cursor:'pointer',border:colorToHex(embed.color)===c?'2px solid #fff':'2px solid transparent'}}/>
+                  <div key={c}className="swatch"onClick={()=>onChange({color:hexToColor(c)})}style={{width:16,height:16,borderRadius:3,background:c,cursor:'pointer',border:colorToHex(embed.color)===c?'2px solid #fff':'2px solid transparent'}}/>
                 ))}
                 <button onClick={()=>onChange({color:null})}style={{background:'#1e1f22',border:'1px solid #383a40',borderRadius:3,color:'#72767d',cursor:'pointer',fontSize:10,padding:'2px 6px'}}>{t('eb_no_color')}</button>
               </div>
@@ -678,7 +678,7 @@ function EmbedBuilderCore(){
   const [historyOpen,setHistoryOpen]=useState(false);
   const [templatesOpen,setTemplatesOpen]=useState(false);
   const [importOpen,setImportOpen]=useState(false);
-  const [mobileTab,setMobileTab]=useState<'edit'|'preview'>('edit');
+  const [mobileTab,setMobileTab]=useState<'setup'|'edit'|'preview'>('edit');
   const [compactAll,setCompactAll]=useState(false);
   const [disabledMsgs,setDisabledMsgs]=useState<Set<string>>(new Set());
   const [diffOpen,setDiffOpen]=useState(false);
@@ -828,7 +828,7 @@ function EmbedBuilderCore(){
       try{
         let res:Response;
         if(mode==='webhook'){
-          if(!webhookUrl){addToast(t('eb_err_webhook'),'err');setSending(false);return;}
+          if(!webhookUrl){addToast(t('eb_err_webhook'),'err');setMobileTab('setup');setSending(false);return;}
           try{
             const u=new URL(webhookUrl);u.searchParams.set('wait','true');
             if(threadId.trim())u.searchParams.set('thread_id',threadId.trim());
@@ -838,7 +838,7 @@ function EmbedBuilderCore(){
             res=await fetch(u.toString(),{method:messageId?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(whBody)});
           }catch{addToast(t('eb_err_webhook_invalid'),'err');setSending(false);return;}
         }else{
-          if(!token||!channelId){addToast(t('eb_err_creds'),'err');setSending(false);return;}
+          if(!token||!channelId){addToast(t('eb_err_creds'),'err');setMobileTab('setup');setSending(false);return;}
           res=await fetch('/api/embed-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,token,channelId,threadId:threadId||undefined,messageId:messageId||undefined,replyId:replyId.trim()||undefined})});
         }
         const data=await res.json() as any;
@@ -970,7 +970,7 @@ function EmbedBuilderCore(){
         {/* Left panel */}
         <div className="panel-left panel-wide mp-tree">
           {/* Config */}
-          <div className="config-bar">
+          <div className="config-bar mp-cfg">
             <div className="send-mode-toggle">
               <button className={`mode-btn${mode==='bot'?' active':''}`}onClick={()=>{setMode('bot');sv('dcb_mode','bot');}}>
                 <i className="fi fi-sr-robot"style={{marginRight:5,fontSize:11}}/>{t('bot_token_mode')}
@@ -1028,7 +1028,7 @@ function EmbedBuilderCore(){
           </div>
 
           {/* Message list */}
-          <div className="panel-body"style={{padding:'10px 12px'}}>
+          <div className="panel-body mp-msgs"style={{padding:'10px 12px'}}>
             {state.messages.map((m,mi)=>(
               <MessageSection key={m._id}msg={m}index={mi}total={state.messages.length}
                 forceCollapse={compactAll}
@@ -1063,6 +1063,7 @@ function EmbedBuilderCore(){
 
       {/* Mobile tab bar (hidden on desktop) */}
       <nav className="mobile-tabs">
+        <button className={mobileTab==='setup'?'active':''}onClick={()=>setMobileTab('setup')}><i className="fi fi-sr-settings"/> <span>{t('tab_setup')}</span>{(mode==='bot'?!(token&&channelId):!webhookUrl)&&<b className="tab-dot"/>}</button>
         <button className={mobileTab==='edit'?'active':''}onClick={()=>setMobileTab('edit')}><i className="fi fi-sr-pencil"/> <span>{t('tab_edit')}</span></button>
         <button className={mobileTab==='preview'?'active':''}onClick={()=>setMobileTab('preview')}><i className="fi fi-sr-eye"/> <span>{t('tab_preview')}</span></button>
       </nav>

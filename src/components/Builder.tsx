@@ -14,7 +14,7 @@ import Preview, { type BotInfo } from './Preview';
 import PropertyEditor from './PropertyEditor';
 import ToastContainer, { addToast } from './ToastSystem';
 import WebhookManager from './WebhookManager';
-import WelcomeModal from './WelcomeModal';
+import WelcomeModal, { VERSION as APP_VERSION, SEEN_KEY } from './WelcomeModal';
 import ChangelogModal from './ChangelogModal';
 import SendHistoryModal, { recordSend } from './SendHistoryModal';
 import TemplatesModal from './TemplatesModal';
@@ -187,7 +187,7 @@ function BuilderCore() {
     setChannelId(cfg.channelId);
     setWebhookUrl(cfg.webhookUrl);
     setSendMode(cfg.sendMode);
-    setWelcomeOpen(true);
+    try { if (localStorage.getItem(SEEN_KEY) !== APP_VERSION) setWelcomeOpen(true); } catch { setWelcomeOpen(true); }
     try {
       const warned = JSON.parse(localStorage.getItem('dcb_security_warned') || '[]');
       warnedRef.current = new Set(warned);
