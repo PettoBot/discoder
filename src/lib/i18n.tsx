@@ -230,6 +230,7 @@ const T = {
     petto_send_title: 'Enviar a Petto (abre el dashboard para guardarlo como plantilla)',
     petto_multi: 'Petto guarda un mensaje por plantilla, se envía solo el primero',
     petto_imported: 'Mensaje recibido desde Petto',
+    petto_v2_dropped: 'Petto guarda contenedores, texto, imágenes, secciones, divisores y botones de enlace. Lo demás no se envía',
     import_hint: 'Pegá el payload JSON de un mensaje de Discord. Soporta embeds, content y username/avatar.',
 
     // Link buttons (embed builder)
@@ -466,6 +467,7 @@ const T = {
     petto_send_title: 'Send to Petto (opens the dashboard to save it as a template)',
     petto_multi: 'Petto saves one message per template, only the first one is sent',
     petto_imported: 'Message received from Petto',
+    petto_v2_dropped: 'Petto keeps containers, text, pictures, sections, dividers and link buttons. The rest is not sent',
     import_hint: 'Paste a Discord message JSON payload. Supports embeds, content, username/avatar.',
     eb_link_btns: 'Link buttons ({0}/{1})',
     eb_add_row: '+ Button row',
@@ -690,6 +692,7 @@ const T = {
     petto_send_title: 'Enviar para o Petto (abre o dashboard para salvar como template)',
     petto_multi: 'O Petto guarda uma mensagem por template, só a primeira é enviada',
     petto_imported: 'Mensagem recebida do Petto',
+    petto_v2_dropped: 'O Petto guarda contêineres, texto, imagens, seções, divisores e botões de link. O resto não é enviado',
     import_hint: 'Cole o payload JSON de uma mensagem do Discord. Suporta embeds, content, username/avatar.',
     eb_link_btns: 'Botões de link ({0}/{1})',
     eb_add_row: '+ Linha de botões',

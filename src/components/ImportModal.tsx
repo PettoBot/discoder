@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useT } from '../lib/i18n';
 import { addToast } from './ToastSystem';
-import { isPettoCode, decodePettoCode, templateToPayload } from '../lib/petto';
+import { isPettoCode, decodePettoCode, templateToPayload, isPettoV2Code, decodePettoV2Code } from '../lib/petto';
 
 interface Props {
   onImport: (payload: ImportedPayload) => void;
@@ -18,6 +18,10 @@ export interface ImportedPayload {
 
 function parsePayload(raw: string): ImportedPayload | null {
   // A share code copied from the Petto dashboard.
+  if (isPettoV2Code(raw)) {
+    const components = decodePettoV2Code(raw);
+    return components && components.length ? { components } : null;
+  }
   if (isPettoCode(raw)) {
     const template = decodePettoCode(raw);
     return template ? templateToPayload(template) : null;

@@ -118,3 +118,104 @@ export function payloadToTemplate(payload: any): PettoTemplate {
 
 /** The address that opens the Petto dashboard's import page with this message. */
 export const pettoImportLink = (template: PettoTemplate) => `${PETTO_IMPORT_URL}#import=${encodeURIComponent(encodePettoCode(template))}`;
+
+// ---- Components V2 -------------------------------------------------------------------------------------------------
+//
+// A V2 message moves between this builder and the dashboard as "p2." followed by { components } as JSON, encoded like the
+// "p1." code. Petto's V2 editor keeps containers, text, pictures, sections, dividers and rows of link buttons, so
+// select menus, buttons that are not links and anything else are left out. The limits are Discord's: 40 components and
+// 4000 characters of text. The same format and limits live in Petto's src/utils/embedSchema.ts.
+
+const V2_PREFIX = 'p2.';
+const V2_MAX_CODE_LENGTH = 40000;
+const V2_LIMITS = { components: 40, text: 4000, buttonLabel: 80, rowButtons: 5, galleryItems: 10, sectionTexts: 3, description: 1024 } as const;
+
+export const isPettoV2Code = (text: string) => text.trim().startsWith(V2_PREFIX);
+
+const cleanV2Url = (value: unknown) => {
+  const text = clip(value, LIMITS.url).trim();
+  return text === '' || /^https?:\/\/\S+$/i.test(text) || /^\{[a-z_.]+\}$/i.test(text) ? text : '';
+};
+const cleanV2Emoji = (raw: any) => {
+  const name = clip(raw?.name, 64);
+  if (!name) return undefined;
+  return /^\d{15,25}$/.test(String(raw?.id ?? '')) ? { name, id: String(raw.id), animated: Boolean(raw.animated) } : { name };
+};
+const linkButton = (raw: any) => {
+  if (raw?.type !== 2 || raw.style !== 5 || !raw.url) return null;
+  const emoji = cleanV2Emoji(raw.emoji);
+  return { type: 2, style: 5, label: clip(raw.label, V2_LIMITS.buttonLabel), url: cleanV2Url(raw.url), ...(emoji ? { emoji } : {}), ...(raw.disabled ? { disabled: true } : {}) };
+};
+
+function cleanV2Child(raw: any): any | null {
+  switch (raw?.type) {
+    case 10: return { type: 10, content: clip(raw.content, V2_LIMITS.text) };
+    case 14: return { type: 14, divider: raw.divider !== false, spacing: raw.spacing === 2 ? 2 : 1 };
+    case 12: return { type: 12, items: (Array.isArray(raw.items) ? raw.items : []).slice(0, V2_LIMITS.galleryItems).map((item: any) => ({ media: { url: cleanV2Url(item?.media?.url) }, ...(item?.description ? { description: clip(item.description, V2_LIMITS.description) } : {}), ...(item?.spoiler ? { spoiler: true } : {}) })).filter((item: any) => item.media.url) };
+    case 9: {
+      const texts = (Array.isArray(raw.components) ? raw.components : []).filter((t: any) => t?.type === 10).slice(0, V2_LIMITS.sectionTexts).map((t: any) => ({ type: 10, content: clip(t.content, V2_LIMITS.text) }));
+      if (!texts.length) return null;
+      const accessory = raw.accessory?.type === 11 && cleanV2Url(raw.accessory.media?.url) ? { type: 11, media: { url: cleanV2Url(raw.accessory.media.url) }, ...(raw.accessory.description ? { description: clip(raw.accessory.description, V2_LIMITS.description) } : {}), ...(raw.accessory.spoiler ? { spoiler: true } : {}) } : raw.accessory?.type === 2 ? linkButton(raw.accessory) : null;
+      return { type: 9, components: texts, ...(accessory ? { accessory } : {}) };
+    }
+    case 1: {
+      const buttons = (Array.isArray(raw.components) ? raw.components : []).slice(0, V2_LIMITS.rowButtons).map(linkButton).filter(Boolean);
+      return buttons.length ? { type: 1, components: buttons } : null;
+    }
+    default: return null;
+  }
+}
+
+function countV2(nodes: any[]) {
+  let components = 0;
+  let chars = 0;
+  const visit = (node: any) => {
+    components += 1;
+    if (typeof node.content === 'string') chars += node.content.length;
+    for (const child of node.components ?? []) visit(child);
+    if (node.accessory) visit(node.accessory);
+  };
+  nodes.forEach(visit);
+  return { components, chars };
+}
+
+/** The components Petto can keep, cleaned to its limits, and whether something had to be left out. */
+export function cleanV2Components(raw: unknown): { components: any[]; dropped: boolean } {
+  const source: any[] = Array.isArray(raw) ? raw : [];
+  const components: any[] = [];
+  for (const node of source) {
+    if (node?.type === 17) {
+      const accent = Number.isInteger(node.accent_color) && node.accent_color >= 0 && node.accent_color <= 0xffffff ? node.accent_color : null;
+      components.push({ type: 17, accent_color: accent, ...(node.spoiler ? { spoiler: true } : {}), components: (Array.isArray(node.components) ? node.components : []).map(cleanV2Child).filter(Boolean) });
+    } else {
+      const child = cleanV2Child(node);
+      if (child) components.push(child);
+    }
+  }
+  while (components.length > 1 && (countV2(components).components > V2_LIMITS.components || countV2(components).chars > V2_LIMITS.text)) components.pop();
+  // Something was left out when the clean message has fewer components or less text than the one it came from.
+  const before = countV2(stripIds(source));
+  const after = countV2(components);
+  return { components, dropped: after.components < before.components || after.chars < before.chars };
+}
+
+const stripIds = (nodes: any): any => JSON.parse(JSON.stringify(nodes, (key, value) => (key === '_id' || key === 'id' || value === null ? undefined : value)));
+
+export function encodePettoV2Code(components: unknown): string {
+  const { components: clean } = cleanV2Components(components);
+  return V2_PREFIX + toBase64Url(new TextEncoder().encode(JSON.stringify({ components: clean })));
+}
+
+export function decodePettoV2Code(code: string): any[] | null {
+  const text = code.trim();
+  if (!isPettoV2Code(text) || text.length > V2_MAX_CODE_LENGTH) return null;
+  try {
+    const parsed = JSON.parse(new TextDecoder().decode(fromBase64Url(text.slice(V2_PREFIX.length))));
+    return Array.isArray(parsed?.components) ? cleanV2Components(parsed.components).components : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The address that opens the Petto dashboard's import page with this V2 message. */
+export const pettoV2ImportLink = (components: unknown) => `${PETTO_IMPORT_URL}#import=${encodeURIComponent(encodePettoV2Code(components))}`;

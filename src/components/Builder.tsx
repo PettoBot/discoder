@@ -20,6 +20,7 @@ import SendHistoryModal, { recordSend } from './SendHistoryModal';
 import TemplatesModal from './TemplatesModal';
 import ImportModal, { type ImportedPayload } from './ImportModal';
 import DiffModal from './DiffModal';
+import { decodePettoV2Code, cleanV2Components, pettoV2ImportLink } from '../lib/petto';
 import WebhookAppearanceModal from './WebhookAppearanceModal';
 import {
   IcSend, IcTrash, IcDownload, IcBell, IcBellOff,
@@ -33,9 +34,20 @@ const DEFAULT_STATE: BuilderState = { messages: [[]], allowedMentions: false };
 
 type SendMode = 'bot' | 'webhook';
 
+// Set when the page was opened from a V2 message sent by the Petto dashboard, to say so once.
+let openedFromPetto = false;
+
 function loadState(): BuilderState {
   try {
     const hash = window.location.hash.slice(1);
+    if (hash.startsWith('import=')) {
+      // A V2 message sent from the Petto dashboard, as a "p2." share code.
+      const components = decodePettoV2Code(decodeURIComponent(hash.slice(7)));
+      if (components && components.length) {
+        openedFromPetto = true;
+        return { messages: [addIds(components) as RootNode[]], allowedMentions: false };
+      }
+    }
     if (hash) {
       const s = decodeState(hash) as any | null;
       if (!s) return DEFAULT_STATE;
@@ -654,6 +666,18 @@ function BuilderCore() {
     }
   };
 
+  // Sends the message being edited to the Petto dashboard, where it is saved as a V2 template. Petto keeps containers,
+  // text, pictures, sections, dividers and link buttons, so the rest is left out.
+  const handleSendToPetto = () => {
+    const nodes = state.messages[safeMsgIdx] ?? [];
+    const { components, dropped } = cleanV2Components(serialize(nodes));
+    if (!components.length) { addToast(t('eb_no_content'), 'err'); return; }
+    if (dropped) addToast(t('petto_v2_dropped'), 'warn');
+    window.open(pettoV2ImportLink(components), '_blank', 'noopener');
+  };
+
+  useEffect(() => { if (openedFromPetto) { openedFromPetto = false; addToast(t('petto_imported'), 'ok'); } }, []);
+
   const previewRef = useRef<HTMLElement>(null);
 
   const handleExportPng = async () => {
@@ -786,6 +810,9 @@ function BuilderCore() {
         <LangSwitch />
         <button className="btn-secondary" title={t('copy_link')} onClick={() => { navigator.clipboard.writeText(window.location.href); addToast(t('copy_link_ok'), 'ok'); }} style={{ padding: '6px 10px', fontSize: 13 }}>
           <Fi name="link" />
+        </button>
+        <button className="btn-secondary" title={t('petto_send_title')} onClick={handleSendToPetto} style={{ padding: '6px 10px', fontSize: 13 }}>
+          <Fi name="paper-plane" /> Petto
         </button>
         <button className="btn-secondary" title={t('import_title')} onClick={() => setImportOpen(true)} style={{ padding: '6px 10px', fontSize: 13 }}>
           <Fi name="upload" />
