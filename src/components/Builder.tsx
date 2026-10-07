@@ -516,6 +516,18 @@ function BuilderCore() {
 
   // ── send ────────────────────────────────────────────────────────────────────
 
+  // Link buttons work in any webhook. Buttons that answer to a click and the selects need a message that an app owns.
+  const needsBotToken = (nodes: any[]): boolean => {
+    const scan = (n: any): boolean => {
+      if (!n || typeof n !== 'object') return false;
+      if (n.type === 2 && n.style !== 5) return true;
+      if ([3, 5, 6, 7, 8].includes(n.type)) return true;
+      if (Array.isArray(n.components) && n.components.some(scan)) return true;
+      return n.accessory ? scan(n.accessory) : false;
+    };
+    return nodes.some(scan);
+  };
+
   const hasDynamicSelects = (nodes: any[]): boolean => {
     const dynTypes = [5, 6, 7, 8];
     const scan = (n: any): boolean => {
@@ -1006,13 +1018,14 @@ function BuilderCore() {
           </div>
 
           <div className="panel-header" style={{ marginTop: 0 }}>{t('panel_tree', safeMsgIdx + 1)}</div>
-          {sendMode === 'webhook' && activeNodes.some((n: any) => n.type === 1 || n.components?.some((c: any) => c.type === 1)) && (
-            <div style={{ margin: '0 6px 4px', padding: '7px 10px', background: 'rgba(255,200,0,.07)', border: '1px solid rgba(255,200,0,.25)', borderRadius: 6, fontSize: 11.5, color: '#fcc419', lineHeight: 1.5 }}>
-              <Fi name="triangle-warning" style={{ marginRight: 5 }} />
-              {t('row_webhook_warn')}
-            </div>
-          )}
           <div className="panel-body">
+            {/* Only buttons that need an app (everything but link buttons) and selects need a Bot Token. The note scrolls with the tree, so it never covers it. */}
+            {sendMode === 'webhook' && needsBotToken(activeNodes as any[]) && (
+              <div style={{ margin: '0 0 6px', padding: '6px 9px', background: 'rgba(255,200,0,.07)', border: '1px solid rgba(255,200,0,.25)', borderRadius: 6, fontSize: 11, color: '#fcc419', lineHeight: 1.45 }}>
+                <Fi name="triangle-warning" style={{ marginRight: 5 }} />
+                {t('row_webhook_warn')}
+              </div>
+            )}
             <ComponentTree
               nodes={activeNodes as any[]}
               selected={selected}

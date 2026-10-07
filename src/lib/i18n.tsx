@@ -48,7 +48,7 @@ const T = {
     props_editing: 'Editando:',
 
     // ActionRow warning
-    row_webhook_warn: 'Los Action Rows necesitan Bot Token para funcionar. Los selects de roles/usuarios/canales/menciones no se pueden enviar via webhook.',
+    row_webhook_warn: 'Los botones que no son de enlace y los selects necesitan Bot Token para funcionar. Los selects de roles/usuarios/canales/menciones no se pueden enviar via webhook.',
 
     // Status bar
     status_ready: 'Listo',
@@ -309,7 +309,7 @@ const T = {
     props_empty: 'Select a component to edit its properties.',
     props_editing: 'Editing:',
 
-    row_webhook_warn: 'Action Rows require Bot Token to work. Role/user/channel/mention selects cannot be sent via webhook.',
+    row_webhook_warn: 'Buttons that are not links, and selects, need a Bot Token to work. Role/user/channel/mention selects cannot be sent via webhook.',
 
     status_ready: 'Ready',
     status_msg: 'Msg {0}/{1} · {2} comp.',
@@ -535,7 +535,7 @@ const T = {
     props_empty: 'Selecione um componente para editar suas propriedades.',
     props_editing: 'Editando:',
 
-    row_webhook_warn: 'Action Rows precisam de Bot Token para funcionar. Selects de cargos/usuários/canais/menções não podem ser enviados via webhook.',
+    row_webhook_warn: 'Botões que não são de link e selects precisam de Bot Token para funcionar. Selects de cargos/usuários/canais/menções não podem ser enviados via webhook.',
 
     status_ready: 'Pronto',
     status_msg: 'Msg {0}/{1} · {2} comp.',
