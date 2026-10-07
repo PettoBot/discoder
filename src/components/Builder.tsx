@@ -478,7 +478,8 @@ function BuilderCore() {
         editUrl.searchParams.set('wait', 'true');
         editUrl.searchParams.set('with_components', 'true');
         if (threadId) editUrl.searchParams.set('thread_id', threadId);
-        const body: any = { flags: 1 << 15, components: serialize(activeNodes) };
+        // The message may have been sent with text or embeds. A components message cannot have them, so they are cleared (Discord answers 50035 otherwise).
+        const body: any = { flags: 1 << 15, content: null, embeds: [], components: serialize(activeNodes) };
         if (!state.allowedMentions) body.allowed_mentions = { parse: [] };
         res = await fetch(editUrl.toString(), {
           method: 'PATCH', headers: { 'Content-Type': 'application/json' },
