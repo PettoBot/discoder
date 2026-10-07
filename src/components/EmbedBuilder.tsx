@@ -838,7 +838,7 @@ function EmbedBuilderCore(){
 
   useEffect(()=>{if(openedFromPetto){openedFromPetto=false;addToast(t('petto_imported'),'ok');}},[]);
 
-  const getErr=(data:any)=>{let h='';if(data.errors){const m=JSON.stringify(data.errors).match(/"message":"([^"]+)"/);if(m)h=` — ${m[1]}`;}return`Error ${data.status??''}${data.code?` (${data.code})`:''}${data.message?': '+data.message:''}${h}`;};
+  const getErr=(data:any)=>{let h='';if(data.errors){const m=JSON.stringify(data.errors).match(/"message":"([^"]+)"/);if(m)h=` — ${m[1]}`;}return`Error ${data.status??''}${data.code?` (${data.code})`:''}${(data.message||data.error)?': '+(data.message||data.error):''}${h}`;};
 
   const toggleDisabledMsg=(id:string)=>setDisabledMsgs(prev=>{const next=new Set(prev);next.has(id)?next.delete(id):next.add(id);return next;});
 
@@ -860,7 +860,12 @@ function EmbedBuilderCore(){
           try{
             const u=new URL(webhookUrl);u.searchParams.set('wait','true');
             if(threadId.trim())u.searchParams.set('thread_id',threadId.trim());
-            if(messageId)u.pathname=u.pathname+`/messages/${messageId}`;
+            if(messageId){
+              u.pathname=u.pathname+`/messages/${messageId}`;
+              // A message that uses components V2 cannot be changed into a normal one: it is told before Discord answers a bare 400.
+              const current=await fetch(u.toString()).then(r=>r.ok?r.json():null).catch(()=>null) as any;
+              if(current&&typeof current.flags==='number'&&(current.flags&(1<<15))){const m=t('eb_v2_message');setStatus({msg:m,kind:'err'});addToast(m,'err');setSending(false);return;}
+            }
             const whBody:any={...payload};
             if(replyId.trim()&&!messageId)whBody.message_reference={message_id:replyId.trim(),fail_if_not_exists:false};
             res=await fetch(u.toString(),{method:messageId?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(whBody)});
@@ -870,6 +875,7 @@ function EmbedBuilderCore(){
           res=await fetch('/api/embed-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,token,channelId,threadId:threadId||undefined,messageId:messageId||undefined,replyId:replyId.trim()||undefined})});
         }
         const data=await res.json() as any;
+        if(!res.ok&&data?.code==='v2_message'){const m=t('eb_v2_message');setStatus({msg:m,kind:'err'});addToast(m,'err');setSending(false);return;}
         if(!res.ok){const msg=getErr({...data,status:res.status});setStatus({msg,kind:'err'});addToast(msg,'err');setSending(false);return;}
         ok++;if(msgs.length===1)setStatus({msg:`✓ ${t('eb_sent',data.id)}`,kind:'ok'});
         if(data.id)recordSend({id:data.id+Date.now(),msgId:data.id,mode});

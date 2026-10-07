@@ -28,6 +28,14 @@ export const POST: APIRoute = async ({ request }) => {
       : `https://discord.com/api/v10/channels/${channelId.trim()}/messages`;
     if (threadId?.trim() && !messageId) url += `?thread_id=${threadId.trim()}`;
 
+    // A message that uses components V2 cannot be changed into a normal one, so it is said before Discord answers with a bare 400.
+    if (messageId) {
+      const current = await fetch(url, { headers: { Authorization: `Bot ${token.trim()}`, 'User-Agent': 'DiscordComponentBuilder (local, 1.0)' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { flags?: number } | null;
+      if (current && typeof current.flags === 'number' && (current.flags & (1 << 15))) {
+        return json({ error: 'This message uses components V2.', code: 'v2_message' }, 400);
+      }
+    }
+
     const res = await fetch(url, {
       method: messageId ? 'PATCH' : 'POST',
       headers: {
