@@ -139,6 +139,12 @@ Output goes to `dist/`.
 
 ## Changelog
 
+### v1.6.0 — 2026-10-29
+
+- **Components V2 to the dashboard** — The Petto button also sends Components V2 messages, and the V2 messages of the dashboard open here with `#import=`; what Petto does not keep is flagged before sending
+- **Editing a V2 message** — Editing a message into a Components V2 one clears its old text and embeds
+- **Clearer notices** — The classic builder says when the message to edit uses Components V2 and shows why Discord refused it; the Action Row warning of the webhook mode only shows for what needs a Bot Token
+
 ### v1.5.0 — 2026-09-30
 
 - **Petto button** — Send the first message to the Petto dashboard with a share code that travels in the URL fragment

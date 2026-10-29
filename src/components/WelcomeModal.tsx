@@ -3,7 +3,7 @@ import { useT } from '../lib/i18n';
 
 interface Props { onClose: () => void }
 
-export const VERSION = '1.5.0';
+export const VERSION = '1.6.0';
 export const SEEN_KEY = 'dcb_seen_version';
 const PETTO_URL = 'https://petto.sbs';
 
@@ -36,7 +36,7 @@ const CONTENT: Record<string, LangContent> = {
     welcome: {
       desc: 'Crea mensajes con componentes V2 de Discord de forma visual: contenedores, botones, galerías y más, sin escribir código. Cuatro pasos y listo.',
       author: 'Autor', version: 'Versión',
-      news: 'Novedades', newsItems: ['Diseño móvil con pestañas', 'Tutorial renovado', 'Embed Builder ahora es parte de Petto'],
+      news: 'Novedades', newsItems: ['Componentes V2 hacia el dashboard de Petto', 'Editar un mensaje V2 limpia el anterior', 'Avisos más claros al enviar y editar'],
     },
     step1: {
       desc: 'Aquí construyes la estructura. Toca un bloque para agregarlo.',
@@ -125,7 +125,7 @@ const CONTENT: Record<string, LangContent> = {
     welcome: {
       desc: 'Build Discord Components V2 messages visually: containers, buttons, galleries and more, with no code. Four steps and you are done.',
       author: 'Author', version: 'Version',
-      news: "What's new", newsItems: ['Mobile layout with tabs', 'Refreshed tutorial', 'Embed Builder is now part of Petto'],
+      news: "What's new", newsItems: ['Components V2 to the Petto dashboard', 'Editing a V2 message clears the old one', 'Clearer notices when sending and editing'],
     },
     step1: {
       desc: 'Build the structure here. Tap a block to add it.',
@@ -214,7 +214,7 @@ const CONTENT: Record<string, LangContent> = {
     welcome: {
       desc: 'Crie mensagens com componentes V2 do Discord de forma visual: containers, botões, galerias e mais, sem código. Quatro passos e pronto.',
       author: 'Autor', version: 'Versão',
-      news: 'Novidades', newsItems: ['Layout mobile com abas', 'Tutorial renovado', 'Embed Builder agora faz parte do Petto'],
+      news: 'Novidades', newsItems: ['Components V2 para o dashboard do Petto', 'Editar uma mensagem V2 limpa a anterior', 'Avisos mais claros ao enviar e editar'],
     },
     step1: {
       desc: 'Aqui você monta a estrutura. Toque num bloco para adicioná-lo.',

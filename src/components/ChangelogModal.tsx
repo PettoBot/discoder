@@ -9,6 +9,14 @@ type Entry = { version: string; date: string; changes: [string, string][] };
 const CL: Record<string, Entry[]> = {
   es: [
     {
+      version: '1.6.0', date: '2026-10-29',
+      changes: [
+        ['Componentes V2 al dashboard', 'El botón Petto también envía mensajes de Componentes V2 (contenedores, texto, imágenes, secciones, divisores y botones de enlace) y los mensajes V2 del dashboard se abren aquí con #import=código. Lo que Petto no guarda se avisa antes de enviar.'],
+        ['Editar un mensaje V2', 'Al editar un mensaje y convertirlo en uno de Componentes V2 se borran su texto y sus embeds anteriores, que Discord no deja combinar.'],
+        ['Avisos más claros', 'El builder clásico avisa cuando el mensaje a editar usa Componentes V2 y muestra por qué lo rechazó Discord. El aviso de la fila de acciones del modo webhook solo sale para botones y menús que necesitan un Bot Token, y se desplaza con el árbol en vez de apretarlo.'],
+      ],
+    },
+    {
       version: '1.5.0', date: '2026-09-30',
       changes: [
         ['Botón Petto', 'Envía el primer mensaje al dashboard de Petto con un código para compartir. El código viaja en el fragmento de la URL, que el navegador no envía a ningún servidor.'],
@@ -110,6 +118,14 @@ const CL: Record<string, Entry[]> = {
   ],
   en: [
     {
+      version: '1.6.0', date: '2026-10-29',
+      changes: [
+        ['Components V2 to the dashboard', 'The Petto button also sends Components V2 messages (containers, text, pictures, sections, dividers and link buttons), and the V2 messages of the dashboard open here with #import=code. What Petto does not keep is flagged before sending.'],
+        ['Editing a V2 message', 'Editing a message into a Components V2 one clears its old text and embeds, which Discord does not let you mix.'],
+        ['Clearer notices', 'The classic builder says when the message to edit uses Components V2 and shows why Discord refused it. The Action Row warning of the webhook mode only shows for buttons and selects that need a Bot Token, and it scrolls with the tree instead of squeezing it.'],
+      ],
+    },
+    {
       version: '1.5.0', date: '2026-09-30',
       changes: [
         ['Petto button', 'Send the first message to the Petto dashboard with a share code. The code travels in the URL fragment, which the browser does not send to any server.'],
@@ -210,6 +226,14 @@ const CL: Record<string, Entry[]> = {
     },
   ],
   pt: [
+    {
+      version: '1.6.0', date: '2026-10-29',
+      changes: [
+        ['Components V2 para o dashboard', 'O botão Petto também envia mensagens de Components V2 (contêineres, texto, imagens, seções, divisores e botões de link), e as mensagens V2 do dashboard abrem aqui com #import=código. O que o Petto não guarda é avisado antes de enviar.'],
+        ['Editar uma mensagem V2', 'Ao editar uma mensagem e transformá-la em uma de Components V2, o texto e os embeds antigos são apagados, pois o Discord não deixa misturá-los.'],
+        ['Avisos mais claros', 'O builder clássico avisa quando a mensagem a editar usa Components V2 e mostra por que o Discord recusou. O aviso da linha de ações do modo webhook só aparece para botões e menus que precisam de um Bot Token, e rola com a árvore em vez de apertá-la.'],
+      ],
+    },
     {
       version: '1.5.0', date: '2026-09-30',
       changes: [
