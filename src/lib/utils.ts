@@ -90,8 +90,39 @@ export function serialize(nodes: RootNode[]): unknown[] {
     if (k === '_id' || k === 'id') return undefined; // strip internal + discord-assigned ids
     if (v === null || v === undefined) return undefined;
     if (v === '' && OPTIONAL_STR_FIELDS.has(k)) return undefined;
+    // Fix incomplete ZWJ emoji sequences (e.g. missing VS16 \uFE0F) that Discord rejects with "Invalid emoji"
+    if (k === 'emoji' && v && typeof v === 'object' && typeof v.name === 'string') {
+      const fixed = v.name.trim().replace(/\u200D([\u2640\u2642\u2695\u2696\u2708\u2764])(?!\uFE0F)/g, '\u200D$1\uFE0F');
+      return { ...v, name: fixed };
+    }
     return v;
   }));
+}
+
+/** Formats Discord API error payloads (`message`, `code`, nested `errors` / `details`) with exact field paths. */
+export function formatDiscordError(data: any, fallback = 'Error de Discord'): string {
+  if (!data || typeof data !== 'object') return fallback;
+  const base = String(data.message ?? data.error ?? fallback).trim() || fallback;
+  const code = data.code ? ` (code: ${data.code})` : '';
+  const fieldErrs: string[] = [];
+  const walk = (node: any, path: string) => {
+    if (!node || typeof node !== 'object' || fieldErrs.length >= 4) return;
+    if (Array.isArray(node._errors)) {
+      for (const err of node._errors) {
+        if (err && typeof err.message === 'string') {
+          fieldErrs.push(path ? `${path}: ${err.message}` : err.message);
+        }
+      }
+      return;
+    }
+    for (const [key, val] of Object.entries(node)) {
+      if (key === '_errors') continue;
+      walk(val, path ? `${path}.${key}` : key);
+    }
+  };
+  const tree = data.errors ?? data.details;
+  if (tree) walk(tree, '');
+  return fieldErrs.length ? `${base}${code} — ${fieldErrs.join(' | ')}` : `${base}${code}`;
 }
 
 // ── Labels / icons ────────────────────────────────────────────────────────────

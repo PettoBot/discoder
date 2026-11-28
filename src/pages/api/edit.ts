@@ -18,7 +18,7 @@ export const POST: APIRoute = async ({ request }) => {
     let data: any = {};
     try { data = JSON.parse(raw); } catch { }
     if (!res.ok) {
-      return new Response(JSON.stringify({ error: data.message ?? `Error ${res.status}` }), { status: res.status, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ error: data.message ?? `Error ${res.status}`, code: data.code, errors: data.errors }), { status: res.status, headers: { 'Content-Type': 'application/json' } });
     }
     return new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } });
   } catch (e) {

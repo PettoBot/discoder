@@ -39,9 +39,9 @@ export const POST: APIRoute = async ({ request }) => {
 
     if (!res.ok) {
       const errMsg = data.message
-        ? `${data.message}${data.code ? ` (code: ${data.code})` : ''}`
+        ? String(data.message)
         : `Error ${res.status}: ${raw.slice(0, 200)}`;
-      return new Response(JSON.stringify({ error: errMsg }), {
+      return new Response(JSON.stringify({ error: errMsg, code: data.code, errors: data.errors }), {
         status: res.status, headers: { 'Content-Type': 'application/json' },
       });
     }

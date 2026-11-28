@@ -3,7 +3,7 @@ import { I18nProvider, LangSwitch, useT, type TKey } from '../lib/i18n';
 import type { BuilderState, RootNode } from '../lib/types';
 import {
   uid, encodeState, decodeState,
-  updateNodeById, removeNodeById, moveNode, findNodeById, addIds, serialize,
+  updateNodeById, removeNodeById, moveNode, findNodeById, addIds, serialize, formatDiscordError,
   newText, newDivider, newSection, newGallery,
   newButton, newSelectMenu,
   newUserSelect, newRoleSelect, newMentionSelect, newChannelSelect,
@@ -494,15 +494,7 @@ function BuilderCore() {
       }
       const data = await res.json() as any;
       if (!res.ok) {
-        const errText = data.message ?? data.error ?? 'Error de Discord';
-        const errCode = data.code ? ` (code: ${data.code})` : '';
-        let fieldHint = '';
-        if (data.errors) {
-          const flat = JSON.stringify(data.errors);
-          const m = flat.match(/"message":"([^"]+)"/);
-          if (m) fieldHint = ` — ${m[1]}`;
-        }
-        const msg = `Error ${res.status}: ${errText}${errCode}${fieldHint}`;
+        const msg = `Error ${res.status}: ${formatDiscordError(data)}`;
         setStatus({ msg, kind: 'err' }); addToast(msg, 'err');
       } else {
         setStatus({ msg: `✓ ${t('toast_edited')} (ID: ${data.id})`, kind: 'ok' });
@@ -614,15 +606,7 @@ function BuilderCore() {
 
         const data = await res.json() as any;
         if (!res.ok) {
-          const errText = data.message ?? data.error ?? 'Error de Discord';
-          const errCode = data.code ? ` (code: ${data.code})` : '';
-          let fieldHint = '';
-          if (data.errors) {
-            const flat = JSON.stringify(data.errors);
-            const m = flat.match(/"message":"([^"]+)"/);
-            if (m) fieldHint = ` — ${m[1]}`;
-          }
-          const msg = `${total > 1 ? `Msg ${i + 1}: ` : ''}Error ${res.status}: ${errText}${errCode}${fieldHint}`;
+          const msg = `${total > 1 ? `Msg ${i + 1}: ` : ''}Error ${res.status}: ${formatDiscordError(data)}`;
           setStatus({ msg, kind: 'err' }); addToast(msg, 'err');
           return;
         }

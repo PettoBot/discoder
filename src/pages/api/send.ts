@@ -33,7 +33,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     const data = await res.json() as Record<string, unknown>;
     if (!res.ok) {
-      return new Response(JSON.stringify({ error: String(data.message || 'Error de Discord'), code: data.code, details: data.errors }), { status: res.status, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ error: String(data.message || 'Error de Discord'), code: data.code, errors: data.errors, details: data.errors }), { status: res.status, headers: { 'Content-Type': 'application/json' } });
     }
 
     return ct({ ok: true, id: data.id });

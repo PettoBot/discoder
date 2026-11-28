@@ -8,6 +8,7 @@ import SendHistoryModal, { recordSend } from './SendHistoryModal';
 import TemplatesModal from './TemplatesModal';
 import ImportModal, { type ImportedPayload } from './ImportModal';
 import { decodePettoCode, templateToPayload, payloadToTemplate, pettoImportLink } from '../lib/petto';
+import { formatDiscordError } from '../lib/utils';
 import DiffModal from './DiffModal';
 import WebhookAppearanceModal from './WebhookAppearanceModal';
 
@@ -838,7 +839,7 @@ function EmbedBuilderCore(){
 
   useEffect(()=>{if(openedFromPetto){openedFromPetto=false;addToast(t('petto_imported'),'ok');}},[]);
 
-  const getErr=(data:any)=>{let h='';if(data.errors){const m=JSON.stringify(data.errors).match(/"message":"([^"]+)"/);if(m)h=` — ${m[1]}`;}return`Error ${data.status??''}${data.code?` (${data.code})`:''}${(data.message||data.error)?': '+(data.message||data.error):''}${h}`;};
+  const getErr=(data:any)=>`Error ${data.status??''}: ${formatDiscordError(data)}`;
 
   const toggleDisabledMsg=(id:string)=>setDisabledMsgs(prev=>{const next=new Set(prev);next.has(id)?next.delete(id):next.add(id);return next;});
 

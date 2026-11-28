@@ -31,9 +31,12 @@ const BTN: React.CSSProperties = {
   transition: 'background .1s, color .1s',
 };
 
+const QUICK_EMOJIS = ['😀', '🔥', '✨', '🎉', '❤️', '👍', '✅', '❌', '⚠️', '📌', '📢', '🔔', '⭐', '💎', '👑', '🛡️', '🎟️', '🎁', '📊', '💬', '🔗', '⚡', '🚀', '🦆'];
+
 export default function FormatToolbar({ targetRef, onChange }: Props) {
   const { t } = useT();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
 
   const apply = (action: FmtAction) => {
     const el = targetRef.current;
@@ -94,11 +97,38 @@ export default function FormatToolbar({ targetRef, onChange }: Props) {
           style={{ ...BTN, fontSize: 12, fontFamily: 'inherit' }}
           onMouseEnter={e => { e.currentTarget.style.background = '#2e2f35'; e.currentTarget.style.color = '#c9cdfb'; }}
           onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = '#72767d'; }}
-          onClick={() => setPickerOpen(true)}
+          onClick={() => { setEmojiOpen(false); setPickerOpen(true); }}
         >
           @#🕐
         </button>
+        <button
+          type="button"
+          title="Emoji"
+          aria-label="Emoji"
+          style={{ ...BTN, fontSize: 12, fontFamily: 'inherit', background: emojiOpen ? '#2e2f35' : 'none' }}
+          onMouseEnter={e => { e.currentTarget.style.background = '#2e2f35'; }}
+          onMouseLeave={e => { if (!emojiOpen) e.currentTarget.style.background = 'none'; }}
+          onClick={() => setEmojiOpen(v => !v)}
+        >
+          😀
+        </button>
       </div>
+      {emojiOpen && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 2, marginBottom: 5, padding: 4, background: '#1a1b1e', border: '1px solid #2e2f35', borderRadius: 6 }}>
+          {QUICK_EMOJIS.map(em => (
+            <button
+              key={em}
+              type="button"
+              style={{ ...BTN, fontSize: 14, padding: '2px 5px', fontFamily: 'inherit' }}
+              onMouseEnter={e => { e.currentTarget.style.background = '#2e2f35'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'none'; }}
+              onClick={() => { insertText(em); setEmojiOpen(false); }}
+            >
+              {em}
+            </button>
+          ))}
+        </div>
+      )}
       {pickerOpen && <MentionTimePicker onInsert={insertText} onClose={() => setPickerOpen(false)} />}
     </>
   );
