@@ -82,7 +82,7 @@ export function addIds(nodes: any[]): any[] {
 
 // ── Serialization (remove _id before sending to Discord) ─────────────────────
 
-// Fields that are optional in Discord API — empty strings must be omitted
+// Fields that are optional in Discord API - empty strings must be omitted
 const OPTIONAL_STR_FIELDS = new Set(['placeholder', 'description', 'url', 'emoji']);
 
 export function serialize(nodes: RootNode[]): unknown[] {
@@ -122,7 +122,7 @@ export function formatDiscordError(data: any, fallback = 'Error de Discord'): st
   };
   const tree = data.errors ?? data.details;
   if (tree) walk(tree, '');
-  return fieldErrs.length ? `${base}${code} — ${fieldErrs.join(' | ')}` : `${base}${code}`;
+  return fieldErrs.length ? `${base}${code} - ${fieldErrs.join(' | ')}` : `${base}${code}`;
 }
 
 // ── Labels / icons ────────────────────────────────────────────────────────────

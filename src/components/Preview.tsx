@@ -214,7 +214,7 @@ const IPATS: IPat[] = [
   { re: /\*([^*\n]+)\*/g,            fn: (_, t) => <em>{t}</em> },
   { re: /_([^_\n]+)_/g,              fn: (_, t) => <em>{t}</em> },
   { re: /~~([^~\n]+)~~/g,            fn: (_, t) => <span style={{ textDecoration: 'line-through', opacity: .65 }}>{t}</span> },
-  // inline code (terminal — after bold/italic so **`code`** nests correctly)
+  // inline code (terminal - after bold/italic so **`code`** nests correctly)
   { re: /`([^`\n]+)`/g,              fn: (_, c) => <code style={CO_S}>{c}</code>, terminal: true },
   // spoiler
   { re: /\|\|([^|]+)\|\|/g,          fn: (_, t) => <span style={{ background: '#111', color: 'transparent', borderRadius: 3, padding: '0 3px', userSelect: 'none' }} title={t}>▒▒▒</span>, terminal: true },
@@ -323,7 +323,7 @@ function renderMarkdown(raw: string): React.ReactNode {
       blocks.push(<div key={_k++} style={{ fontSize: 20, fontWeight: 700, color: '#f2f3f5', margin: '10px 0 4px', lineHeight: 1.2, fontFamily: EMO_FONT }}>{renderInline(line.slice(3))}</div>);
     } else if (line.startsWith('# ')) {
       blocks.push(<div key={_k++} style={{ fontSize: 24, fontWeight: 700, color: '#f2f3f5', margin: '12px 0 4px', lineHeight: 1.2, fontFamily: EMO_FONT }}>{renderInline(line.slice(2))}</div>);
-    // blockquote — collect consecutive > lines, render inner content as full markdown
+    // blockquote - collect consecutive > lines, render inner content as full markdown
     } else if (line.startsWith('> ')) {
       const qLines: string[] = [];
       while (i < lines.length && lines[i].startsWith('> ')) { qLines.push(lines[i].slice(2)); i++; }
@@ -497,13 +497,13 @@ function SelectDropdown({ anchorRef, open, onClose, isText, opts, selected, onTo
       })}
       {isText && opts.length === 0 && (
         <div style={{ padding: '12px', textAlign: 'center', color: '#80848e', fontSize: 13 }}>
-          Sin opciones — añade opciones en el panel derecho
+          Sin opciones - añade opciones en el panel derecho
         </div>
       )}
       {!isText && (
         <div style={{ padding: '12px', color: '#80848e', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
           {badge && <span style={{ fontSize: 16 }}>{badge}</span>}
-          <span>Selección de <strong style={{ color: '#b5bac1' }}>{SEL_LABEL[node.type]}</strong> — solo disponible en Discord</span>
+          <span>Selección de <strong style={{ color: '#b5bac1' }}>{SEL_LABEL[node.type]}</strong> - solo disponible en Discord</span>
         </div>
       )}
     </div>,
@@ -672,7 +672,7 @@ function PContainer({ node }: { node: any }) {
       }}>
         {(node.components ?? []).map((c: any, i: number) => <PContainerChild key={i} node={c} />)}
         {!(node.components?.length) && (
-          <div style={{ padding: '16px 14px', color: '#5c5f66', fontSize: 12, fontStyle: 'italic', textAlign: 'center' }}>Container vacío — agrega elementos con el "+"</div>
+          <div style={{ padding: '16px 14px', color: '#5c5f66', fontSize: 12, fontStyle: 'italic', textAlign: 'center' }}>Container vacío - agrega elementos con el "+"</div>
         )}
       </div>
     </Sel>

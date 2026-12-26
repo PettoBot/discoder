@@ -785,76 +785,94 @@ function BuilderCore() {
 
       {/* ── Header ── */}
       <header className="app-header">
-        <span style={{ color: '#5865f2', display: 'flex', alignItems: 'center' }}><IcBox size={18} /></span>
-        <h1>Discord Component Builder</h1>
+        <a href="/" className="app-brand" title="Discord Component Builder">
+          <span className="app-brand-mark"><IcBox size={16} /></span>
+          <h1>Discord Builder</h1>
+        </a>
+        <div className="header-divider" />
+        <nav className="mode-switcher" aria-label="Builder mode">
+          <a href="/" className="mode-tab active">
+            <IcBox size={13} /> Components V2
+          </a>
+          <a href="/embed" className="mode-tab">
+            <IcEmbed size={13} /> Embeds
+          </a>
+        </nav>
 
         {botInfo && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#b5bac1' }}>
+          <div className="bot-pill">
             {botInfo.avatar
               ? <img src={botInfo.avatar} style={{ width: 20, height: 20, borderRadius: '50%', objectFit: 'cover' }} alt="" />
               : <div style={{ width: 20, height: 20, borderRadius: '50%', background: '#5865f2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 10, fontWeight: 700 }}>{botInfo.username[0]}</div>
             }
-            <span style={{ color: '#dbdee1' }}>{botInfo.username}</span>
-            <span style={{ background: '#5865f2', color: '#fff', borderRadius: 3, padding: '0 4px', fontSize: 9, fontWeight: 700, textTransform: 'uppercase' }}>BOT</span>
+            <span>{botInfo.username}</span>
+            <span className="bot-pill-tag">BOT</span>
           </div>
         )}
 
         <div className="spacer" />
 
-        <button className="btn-secondary" title={t('embed_normal_btn')} onClick={() => window.location.href = '/embed'}>
-          <IcEmbed size={13} /> {t('embed_normal_btn')}
-        </button>
-        <LangSwitch />
-        <button className="btn-secondary" title={t('copy_link')} onClick={() => { navigator.clipboard.writeText(window.location.href); addToast(t('copy_link_ok'), 'ok'); }} style={{ padding: '6px 10px', fontSize: 13 }}>
-          <Fi name="link" />
-        </button>
-        <button className="btn-secondary" title={t('petto_send_title')} onClick={handleSendToPetto} style={{ padding: '6px 10px', fontSize: 13 }}>
+        <div className="header-tools">
+          <button className="btn-header-icon" title={t('copy_link')} onClick={() => { navigator.clipboard.writeText(window.location.href); addToast(t('copy_link_ok'), 'ok'); }}>
+            <Fi name="link" />
+          </button>
+          <button className="btn-header-icon" title={t('import_title')} onClick={() => setImportOpen(true)}>
+            <Fi name="upload" />
+          </button>
+          <button className="btn-header-icon" title={t('tmpl_title')} onClick={() => setTemplatesOpen(true)}>
+            <Fi name="bookmark" />
+          </button>
+          <button className="btn-header-icon" title={t('hist_title')} onClick={() => setHistoryOpen(true)}>
+            <Fi name="clock" />
+          </button>
+          <button className="btn-header-icon" title="Changelog" onClick={() => setChangelogOpen(true)}>
+            <Fi name="list" />
+          </button>
+          <button className="btn-header-icon" title="Help / Ayuda" onClick={() => setWelcomeOpen(true)}>
+            <IcHelpCircle size={15} />
+          </button>
+        </div>
+
+        <button className="btn-secondary" title={t('petto_send_title')} onClick={handleSendToPetto} style={{ padding: '6px 10px', fontSize: 12 }}>
           <Fi name="paper-plane" /> Petto
         </button>
-        <button className="btn-secondary" title={t('import_title')} onClick={() => setImportOpen(true)} style={{ padding: '6px 10px', fontSize: 13 }}>
-          <Fi name="upload" />
-        </button>
-        <button className="btn-secondary" title={t('tmpl_title')} onClick={() => setTemplatesOpen(true)} style={{ padding: '6px 10px', fontSize: 13 }}>
-          <Fi name="bookmark" />
-        </button>
-        <button className="btn-secondary" title={t('hist_title')} onClick={() => setHistoryOpen(true)} style={{ padding: '6px 10px', fontSize: 13 }}>
-          <Fi name="clock" />
-        </button>
-        <button className="btn-secondary" title="Changelog" onClick={() => setChangelogOpen(true)} style={{ padding: '6px 10px', fontSize: 13 }}>
-          <Fi name="list" />
-        </button>
-        <button className="btn-secondary" title="Help / Ayuda" onClick={() => setWelcomeOpen(true)} style={{ padding: '6px 10px' }}>
-          <IcHelpCircle size={14} />
-        </button>
+
+        <LangSwitch />
+
         <button className={`btn-toggle ${state.allowedMentions ? 'on' : 'off'}`}
           onClick={handlePingsToggle}>
           {state.allowedMentions ? <><IcBell size={13} /> {t('pings_on')}</> : <><IcBellOff size={13} /> {t('pings_off')}</>}
         </button>
-        <button className="btn-secondary" onClick={handleExportPng} title={t('export_png')} style={{ padding: '6px 10px' }}>
-          <Fi name="picture" />
-        </button>
-        <button className="btn-secondary" onClick={handleExport} title={t('export_btn')}>
-          <IcDownload size={13} /> {t('export_btn')}
-        </button>
-        <button className="btn-danger" onClick={handleClear} title={t('clear_btn')}>
-          <IcTrash size={13} /> {t('clear_btn')}
-        </button>
+
+        <div className="header-tools">
+          <button className="btn-header-icon" onClick={handleExportPng} title={t('export_png')}>
+            <Fi name="picture" />
+          </button>
+          <button className="btn-header-icon" onClick={handleExport} title={t('export_btn')}>
+            <IcDownload size={14} />
+          </button>
+          <button className="btn-header-icon" onClick={handleClear} title={t('clear_btn')} style={{ color: '#f38588' }}>
+            <IcTrash size={14} />
+          </button>
+        </div>
+
         {(() => {
           const total = countTextChars(activeNodes as any[]);
           const over = total > TEXT_TOTAL_LIMIT;
           const warn = !over && total > TEXT_TOTAL_LIMIT * 0.85;
           return (
-            <span title={t('char_counter_title', safeMsgIdx + 1, TEXT_TOTAL_LIMIT)} style={{
-              fontSize: 11, color: over ? '#ed4245' : warn ? '#fcc419' : '#5c5f66',
-              fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap',
+            <span className="char-pill" title={t('char_counter_title', safeMsgIdx + 1, TEXT_TOTAL_LIMIT)} style={{
+              color: over ? '#f38588' : warn ? '#f0b232' : '#80848e',
+              borderColor: over ? 'rgba(218,55,60,.45)' : warn ? 'rgba(240,178,50,.4)' : undefined,
             }}>
-              {state.messages.length > 1 && <span style={{ opacity: .6 }}>M{safeMsgIdx + 1} </span>}
+              {state.messages.length > 1 && <span style={{ opacity: .65 }}>M{safeMsgIdx + 1}</span>}
               {total} / {TEXT_TOTAL_LIMIT}
             </span>
           );
         })()}
+
         <button className="btn-success btn-send" onClick={handleSend} disabled={sending}>
-          {sending ? t('sending_btn') : <><IcSend size={13} /> {t('send_btn')}</>}
+          {sending ? <><Fi name="spinner" /> {t('sending_btn')}</> : <><IcSend size={13} /> {t('send_btn')}</>}
         </button>
       </header>
 
@@ -1023,9 +1041,19 @@ function BuilderCore() {
         </aside>
 
         {/* ── CENTER ── */}
-        <main ref={previewRef} className="panel-center mp-preview">
-          <Preview nodes={activeNodes} selected={selected} onSelect={setSelected} botInfo={sendMode==='webhook'&&(whName||whAvatar)?{username:whName||botInfo?.username||'Webhook',avatar:whAvatar||botInfo?.avatar||null}:botInfo} />
-        </main>
+        <div className="preview-column mp-preview">
+          <div className="preview-chrome">
+            <span className="preview-chrome-hash"><Fi name="hashtag" /></span>
+            <span>preview</span>
+            <span className="preview-chrome-sub">Components V2</span>
+            <span className="preview-chrome-badge">
+              <span className="preview-chrome-dot" /> Live
+            </span>
+          </div>
+          <main ref={previewRef} className="panel-center" style={{ flex: 1 }}>
+            <Preview nodes={activeNodes} selected={selected} onSelect={setSelected} botInfo={sendMode==='webhook'&&(whName||whAvatar)?{username:whName||botInfo?.username||'Webhook',avatar:whAvatar||botInfo?.avatar||null}:botInfo} />
+          </main>
+        </div>
 
         {/* ── RIGHT ── */}
         <aside className="panel-right mp-props">

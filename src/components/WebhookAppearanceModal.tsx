@@ -77,7 +77,7 @@ export default function WebhookAppearanceModal({ webhookUrl, overrideName, overr
               }
               <span>
                 <strong style={{ color: '#dbdee1' }}>{fetched.username}</strong>
-                <span style={{ opacity: .6, marginLeft: 6 }}>— {t('wh_appearance_real')}</span>
+                <span style={{ opacity: .6, marginLeft: 6 }}> - {t('wh_appearance_real')}</span>
               </span>
               <button style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#5865f2', fontSize: 11, fontWeight: 600 }}
                 onClick={() => { setName(''); setAvatar(''); }}>

@@ -119,7 +119,7 @@ function getLabel(node: any): string {
 
 export default function ComponentTree({ nodes, selected, onSelect, onRemove, onMove, onAddChild, onDuplicate }: Props) {
   if (!nodes.length) {
-    return <div style={{ color: '#5c5f66', fontSize: 12, padding: '14px 10px', textAlign: 'center' }}>— —</div>;
+    return <div style={{ color: '#5c5f66', fontSize: 12, padding: '14px 10px', textAlign: 'center' }}> -  - </div>;
   }
   return (
     <div>

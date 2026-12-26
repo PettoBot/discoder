@@ -126,7 +126,7 @@ export default function MentionTimePicker({ onInsert, onClose }: Props) {
         {/* ── MENTIONS TAB ── */}
         {tab === 'mentions' && (
           <div className="modal-body" style={{ padding: 14, overflowY: 'auto', maxHeight: 'calc(100vh - 180px)' }}>
-            {/* Quick inserts — Roles */}
+            {/* Quick inserts - Roles */}
             <div style={{ marginBottom: 12 }}>
               <div style={{ fontSize: 10, fontWeight: 700, color: '#72767d', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 6 }}>ROLES</div>
               <div style={{ display: 'flex', gap: 6 }}>
@@ -138,7 +138,7 @@ export default function MentionTimePicker({ onInsert, onClose }: Props) {
               </div>
             </div>
 
-            {/* Quick inserts — Server links */}
+            {/* Quick inserts - Server links */}
             <div style={{ marginBottom: 14 }}>
               <div style={{ fontSize: 10, fontWeight: 700, color: '#72767d', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 6 }}>CHANNELS</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

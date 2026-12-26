@@ -11,6 +11,7 @@ import { decodePettoCode, templateToPayload, payloadToTemplate, pettoImportLink 
 import { formatDiscordError } from '../lib/utils';
 import DiffModal from './DiffModal';
 import WebhookAppearanceModal from './WebhookAppearanceModal';
+import { Fi, IcBox, IcEmbed, IcSend, IcDownload } from './Icons';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -47,7 +48,7 @@ function makeExample(): AppState {
     _id: uid(), color: 5814783,
     author_name: 'Embed Builder', author_url: '', author_icon: '',
     title: '¡Bienvenido al Embed Builder! 👋', url: '',
-    description: `Editá los campos del panel izquierdo — el preview se actualiza en tiempo real.\n\n> Soporta **markdown** completo: *italic*, \`código\`, [links](https://discord.com), :sparkles: emojis, @menciones y más.\n\n\`\`\`ansi\n${ESC}[1;32mVerde${ESC}[0m  ${ESC}[1;33mAmarillo${ESC}[0m  ${ESC}[1;31mRojo${ESC}[0m  ${ESC}[1;34mAzul${ESC}[0m  ${ESC}[1;35mMagenta${ESC}[0m  ${ESC}[1;36mCian${ESC}[0m\n${ESC}[2;37mTexto tenue${ESC}[0m  ${ESC}[4;33mSubrayado amarillo${ESC}[0m  ${ESC}[1;45m${ESC}[1;37m fondo morado ${ESC}[0m\n\`\`\``,
+    description: `Editá los campos del panel izquierdo - el preview se actualiza en tiempo real.\n\n> Soporta **markdown** completo: *italic*, \`código\`, [links](https://discord.com), :sparkles: emojis, @menciones y más.\n\n\`\`\`ansi\n${ESC}[1;32mVerde${ESC}[0m  ${ESC}[1;33mAmarillo${ESC}[0m  ${ESC}[1;31mRojo${ESC}[0m  ${ESC}[1;34mAzul${ESC}[0m  ${ESC}[1;35mMagenta${ESC}[0m  ${ESC}[1;36mCian${ESC}[0m\n${ESC}[2;37mTexto tenue${ESC}[0m  ${ESC}[4;33mSubrayado amarillo${ESC}[0m  ${ESC}[1;45m${ESC}[1;37m fondo morado ${ESC}[0m\n\`\`\``,
     fields: [
       { _id: uid(), name: 'Campos inline', value: 'Aparecen en columnas', inline: true },
       { _id: uid(), name: 'Markdown', value: '**bold** *italic* `code`', inline: true },
@@ -312,7 +313,7 @@ function MessagePreview({msg,idx,whName,whAvatar,fetchedInfo}:{msg:DiscordMessag
   const displayName=whName||fetchedInfo?.username||'Bot';
   const displayAvatar=whAvatar||(fetchedInfo?.avatar??'');
   const hasAny=msg.content.trim()||msg.embeds.some(e=>e.title||e.description||e.author_name||e.image||e.thumbnail||e.footer_text||e.fields.length);
-  if(!hasAny)return<div style={{padding:'8px 0',color:'#5c5f66',fontSize:12,fontStyle:'italic'}}>{t('eb_message',idx+1)} —</div>;
+  if(!hasAny)return<div style={{padding:'8px 0',color:'#5c5f66',fontSize:12,fontStyle:'italic'}}>{t('eb_message',idx+1)} - </div>;
   return(
     <div style={{display:'flex',gap:14,fontFamily:EMO,padding:'4px 0 12px',borderBottom:'1px solid #1e1f22',marginBottom:8}}>
       <div style={{width:40,height:40,borderRadius:'50%',flexShrink:0,overflow:'hidden'}}>
@@ -562,7 +563,7 @@ function MessageSection({msg,onChange,onRemove,onDup,index,total,forceCollapse,d
         <span style={{color:'#5c5f66',fontSize:10,width:14,flexShrink:0}}>{effectiveOpen?'▾':'▸'}</span>
         <div style={{flex:1,minWidth:0}}>
           <span style={{fontSize:12,fontWeight:700,color:disabled?'#3f4147':'#b5bac1',textDecoration:disabled?'line-through':'none'}}>{t('eb_message',index+1)}</span>
-          {preview&&!disabled&&<span style={{fontSize:11,color:'#4e5058',marginLeft:6,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:160,display:'inline-block',verticalAlign:'bottom'}}>— {preview}</span>}
+          {preview&&!disabled&&<span style={{fontSize:11,color:'#4e5058',marginLeft:6,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:160,display:'inline-block',verticalAlign:'bottom'}}> - {preview}</span>}
         </div>
         <div style={{display:'flex',gap:2}}onClick={e=>e.stopPropagation()}>
           {total>1&&onToggleDisabled&&(
@@ -954,53 +955,70 @@ function EmbedBuilderCore(){
 
       {/* Header */}
       <header className="app-header">
-        <a href="/"style={{display:'flex',alignItems:'center',gap:5,color:'#5865f2',textDecoration:'none',padding:'3px 8px',borderRadius:4,background:'rgba(88,101,242,.1)',fontSize:12,fontWeight:600}}>
-          {t('eb_back')}
+        <a href="/embed" className="app-brand" title={t('eb_title')}>
+          <span className="app-brand-mark"><IcEmbed size={16} /></span>
+          <h1>Discord Builder</h1>
         </a>
-        <div style={{width:1,height:18,background:'#383a40'}}/>
-        <i className="fi fi-sr-rectangle-list"style={{color:'#a5b4fc',fontSize:15}}/>
-        <h1>{t('eb_title')}</h1>
+        <div className="header-divider" />
+        <nav className="mode-switcher" aria-label="Builder mode">
+          <a href="/" className="mode-tab">
+            <IcBox size={13} /> Components V2
+          </a>
+          <a href="/embed" className="mode-tab active">
+            <IcEmbed size={13} /> Embeds
+          </a>
+        </nav>
+
         {(botFetchedInfo&&mode==='bot')&&(
-          <div style={{display:'flex',alignItems:'center',gap:6,fontSize:12,color:'#b5bac1'}}>
+          <div className="bot-pill">
             {botFetchedInfo.avatar
               ?<img src={botFetchedInfo.avatar}style={{width:20,height:20,borderRadius:'50%',objectFit:'cover'}}alt=""/>
               :<div style={{width:20,height:20,borderRadius:'50%',background:'#5865f2',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:10,fontWeight:700}}>{botFetchedInfo.username[0]}</div>
             }
-            <span style={{color:'#dbdee1'}}>{botFetchedInfo.username}</span>
-            <span style={{background:'#5865f2',color:'#fff',borderRadius:3,padding:'0 4px',fontSize:9,fontWeight:700,textTransform:'uppercase'}}>BOT</span>
+            <span>{botFetchedInfo.username}</span>
+            <span className="bot-pill-tag">BOT</span>
           </div>
         )}
         <div className="spacer"/>
-        <LangSwitch/>
-        <button className="btn-secondary" title={t('copy_link')} onClick={()=>{navigator.clipboard.writeText(window.location.href);addToast(t('copy_link_ok'),'ok');}} style={{padding:'6px 10px',fontSize:12}}>
-          <i className="fi fi-sr-link"/>
-        </button>
+
+        <div className="header-tools">
+          <button className="btn-header-icon" title={t('copy_link')} onClick={()=>{navigator.clipboard.writeText(window.location.href);addToast(t('copy_link_ok'),'ok');}}>
+            <Fi name="link"/>
+          </button>
+          <button className="btn-header-icon" title={t('import_title')} onClick={()=>setImportOpen(true)}>
+            <Fi name="upload"/>
+          </button>
+          <button className="btn-header-icon" title={t('tmpl_title')} onClick={()=>setTemplatesOpen(true)}>
+            <Fi name="bookmark"/>
+          </button>
+          <button className="btn-header-icon" title={t('hist_title')} onClick={()=>setHistoryOpen(true)}>
+            <Fi name="clock"/>
+          </button>
+          <button className="btn-header-icon" title={compactAll?t('expand_all'):t('compact_all')} onClick={()=>setCompactAll(v=>!v)}>
+            <Fi name={compactAll?'expand':'compress'}/>
+          </button>
+          <button className="btn-header-icon" title="Changelog" onClick={()=>setChangelogOpen(true)}>
+            <Fi name="list"/>
+          </button>
+        </div>
+
         <button className="btn-secondary" title={t('petto_send_title')} onClick={handleSendToPetto} style={{padding:'6px 10px',fontSize:12}}>
-          <i className="fi fi-sr-paper-plane"/> Petto
+          <Fi name="paper-plane"/> Petto
         </button>
-        <button className="btn-secondary" title={t('import_title')} onClick={()=>setImportOpen(true)} style={{padding:'6px 10px',fontSize:12}}>
-          <i className="fi fi-sr-upload"/>
-        </button>
-        <button className="btn-secondary" title={t('tmpl_title')} onClick={()=>setTemplatesOpen(true)} style={{padding:'6px 10px',fontSize:12}}>
-          <i className="fi fi-sr-bookmark"/>
-        </button>
-        <button className="btn-secondary" title={t('hist_title')} onClick={()=>setHistoryOpen(true)} style={{padding:'6px 10px',fontSize:12}}>
-          <i className="fi fi-sr-clock"/>
-        </button>
-        <button className="btn-secondary" title={compactAll?t('expand_all'):t('compact_all')} onClick={()=>setCompactAll(v=>!v)} style={{padding:'6px 10px',fontSize:12}}>
-          <i className={`fi fi-sr-${compactAll?'expand':'compress'}`}/>
-        </button>
-        <button className="btn-secondary" title="Changelog" onClick={()=>setChangelogOpen(true)} style={{padding:'6px 10px',fontSize:12}}>
-          <i className="fi fi-sr-list"/>
-        </button>
-        <button className="btn-secondary"onClick={handleExportPng}title={t('export_png')}style={{fontSize:12}}>
-          <i className="fi fi-sr-picture"style={{fontSize:11}}/> PNG
-        </button>
-        <button className="btn-secondary"onClick={handleExport}style={{fontSize:12}}>
-          <i className="fi fi-sr-download"style={{fontSize:11}}/> {t('eb_export')}
-        </button>
+
+        <LangSwitch/>
+
+        <div className="header-tools">
+          <button className="btn-header-icon" onClick={handleExportPng} title={t('export_png')}>
+            <Fi name="picture"/>
+          </button>
+          <button className="btn-header-icon" onClick={handleExport} title={t('eb_export')}>
+            <IcDownload size={14}/>
+          </button>
+        </div>
+
         <button className="btn-success btn-send"onClick={handleSend}disabled={sending}>
-          {sending?<><i className="fi fi-sr-spinner"style={{fontSize:11}}/> {progress||t('eb_sending')}</>:<><i className="fi fi-sr-paper-plane"style={{fontSize:11}}/> {t('eb_send')}</>}
+          {sending?<><Fi name="spinner"/> {progress||t('eb_sending')}</>:<><IcSend size={13}/> {t('eb_send')}</>}
         </button>
       </header>
 
@@ -1087,12 +1105,17 @@ function EmbedBuilderCore(){
         </div>
 
         {/* Preview */}
-        <div className="mp-preview" style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',background:'#313338',minWidth:0}}>
-          <div className="panel-header"style={{display:'flex',alignItems:'center',gap:6}}>
-            <i className="fi fi-sr-eye"style={{fontSize:10}}/> Preview
+        <div className="preview-column mp-preview">
+          <div className="preview-chrome">
+            <span className="preview-chrome-hash"><Fi name="hashtag" /></span>
+            <span>preview</span>
+            <span className="preview-chrome-sub">Embeds</span>
+            <span className="preview-chrome-badge">
+              <span className="preview-chrome-dot" /> Live
+            </span>
           </div>
-          <div className="preview-scroll" style={{flex:1,overflowY:'auto',padding:'12px 28px'}}>
-            <div ref={previewRef} style={{maxWidth:680,margin:'0 auto'}}>
+          <div className="preview-scroll" style={{flex:1,overflowY:'auto',padding:'18px 28px'}}>
+            <div ref={previewRef} style={{maxWidth:700,margin:'0 auto'}}>
               {state.messages.map((m,mi)=><MessagePreview key={m._id}msg={m}idx={mi}whName={whName}whAvatar={whAvatar}fetchedInfo={mode==='webhook'?webhookFetchedInfo:botFetchedInfo}/>)}
             </div>
           </div>
@@ -1101,9 +1124,9 @@ function EmbedBuilderCore(){
 
       {/* Mobile tab bar (hidden on desktop) */}
       <nav className="mobile-tabs">
-        <button className={mobileTab==='setup'?'active':''}onClick={()=>setMobileTab('setup')}><i className="fi fi-sr-settings"/> <span>{t('tab_setup')}</span>{(mode==='bot'?!(token&&channelId):!webhookUrl)&&<b className="tab-dot"/>}</button>
-        <button className={mobileTab==='edit'?'active':''}onClick={()=>setMobileTab('edit')}><i className="fi fi-sr-pencil"/> <span>{t('tab_edit')}</span></button>
-        <button className={mobileTab==='preview'?'active':''}onClick={()=>setMobileTab('preview')}><i className="fi fi-sr-eye"/> <span>{t('tab_preview')}</span></button>
+        <button className={mobileTab==='setup'?'active':''}onClick={()=>setMobileTab('setup')}><Fi name="settings"/> <span>{t('tab_setup')}</span>{(mode==='bot'?!(token&&channelId):!webhookUrl)&&<b className="tab-dot"/>}</button>
+        <button className={mobileTab==='edit'?'active':''}onClick={()=>setMobileTab('edit')}><Fi name="pencil"/> <span>{t('tab_edit')}</span></button>
+        <button className={mobileTab==='preview'?'active':''}onClick={()=>setMobileTab('preview')}><Fi name="eye"/> <span>{t('tab_preview')}</span></button>
       </nav>
 
       {/* Status bar */}
