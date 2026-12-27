@@ -53,6 +53,22 @@ function LegalCore({ kind }: { kind: LegalKind }) {
 
   useEffect(() => {
     setActiveId(doc.sections[0]?.id ?? '');
+    const observer = new IntersectionObserver(
+      entries => {
+        const visible = entries
+          .filter(en => en.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target.id) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-90px 0px -65% 0px', threshold: 0.05 },
+    );
+    doc.sections.forEach(s => {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
   }, [kind, L, doc.sections]);
 
   return (

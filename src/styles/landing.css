@@ -6,14 +6,14 @@
   background: #1e1f22;
   color: #dbdee1;
   font-family: 'gg sans', 'Inter', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Override app.css body overflow lock solely on landing page */
 html.lp-html,
 html.lp-html body {
   overflow-y: auto !important;
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   height: auto !important;
 }
 
@@ -771,6 +771,9 @@ html.lp-html body {
 .lp-legal-toc {
   position: sticky;
   top: 86px;
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -779,6 +782,7 @@ html.lp-html body {
   background: #23252a;
   border: 1px solid #35373e;
 }
+.lp-legal-toc::-webkit-scrollbar { display: none; }
 .lp-legal-toc-link {
   padding: 7px 10px;
   border-radius: 8px;
