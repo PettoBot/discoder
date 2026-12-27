@@ -8,6 +8,110 @@ export interface LocalAttachment {
 }
 
 const store = new Map<string, LocalAttachment>();
+const listeners = new Set<() => void>();
+
+function notifyListeners() {
+  listeners.forEach(fn => {
+    try { fn(); } catch { /* ignore */ }
+  });
+}
+
+export function subscribeAttachments(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+
+// ── IndexedDB persistence so uploaded local images/files survive reloads ─────
+
+const DB_NAME = 'discoder_attachments';
+const STORE_NAME = 'files';
+let dbPromise: Promise<IDBDatabase | null> | null = null;
+
+function openDb(): Promise<IDBDatabase | null> {
+  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise(resolve => {
+    try {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: 'name' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+  return dbPromise;
+}
+
+function saveToDb(name: string, file: File): void {
+  openDb().then(db => {
+    if (!db) return;
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put({
+        name,
+        blob: file,
+        type: file.type || 'application/octet-stream',
+        size: file.size,
+      });
+    } catch { /* ignore quota / private mode */ }
+  });
+}
+
+function deleteFromDb(name: string): void {
+  openDb().then(db => {
+    if (!db) return;
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(name);
+    } catch { /* ignore */ }
+  });
+}
+
+let hydratedOnce = false;
+
+export async function hydrateAttachments(): Promise<number> {
+  if (hydratedOnce) return store.size;
+  const db = await openDb();
+  if (!db) return 0;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => {
+        const rows = Array.isArray(req.result) ? req.result : [];
+        let loaded = 0;
+        for (const row of rows) {
+          if (!row?.name || !row?.blob || store.has(row.name)) continue;
+          const file = row.blob instanceof File
+            ? row.blob
+            : new File([row.blob], row.name, { type: row.type || 'application/octet-stream' });
+          const objectUrl = URL.createObjectURL(file);
+          store.set(row.name, {
+            name: row.name,
+            url: `attachment://${row.name}`,
+            objectUrl,
+            size: file.size,
+            type: file.type || 'application/octet-stream',
+            file,
+          });
+          loaded++;
+        }
+        hydratedOnce = true;
+        if (loaded > 0) notifyListeners();
+        resolve(loaded);
+      };
+      req.onerror = () => resolve(0);
+    } catch {
+      resolve(0);
+    }
+  });
+}
 
 function sanitizeFilename(name: string): string {
   const clean = name.trim().replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_+/g, '_');
@@ -37,6 +141,8 @@ export function registerAttachment(file: File): LocalAttachment {
     file,
   };
   store.set(name, entry);
+  saveToDb(name, file);
+  notifyListeners();
   return entry;
 }
 
@@ -54,6 +160,8 @@ export function removeAttachment(urlOrName?: string | null): void {
     try { URL.revokeObjectURL(existing.objectUrl); } catch { /* ignore */ }
     store.delete(key);
   }
+  deleteFromDb(key);
+  notifyListeners();
 }
 
 export function collectAttachments(nodes: any[]): LocalAttachment[] {

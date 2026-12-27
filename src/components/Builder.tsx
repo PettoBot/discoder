@@ -23,7 +23,7 @@ import TemplatesModal from './TemplatesModal';
 import ImportModal, { type ImportedPayload } from './ImportModal';
 import DiffModal from './DiffModal';
 import { decodePettoV2Code, cleanV2Components, pettoV2ImportLink } from '../lib/petto';
-import { collectAttachments } from '../lib/attachments';
+import { collectAttachments, hydrateAttachments, subscribeAttachments } from '../lib/attachments';
 import WebhookAppearanceModal from './WebhookAppearanceModal';
 import {
   IcSend, IcTrash, IcDownload, IcBell, IcBellOff,
@@ -295,6 +295,7 @@ function BuilderCore() {
   const [whAvatar, setWhAvatar] = useState('');
   const diffSnapshotRef = useRef<unknown>(null);
   const warnedRef = useRef(new Set<string>());
+  const [, setAttTick] = useState(0);
 
   // hydrate on mount
   useEffect(() => {
@@ -304,11 +305,14 @@ function BuilderCore() {
     setChannelId(cfg.channelId);
     setWebhookUrl(cfg.webhookUrl);
     setSendMode(cfg.sendMode);
+    hydrateAttachments();
+    const unsub = subscribeAttachments(() => setAttTick(n => n + 1));
     try { if (localStorage.getItem(SEEN_KEY) !== APP_VERSION) setWelcomeOpen(true); } catch { setWelcomeOpen(true); }
     try {
       const warned = JSON.parse(localStorage.getItem('dcb_security_warned') || '[]');
       warnedRef.current = new Set(warned);
     } catch {}
+    return unsub;
   }, []);
 
   // persist draft cleanly without overwriting #components route hash
@@ -686,6 +690,13 @@ function BuilderCore() {
       if (!webhookUrl.includes('discord.com/api/webhooks/') && !webhookUrl.includes('discordapp.com/api/webhooks/')) {
         setStatus({ msg: t('err_invalid_webhook'), kind: 'err' });
         addToast(t('err_invalid_webhook'), 'err'); return;
+      }
+    }
+
+    if (!state.allowedMentions) {
+      const rawText = JSON.stringify(enabledIdxs.map(idx => state.messages[idx]));
+      if (/@(everyone|here)\b|<@&\d+>/.test(rawText)) {
+        addToast('Pings is OFF - turn Pings ON in the sidebar to notify @everyone, @here, or roles.', 'warn');
       }
     }
 

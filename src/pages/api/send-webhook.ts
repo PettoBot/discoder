@@ -28,7 +28,7 @@ export const POST: APIRoute = async ({ request }) => {
         : { parse: [] },
     };
 
-    const res = await fetch(`${webhookUrl}?wait=true`, {
+    const res = await fetch(`${webhookUrl}?wait=true&with_components=true`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
