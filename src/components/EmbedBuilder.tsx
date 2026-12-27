@@ -18,7 +18,7 @@ import { Fi, DiscordAvatar } from './Icons';
 import AutoTextarea from './AutoTextarea';
 import SmoothCollapse from './SmoothCollapse';
 import FileDropzone from './FileDropzone';
-import { getAttachment, collectEmbedAttachments } from '../lib/attachments';
+import { getAttachment, collectEmbedAttachments, hydrateAttachments, subscribeAttachments } from '../lib/attachments';
 import { Twemoji, renderTwemoji } from '../lib/twemoji';
 import UiSwitch from './UiSwitch';
 
@@ -878,10 +878,13 @@ function EmbedBuilderCore(){
   const warnedRef=useRef(new Set<string>());
   const previewRef=useRef<HTMLDivElement>(null);
   const loaded=useRef(false);
+  const [,setAttTick]=useState(0);
 
   useEffect(()=>{
     if(loaded.current)return;loaded.current=true;
     setState(loadState());
+    hydrateAttachments();
+    const unsub=subscribeAttachments(()=>setAttTick(n=>n+1));
     try{
       setToken(localStorage.getItem('dcb_token')||'');
       setChannelId(localStorage.getItem('dcb_channel')||'');
@@ -892,6 +895,7 @@ function EmbedBuilderCore(){
       const warned=JSON.parse(localStorage.getItem('dcb_security_warned')||'[]');
       warnedRef.current=new Set(warned);
     }catch{}
+    return unsub;
   },[]);
 
   useEffect(()=>{
