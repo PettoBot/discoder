@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag name to publish (e.g. v2.1.0)'
+        description: 'Existing tag name to publish (e.g. v2.1.0)'
         required: true
         type: string
 
@@ -21,6 +21,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
           fetch-depth: 0
 
       - name: Setup Node.js
@@ -39,12 +40,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
+          if ! git rev-parse -q --verify "refs/tags/$TAG_NAME" >/dev/null; then
+            echo "Tag $TAG_NAME does not exist. Push the tag first before publishing."
+            exit 1
+          fi
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             echo "Release $TAG_NAME already exists."
           else
             gh release create "$TAG_NAME" \
-              --target "$GITHUB_SHA" \
+              --verify-tag \
               --title "Discoder $TAG_NAME" \
-              --generate-notes \
-              --latest
+              --generate-notes
           fi
