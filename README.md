@@ -209,4 +209,4 @@ Output is generated in `dist/`.
 
 ## License
 
-[MIT](LICENSE) © 2026 Liam
+[MIT](LICENSE) © 2026 Discoder &amp; Contributors
