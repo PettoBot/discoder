@@ -1,219 +1,206 @@
-# Discord Component Builder
+<p align="center">
+  <img src="public/discoder-icon.png" width="112" alt="Discoder" />
+</p>
 
-Visual builder for Discord **Components V2** and **Embeds**. Design containers, sections, buttons, embeds, galleries and more - then send them directly to a channel via Bot Token or Webhook.
+<h1 align="center">Discoder</h1>
 
-**Live demo:** [embed-generator.petto.sbs](https://embed-generator.petto.sbs)
+<p align="center">
+  Visual studio for Discord <strong>Components V2</strong>, <strong>Embeds</strong>, and creative <strong>Utility Tools</strong>.
+  <br />
+  <a href="https://discoder.petto.sbs/app/editor#components"><strong>discoder.petto.sbs</strong></a>
+</p>
 
-![Discord Component Builder screenshot](https://i.imgur.com/nopTtYP.png)
+<p align="center">
+  <img src="public/og.png" alt="Discoder preview" width="840" />
+</p>
+
+---
+
+## Routes
+
+Everything runs inside one fast workspace at **`/app/editor`**:
+
+| Route | Section |
+|---|---|
+| `/app/editor#components` | **Components V2** message builder |
+| `/app/editor#embed` | Classic **Embed Builder** |
+| `/app/editor#tools` | **Utility Tools** overview |
+| `/app/editor#tools/icon-maker` | Role Icon & Emoji Maker (553 icons, brands, Twemoji, Role Sets) |
+| `/app/editor#tools/badges` | Animated Badge Maker (16 presets, 12 shapes, GIF/PNG ZIP) |
+| `/app/editor#tools/profile-kit` | Animated Profile Kit (16 live presets, 8 particles, GIF/PNG ZIP) |
+| `/app/editor#tools/studio` | **Discoder Photo Studio** (multi-layer editor, Undo/Redo, filters, JSON) |
+| `/app/editor#tools/server-kit` | Server Icon & 960x540 Invite Banner Kit |
+| `/app/editor#tools/emoji-splitter` | Emoji Grid Splitter (2x2, 3x3, strips, custom grids) |
+| `/app/editor#tools/colored-text` | Live-colored ANSI Text Generator |
+| `/app/editor#tools/embed-links` | Shareable OpenGraph Embed Links |
+| `/app/editor#tools/webhook-info` | Discord Webhook Inspector |
+| `/app/editor#tools/timestamps` | Dynamic Timestamp Generator (10 formats) |
+| `/app/editor#tools/snowflake` | Snowflake ID Decoder & Encoder |
+| `/docs` | Complete searchable documentation portal (EN / ES / PT) |
+
+Legacy URLs (`/`, `/embed`, `/tools`, `/tools#welcome-card`, `#import=...`, `#state`) automatically route to the matching view.
 
 ---
 
 ## Part of Petto
 
-Embed Builder is a [Petto](https://petto.sbs) product. Since September 30, 2026 it is maintained by Petto Team, and the announcement is on the [Petto blog](https://petto.sbs/blog/embed-builder-joins-petto). It is a web tool, not a bot: you do not add it to a server and it has no commands.
-
-Because it is a Petto product, using it is covered by Petto's own documents:
+Discoder is a [Petto](https://petto.sbs) product maintained by Liam and the Petto Team. It is a web tool, not a bot: you do not invite it to a server and it has no slash commands.
 
 - [Terms of Service](https://petto.sbs/terms)
 - [Privacy Policy](https://petto.sbs/privacy)
 
-**Sending a message to the Petto dashboard**
+### Privacy & credentials
 
-The Petto button opens `https://petto.sbs/dash/import#import=<code>`. The code is the message encoded in the URL fragment, which browsers never send to a server, so the message stays between your browser and the dashboard. The dashboard lets you pick a server you manage, and nothing is saved until you name the template and confirm. Only the text, the embeds and link buttons carry over, since Petto templates hold one message.
-
-**What happens with your data**
-
-- Your bot token, channel, webhook URLs, templates, and preferences are saved only in your browser (`localStorage`). Clearing your browser data removes them.
-- When you send a message, the server routes in `src/pages/api/` pass your request straight to Discord's API. They have no database and do not store the token, the webhook, or the message.
-- Treat tokens like passwords. Prefer a webhook when you can, never share a token, and reset it in the Discord Developer Portal if you think it leaked.
-- You send messages under Discord's own Terms of Service, and you are responsible for what you send with your credentials.
-
-The code stays open source under the [MIT license](LICENSE), and contributions are welcome through pull requests.
+- Bot tokens, channel IDs, webhook URLs, drafts, templates, and preferences stay strictly in your browser (`localStorage`).
+- API routes under `src/pages/api/` forward requests directly to Discord with no database and no logging of tokens or webhook URLs.
+- Prefer webhooks whenever possible. Treat bot tokens like passwords and rotate them in the Discord Developer Portal if exposed.
+- Sending to Petto encodes the message in the URL fragment (`#import=<code>`), which browsers never transmit to servers.
 
 ---
 
 ## Features
 
-### Two builders in one
+### Message Builders
 
-| Feature | Embed Builder | V2 Builder |
+| Feature | Embed Builder | Components V2 |
 |---|---|---|
-| Embeds (title, description, fields, image…) | ✅ | - |
-| Link buttons (action rows) | ✅ | - |
-| Components V2 (Container, Section, Gallery…) | - | ✅ |
-| Action rows (buttons, selects) | - | ✅ |
-| Bot Token / Webhook send | ✅ | ✅ |
-| Live preview | ✅ | ✅ |
+| Classic embeds (author, title, fields, images, footer) | Yes | - |
+| Components V2 (Container, Section, Gallery, File, Collapsible, Overflow Menu) | - | Yes |
+| Action Rows (buttons, link buttons, select menus) | Link buttons | All types |
+| Local drag-and-drop image & file uploads | Yes | Yes |
+| Live Discord preview with Twemoji & ANSI | Yes | Yes |
+| Webhook & Bot Token sending + thread/reply/edit | Yes | Yes |
+| Auto-saved drafts, templates, history, import, diff | Yes | Yes |
+| PNG (2x) and JSON export | Yes | Yes |
+| Multi-message sequence & 4000-character counter | - | Yes |
 
-### Core features
+### Creative & Utility Suite
 
-- **Live preview** - Discord-accurate rendering in real time
-- **Webhook & Bot Token** modes with auto-fetched bot avatar in preview
-- **Webhook appearance** - configure username/avatar override per message
-- **Edit existing messages** - paste a Message ID to restore and edit
-- **Thread support** - send to any thread by ID
-- **Multi-message** - send multiple messages in sequence (V2 builder)
-- **State in URL** - share builds via link hash
-- **Export JSON** - download the payload for direct API use
-- **Export PNG** - export the preview as a PNG via print dialog
-- **Petto dashboard link** - the Petto button in the embed builder sends the first message to your Petto dashboard, where you name it and save it as a template. Messages copied from the dashboard (a share code starting with `p1.`) can be pasted into Import, or opened directly through a `#import=` link
+- **Role Icon & Emoji Maker** - 553 curated icons (Phosphor vectors, 81 full-color brand logos, 140 Discord Twemoji), 15 shapes, cutout mode, outlines, custom backgrounds, and 7-role sets with live member-list preview and ZIP export.
+- **Animated Badge Maker** - 16 style presets, 12 badge shapes, smooth looping animations (`Flow`, `Shine`, `Typing`, `Disco`, `Scroll`, `Snow`), and sliced animated GIF/PNG ZIP exports.
+- **Animated Profile Kit** - 16 animated presets with live mini-banners, 8 particle systems, seamless avatar rings (`Dashes`, `Bars`, `Comet`, `Spin`, `Shine`), and GIF/PNG ZIP export.
+- **Discoder Photo Studio** - Multi-layer canvas editor for welcome cards, avatars, banners, and thumbnails with drag/resize/rotate handles, magnetic snapping, Undo/Redo, blend modes, filter looks, shadows, masks, rule-of-thirds grid, JSON project save/load, and 1x/2x PNG/JPEG/WebP export.
+- **Server Kit** - Fully customizable animated server icon (512px) and 960x540 invite splash banner exported together in one ZIP.
+- **Emoji Splitter** - Crop, pan, zoom, flip, filter, and slice any image into emoji grids with chat preview and ZIP download.
+- **ANSI Text, Embed Links, Webhook Info, Timestamps, Snowflake Decoder** - Fast everyday Discord utilities with zero external database needed.
 
-### Editor tools
+### Editor Highlights
 
-- **Format toolbar** - bold, italic, underline, strikethrough, code, codeblock, spoiler, blockquote in every text field
-- **Mention/Time/Emoji picker** - insert @everyone, @here, `<#channel>`, `<@&role>`, saved mentions, Discord timestamps (7 styles), and emojis with search
-- **`<id:X>` server links** - `<id:browse>`, `<id:customize>`, `<id:guide>`, `<id:linked-roles>` render as Discord mention chips in preview
-- **Import from Discord** - paste a Discord message JSON to load it into the editor
-- **Templates** - save and load full builder states (persisted in localStorage)
-- **Send history** - last 10 sent message IDs, copy or load directly
-- **Saved webhooks** - favorite webhook URLs with quick-select
-- **Diff view** - compare current state vs the original message when editing
-- **Compact mode** - collapse all messages at once
-- **Keyboard shortcuts** - `Ctrl+Enter` to send, `Ctrl+S` to export
-- **Copy link** - copy shareable URL from the header
-
-### Discord markdown supported
-
-```
-# Heading 1   ## Heading 2   ### Heading 3
-**bold**  *italic*  __underline__  ~~strikethrough~~
-`inline code`  ```code block```  ```ansi ANSI colors```
-||spoiler||  > blockquote  >>> multiline blockquote  -# small text
-:shortcode:  <:name:id>  <a:name:id>
-<@userId>  <#channelId>  <@&roleId>  @everyone  @here
-<t:unix>  <t:unix:R>  (all 7 Discord timestamp styles)
-<id:browse>  <id:customize>  <id:guide>  <id:linked-roles>
-```
+- **Languages:** English (`en`), Spanish (`es`), and Portuguese (`pt-BR`) with SVG flags.
+- **Soft 3D UI:** Collapsible sidebar with the 2D white-outline cat icon, ring/donut 3D toggle switches keeping each editor's accent color, and soft pillowy depth across controls.
+- **Markdown supported:** headings, bold, italic, underline, strikethrough, inline code, code blocks, `ansi` colored blocks, spoilers, quotes, small text (`-#`), custom emojis (`<:name:id>`, `<a:name:id>`), mentions, timestamps, and `<id:X>` server links.
 
 ---
 
-## Tech stack
+## Tech Stack
 
-- [Astro](https://astro.build) - SSR framework, Cloudflare adapter
-- [React](https://react.dev) - interactive islands (`client:only="react"`)
-- [Cloudflare Pages](https://pages.cloudflare.com) - hosting & serverless API routes
-- TypeScript, pnpm, Flaticon uicons
+- [Astro](https://astro.build) (SSR with Cloudflare adapter)
+- [React](https://react.dev)
+- TypeScript, CSS custom properties, `gifenc`, `sharp`, HTML5 Canvas
+- Zero external database
 
 ---
 
-## Local development
+## Local Development
 
-Requires **Node.js 18+** and **pnpm**.
-
-```bash
-git clone https://github.com/liamt8d/Discord-Embed-Builder.git
-cd Discord-Embed-Builder
-pnpm install
-pnpm dev
-```
-
-Open [http://localhost:4321](http://localhost:4321).
-
-## Build
+Requires **Node.js 18+** and **npm** (or **pnpm**).
 
 ```bash
-pnpm build
+git clone https://github.com/PettoBot/discoder.git
+cd discoder
+npm install
+npm run dev
 ```
 
-Output goes to `dist/`.
+Build for production:
+
+```bash
+npm run build
+```
+
+Output is generated in `dist/`.
 
 ---
 
 ## Deploy to Cloudflare Pages
 
-1. Push the repo to GitHub.
-2. Go to [Cloudflare Pages](https://pages.cloudflare.com) → **Create a project** → **Connect to Git**.
-3. Select the repo and set:
-
-   | Setting | Value |
-   |---|---|
-   | Framework preset | Astro |
-   | Build command | `pnpm run build` |
-   | Build output directory | `dist` |
-
-4. Click **Save and Deploy**.
-
-> **No environment variables needed.** The bot token and webhook URL are stored in the user's browser (localStorage) and sent directly from the server-side API routes.
+1. Connect the repository in [Cloudflare Pages](https://pages.cloudflare.com).
+2. Set Framework preset to **Astro**, Build command to `npm run build`, and Output directory to `dist`. If deploying with `pnpm`, run `pnpm install` once locally to update `pnpm-lock.yaml` with `gifenc`.
+3. Point your custom domain (`discoder.petto.sbs`) to the Pages project. No environment variables are required.
 
 ---
 
 ## Changelog
 
+### v2.1.0 - 2026-12-27
+
+- **Complete Documentation (`/docs`)** - 3-column documentation portal with 21 structured pages fully translated into EN/ES/PT with zoomable screenshots, `Ctrl+K` search, step-by-step guides, code snippets, troubleshooting/FAQ, Prev/Next pagination, and sticky TOC covering Components V2, Embed Builder, Markdown/ANSI, Webhook vs Bot sending, all 11 creative tools, all 7 API routes, privacy, self-hosting, and full changelog.
+- **Rebrand to Discoder** - Renamed the entire app to **Discoder**, introduced the soft 3D amber cat main icon, crisp 2D white-outline cat for the collapsed sidebar, and generated a new `public/og.png`.
+- **Domain `discoder.petto.sbs`** - Added shared `SeoHead.astro` with canonical tags, Open Graph, Twitter Cards, `WebApplication` JSON-LD, `robots.txt`, and `sitemap.xml`.
+- **Unified `/app/editor` URLs** - Zero-reload hash navigation across `#components`, `#embed`, `#tools`, and `#tools/<tool>`, with automatic redirects from `/`, `/embed`, `/tools`, and legacy `#welcome-card`.
+- **Soft 3D donut switches** - Unified ring-style 3D pill switches across builders, sidebar, Embed Links, and every utility editor while preserving each tool's accent color.
+- **Cloudy 3D UI polish** - Soft pillowy depth on logo badge, buttons, cards, tabs, inputs, tree nodes, and matching ring slider thumbs.
+- **Renamed `#studio` hash** - Discoder Photo Studio now uses `#tools/studio`.
+
+### v2.0.0 - 2026-12-27
+
+- **Discoder Photo Studio** - Multi-layer editor with layers, drag/resize/rotate handles, fixed Undo/Redo history, blend modes, filter looks, shadows, masks, grid overlay, JSON save/open, and 1x/2x PNG/JPEG/WebP export.
+- **553 Curated Icons** - Combined Phosphor vectors, 81 official full-color brand logos, and 140 Discord Twemoji with category chips and live search.
+- **Role Icon & Emoji Maker** - 15 shapes, cutout mode, outlines, image backgrounds, 7-role horizontal sets, real member-list preview, and ZIP export.
+- **Animated Badge Maker** - 16 presets, 12 shapes, seamless Flow, Shine, Typing, Disco, Scroll, and Snow animations, plus GIF/PNG ZIP slicing.
+- **Animated Profile Kit** - 16 presets with live mini-banners, 8 particles, seamless rings (`Dashes`, `Bars`, `Comet`, `Spin`, `Shine`), and GIF/PNG ZIP export.
+- **Server Kit & Emoji Splitter** - Customizable animated server icon + 960x540 invite splash banner and grid image splitter with chat preview.
+- **Utility Tools** - Live-colored ANSI editor with robust ESC clipboard copy, 10-format Timestamp Generator, Snowflake Decoder, Webhook Info, and Embed Links.
+- **Sidebar, Components V2 & Tour** - Collapsible sidebar, `File`, `Collapsible`, and `Overflow Menu` blocks, branching component tree, drag-and-drop uploads, custom emoji hints, plain-English webhook error messages, and spotlight onboarding tour.
+
 ### v1.6.0 - 2026-10-29
 
-- **Components V2 to the dashboard** - The Petto button also sends Components V2 messages, and the V2 messages of the dashboard open here with `#import=`; what Petto does not keep is flagged before sending
-- **Editing a V2 message** - Editing a message into a Components V2 one clears its old text and embeds
-- **Clearer notices** - The classic builder says when the message to edit uses Components V2 and shows why Discord refused it; the Action Row warning of the webhook mode only shows for what needs a Bot Token
+- Components V2 support in the Petto dashboard button and `#import=` links.
+- Editing a message into Components V2 clears incompatible legacy text/embeds.
+- Clearer webhook warnings and V2 detection when editing in Embed Builder.
 
 ### v1.5.0 - 2026-09-30
 
-- **Petto button** - Send the first message to the Petto dashboard with a share code that travels in the URL fragment
-- **Open from the dashboard** - `#import=` links load the message in the builder, and Import accepts a code copied from the dashboard
-- **One message** - A Petto template holds one message, so with several only the first is sent
+- Added Petto button to send messages via `#import=` URL fragment codes.
+- Import modal accepts Petto dashboard share codes alongside raw Discord JSON.
 
 ### v1.4.0 - 2026-09-30
 
-- **Mobile layout** - Both builders adapt to phones: panels become bottom tabs, modals open as bottom sheets, larger touch targets, no iOS input zoom
-- **Embed builder tabs** - Setup / Messages / Preview in separate tabs, with a red dot when credentials are missing
-- **Refreshed tutorial** - Highlighted panel map, progress bar, keyboard navigation, a mobile page and a Petto page; shown once per version
-- **Part of Petto** - Embed Builder is now a [Petto](https://petto.sbs) product
+- Responsive mobile layout with bottom tabs and bottom-sheet modals.
+- Refreshed interactive tutorial.
+- Joined the Petto ecosystem (`petto.sbs`).
+
+### v1.3.1 - 2026-06-17
+
+- Added `REPLY TO` message ID support in both builders.
+- Direct 2x PNG export via `html2canvas`.
+- Automatic bot avatar and username fetch in Bot Token mode.
 
 ### v1.3.0 - 2026-06-15
 
-- **Embed Builder** - New dedicated builder for embed messages: content, up to 10 embeds with all fields (title, description, author, footer, fields, image, thumbnail, color), link buttons, and webhook/bot modes
-- **Auto webhook preview** - Pasting a webhook URL auto-fetches the bot's avatar and name for the preview
-- **Webhook appearance modal** - Configure username and avatar_url overrides with a live preview of the bot header
-- **Mention/Time/Emoji picker** - `@#🕐` button in the format toolbar: insert mentions, Discord timestamps (7 styles), and emojis with search
-- **`<id:X>` server links** - `<id:browse>`, `<id:customize>`, `<id:guide>`, `<id:linked-roles>` render as mention chips in both builders
-- **Send history** - Last 10 sent message IDs with copy and load-to-editor actions
-- **Templates** - Save and load full builder states (persisted in localStorage)
-- **Import from Discord** - Paste Discord message JSON to load it directly into the editor
-- **Diff view** - Line-by-line colored diff comparing current state vs original when editing a message
-- **Format toolbar** - Bold, italic, underline, strikethrough, code, codeblock, spoiler, quote in every text field
-- **Link buttons in Embed Builder** - Add link button rows (type 2, style 5) to embed messages
-- **PNG export** - Export the preview as a PNG via the browser print dialog
-- **Compact mode** - Collapse all messages in the embed builder at once
-- **Keyboard shortcuts** - `Ctrl+Enter` to send, `Ctrl+S` to export JSON
-- **Saved webhooks** - Favorite webhook URLs with quick-select and active indicator
-- **Copy link** - Copy the shareable URL from the header
+- Dedicated classic Embed Builder with link buttons, webhook/bot modes, and appearance modal.
+- Mention, timestamp, and searchable emoji picker.
+- Send history, local templates, Discord JSON import, diff viewer, format toolbar, and compact mode.
 
 ### v1.2.0 - 2026-06-15
 
-- **Multi-message** - Add multiple independent messages from the "Mensajes" tabs in the left panel. Enviar sends them all in sequence.
-- **Message tabs** - Msg 1 / Msg 2 / … tabs with component count badge, green + to add and red ✕ to remove the active one.
-- **Multi export** - When multiple messages exist, Export generates an array of JSON objects ready for the API.
-- **Text character limit** - Validates total characters per message (Discord limit: 4000). Live counter in the header (grey / yellow / red).
-- **Per-node counter** - Text editor shows X / 4000 with colored border when approaching or exceeding the limit.
-- **Fix Error 50035** - Validates thumbnails without URL, gallery items without URL and empty text nodes before sending. Error message now shows the specific field Discord rejects.
-- **Fix markdown in blockquotes** - `>>>` and `>` blocks now render full markdown (bullets, `-#`, headings, bold, etc.) in the preview.
+- Multi-message sequence tabs and JSON array export.
+- Live 4000-character limit counter per node and per message.
+- Pre-send validations for Discord error 50035.
 
 ### v1.1.1 - 2026-06-15
 
-- **Interactive buttons** - Hover, press effect and pointer cursor on Action Row buttons in preview
-- **Functional select menus** - Text selects show a real dropdown with defined options; user/role/channel selects show a tooltip explaining Discord-only behavior
-- **UI icons (uicons)** - Decorative emojis replaced with Flaticon uicons solid-rounded icons
-- **Text overflow fix** - Long text without spaces no longer breaks the container width in preview
+- Interactive button hover and functional select menu previews.
+- Replaced decorative UI emojis with vector icons.
 
 ### v1.1.0 - 2026-06-15
 
-- **Webhook improved** - Full Components V2 support (`with_components=true`, API v10)
-- **Thread ID** - Send messages directly to threads
-- **Edit message** - Edit existing messages sent by the bot or the same webhook
-- **Restore message** - Load an existing message's components into the editor
-- **Webhook preview** - Webhook avatar and name shown in the live preview
-- **SEO & Open Graph** - Link preview when sharing on Discord/social media
-- **Larger UI** - Increased font size and panel widths for better readability
-- **Changelog modal** - Version history accessible from the header
+- Full Components V2 webhook support (`with_components=true`, API v10).
+- Thread ID, edit message, restore message, and webhook preview.
 
 ### v1.0.0 - 2026-05-15
 
-- Initial release
-- Components V2: Container, Text, Section, Gallery, Divider, Action Row, Buttons, Selects
-- Bot Token send mode with live preview
-- Export to JSON
-- State saved in URL hash for shareable builds
-- Toast notifications and welcome/tutorial modal
-- Security warning when entering credentials
+- Initial release: Components V2, Bot Token mode, live preview, JSON export, and URL state.
 
 ---
 
