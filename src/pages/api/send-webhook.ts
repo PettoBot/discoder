@@ -20,8 +20,13 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
-    const body: any = { flags: 1 << 15, components };
-    if (!allowedMentions) body.allowed_mentions = { parse: [] };
+    const body: any = {
+      flags: 1 << 15,
+      components,
+      allowed_mentions: allowedMentions
+        ? { parse: ['everyone', 'roles', 'users'] }
+        : { parse: [] },
+    };
 
     const res = await fetch(`${webhookUrl}?wait=true`, {
       method: 'POST',

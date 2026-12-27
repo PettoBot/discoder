@@ -31,8 +31,13 @@ export const POST: APIRoute = async ({ request }) => {
       return new Response(JSON.stringify({ error: 'Missing required fields: token, channelId, or components.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
 
-    const payload: Record<string, unknown> = { flags: 1 << 15, components };
-    if (!allowedMentions) payload.allowed_mentions = { parse: [] };
+    const payload: Record<string, unknown> = {
+      flags: 1 << 15,
+      components,
+      allowed_mentions: allowedMentions
+        ? { parse: ['everyone', 'roles', 'users'] }
+        : { parse: [] },
+    };
     if (replyId?.trim()) payload.message_reference = { message_id: replyId.trim(), fail_if_not_exists: false };
 
     let res: Response;
