@@ -1,11 +1,76 @@
-import React, { useEffect, useState } from 'react';
-import { I18nProvider, LangSwitch, useT } from '../lib/i18n';
+import React, { useEffect, useRef, useState } from 'react';
+import { I18nProvider, LangFlag, useT, type Lang } from '../lib/i18n';
 import ChangelogModal from './ChangelogModal';
 import UiSwitch from './UiSwitch';
 import { Fi } from './Icons';
 import { LANDING_FAQ, LANDING_TOOLS, SHOWCASE_ITEMS, type LpLang } from '../lib/landingContent';
 
 const SWATCHES = ['#fab438', '#5865f2', '#57f287', '#eb459e', '#00a8fc', '#ed4245'];
+
+const LANG_OPTIONS: Array<{ id: Lang; label: string; short: string }> = [
+  { id: 'es', label: 'Español', short: 'ES' },
+  { id: 'en', label: 'English', short: 'EN' },
+  { id: 'pt', label: 'Português', short: 'PT' },
+];
+
+function LangDropdown() {
+  const { lang, setLang } = useT();
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  const current = LANG_OPTIONS.find(o => o.id === lang) ?? LANG_OPTIONS[0];
+
+  return (
+    <div className="lp-nav-lang" ref={wrapRef}>
+      <button
+        type="button"
+        className={`lp-lang-btn${open ? ' open' : ''}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen(v => !v)}
+      >
+        <LangFlag lang={current.id} />
+        <span>{current.short}</span>
+        <span className="lp-lang-chev">
+          <Fi name="angle-small-down" style={{ fontSize: 14 }} />
+        </span>
+      </button>
+      {open && (
+        <div className="lp-lang-menu" role="listbox" aria-label="Language">
+          {LANG_OPTIONS.map(opt => (
+            <button
+              key={opt.id}
+              type="button"
+              role="option"
+              aria-selected={lang === opt.id}
+              className={`lp-lang-opt${lang === opt.id ? ' active' : ''}`}
+              onClick={() => { setLang(opt.id); setOpen(false); }}
+            >
+              <LangFlag lang={opt.id} />
+              <span>{opt.label}</span>
+              {lang === opt.id && <span className="lp-lang-check">✓</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function LandingCore() {
   const { lang } = useT();
@@ -200,9 +265,7 @@ function LandingCore() {
 
           <div className="lp-spacer" />
 
-          <div className="lp-nav-lang">
-            <LangSwitch />
-          </div>
+          <LangDropdown />
 
           <a href="/app/editor#components" className="lp-btn-pri sm">
             {T.openApp} <Fi name="angle-small-right" style={{ fontSize: 15 }} />
@@ -357,7 +420,16 @@ function LandingCore() {
 
             <div className="lp-show-stage">
               <div className="lp-show-img-wrap">
-                <img key={curShow.img} src={curShow.img} alt={curShow.title[L]} />
+                {SHOWCASE_ITEMS.map((item, idx) => (
+                  <img
+                    key={item.id}
+                    src={item.img}
+                    alt={item.title[L]}
+                    className={activeShow === idx ? 'active' : ''}
+                    loading="eager"
+                    decoding="async"
+                  />
+                ))}
               </div>
               <div className="lp-show-meta">
                 <p>{curShow.desc[L]}</p>

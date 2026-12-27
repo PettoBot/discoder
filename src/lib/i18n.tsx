@@ -775,7 +775,7 @@ export const useT = () => useContext(Ctx);
 
 const LANG_LABELS: Record<Lang, string> = { es: 'ES', en: 'EN', pt: 'PT' };
 
-function LangFlag({ lang }: { lang: Lang }) {
+export function LangFlag({ lang }: { lang: Lang }) {
   const common: React.SVGProps<SVGSVGElement> = {
     width: 16,
     height: 11,
