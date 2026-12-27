@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import UiSelect from '../UiSelect';
 import {
   buildCanvasFill,
   DEMO_USER,
@@ -782,9 +783,12 @@ export default function WelcomeCardTool() {
                       <span className="dt-sec-title">{selected.name}</span>
                       <input type="text" className="dt-input" value={selected.name} onChange={e => updateLayer(selected.id, { name: e.target.value })} />
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                        <select className="dt-select" value={selected.blend} onChange={e => updateLayer(selected.id, { blend: e.target.value as GlobalCompositeOperation })}>
-                          {BLEND_MODES.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                        </select>
+                        <UiSelect
+                          className="dt-select"
+                          value={selected.blend}
+                          options={BLEND_MODES.map(m => ({ value: m.value, label: m.label }))}
+                          onChange={v => updateLayer(selected.id, { blend: v as GlobalCompositeOperation })}
+                        />
                         <div className="dt-dl-pair">
                           <button type="button" className="dt-btn-raised" style={{ height: 36 }} onClick={() => updateLayer(selected.id, { flipH: !selected.flipH })}>Flip H</button>
                           <button type="button" className="dt-btn-raised" style={{ height: 36 }} onClick={() => updateLayer(selected.id, { flipV: !selected.flipV })}>Flip V</button>
@@ -799,12 +803,18 @@ export default function WelcomeCardTool() {
                         <span className="dt-sec-title">Text</span>
                         <textarea className="dt-input" style={{ height: 64, paddingTop: 8, lineHeight: '1.35', resize: 'none' }} value={selected.text ?? ''} onChange={e => updateLayer(selected.id, { text: e.target.value })} />
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px', gap: 6 }}>
-                          <select className="dt-select" value={selected.font ?? 'Unbounded'} onChange={e => updateLayer(selected.id, { font: e.target.value })}>
-                            {ROLE_FONTS.map(f => <option key={f} value={f}>{f}</option>)}
-                          </select>
-                          <select className="dt-select" value={selected.weight ?? 700} onChange={e => updateLayer(selected.id, { weight: Number(e.target.value) })}>
-                            {FONT_WEIGHTS.map(w => <option key={w.value} value={w.value}>{w.label}</option>)}
-                          </select>
+                          <UiSelect
+                            className="dt-select"
+                            value={selected.font ?? 'Unbounded'}
+                            options={ROLE_FONTS.map(f => ({ value: f, label: f }))}
+                            onChange={v => updateLayer(selected.id, { font: v })}
+                          />
+                          <UiSelect
+                            className="dt-select"
+                            value={selected.weight ?? 700}
+                            options={FONT_WEIGHTS.map(w => ({ value: w.value, label: w.label }))}
+                            onChange={v => updateLayer(selected.id, { weight: Number(v) })}
+                          />
                         </div>
                         <DtSlider label="Font size" value={selected.fontSize ?? 32} min={10} max={128} display={`${selected.fontSize ?? 32}px`} onChange={v => updateLayer(selected.id, { fontSize: v })} />
                         <div className="dt-seg dt-seg-full">

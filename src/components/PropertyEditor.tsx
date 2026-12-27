@@ -8,6 +8,7 @@ import { addToast } from './ToastSystem';
 import { Fi } from './Icons';
 import { removeAttachment } from '../lib/attachments';
 import UiSwitch from './UiSwitch';
+import UiSelect from './UiSelect';
 
 interface Props {
   node: any | null;
@@ -53,10 +54,15 @@ function DividerEditor({ node, onChange }: { node: any; onChange: (p: any) => vo
   return (
     <div className="props-section">
       <Field label={t('pe_spacing')}>
-        <select value={node.spacing ?? 1} onChange={e => onChange({ spacing: Number(e.target.value) })}>
-          <option value={1}>{t('pe_sp_normal')}</option>
-          <option value={2}>{t('pe_sp_large')}</option>
-        </select>
+        <UiSelect
+          value={node.spacing ?? 1}
+          options={[
+            { value: 1, label: t('pe_sp_normal') },
+            { value: 2, label: t('pe_sp_large') },
+          ]}
+          onChange={v => onChange({ spacing: Number(v) })}
+          ariaLabel={t('pe_spacing')}
+        />
       </Field>
       <UiSwitch
         label={t('pe_divider_visible')}
@@ -289,11 +295,12 @@ function SelectMenuEditor({ node, onChange }: { node: any; onChange: (p: any) =>
   return (
     <div className="props-section">
       <Field label={t('pe_sel_type')}>
-        <select value={node.type} onChange={e => onChange({ type: Number(e.target.value), options: [] })}>
-          {Object.entries(SEL_LABELS).map(([tp, label]) => (
-            <option key={tp} value={tp}>{label}</option>
-          ))}
-        </select>
+        <UiSelect
+          value={node.type}
+          options={Object.entries(SEL_LABELS).map(([tp, label]) => ({ value: tp, label }))}
+          onChange={v => onChange({ type: Number(v), options: [] })}
+          ariaLabel={t('pe_sel_type')}
+        />
       </Field>
       <BotRequiredNotice extra={
         <>

@@ -60,6 +60,13 @@ const FI_MAP: Record<string, (size: number) => React.ReactNode> = {
       <line x1="12" y1="22" x2="12" y2="12" />
     </Svg>
   ),
+  bug: (s) => (
+    <Svg size={s}>
+      <rect x="8" y="7" width="8" height="12" rx="4" />
+      <path d="M12 7V5a2 2 0 0 0-2-2M12 5a2 2 0 0 1 2-2" />
+      <path d="M4 11h4M16 11h4M5 16l3-1M19 16l-3-1M6 7l2.5 1.5M18 7l-2.5 1.5" />
+    </Svg>
+  ),
   compass: (s) => (
     <Svg size={s}>
       <circle cx="12" cy="12" r="9.5" />
@@ -488,10 +495,10 @@ const FI_MAP: Record<string, (size: number) => React.ReactNode> = {
   ),
 };
 
-export const Fi = ({ name, style, className }: { name: string; style?: React.CSSProperties; className?: string }) => {
+export const Fi = ({ name, size: sizeProp, style, className }: { name: string; size?: number; style?: React.CSSProperties; className?: string }) => {
   const render = FI_MAP[name];
   if (render) {
-    const size = typeof style?.fontSize === 'number' ? style.fontSize : 15;
+    const size = typeof sizeProp === 'number' ? sizeProp : (typeof style?.fontSize === 'number' ? style.fontSize : 15);
     return (
       <span
         className={className}
