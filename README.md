@@ -45,8 +45,10 @@ Legacy URLs (`/`, `/embed`, `/tools`, `/tools#welcome-card`, `#import=...`, `#st
 
 ## Part of Petto
 
-Discoder is a [Petto](https://petto.sbs) product maintained by Liam and the Petto Team. It is a web tool, not a bot: you do not invite it to a server and it has no slash commands.
+Discoder is a [Petto](https://petto.sbs) open-source project maintained by [Discoder & Contributors](https://discoder.petto.sbs/contributors). It is a web tool, not a bot: you do not invite it to a server and it has no slash commands.
 
+- [Contributors](https://discoder.petto.sbs/contributors)
+- [Report a Bug](https://discoder.petto.sbs/report)
 - [Terms of Service](https://discoder.petto.sbs/terms)
 - [Privacy Policy](https://discoder.petto.sbs/privacy)
 - [Security Policy](https://discoder.petto.sbs/security)
@@ -204,6 +206,15 @@ Output is generated in `dist/`.
 ### v1.0.0 - 2026-05-15
 
 - Initial release: Components V2, Bot Token mode, live preview, JSON export, and URL state.
+
+---
+
+## Community & Governance
+
+- [Contributing Guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security Policy](SECURITY.md)
+- [Support](SUPPORT.md)
 
 ---
 
