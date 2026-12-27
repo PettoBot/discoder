@@ -1,12 +1,12 @@
 name: Bug report
 description: Report a bug or broken behavior in Discoder
-labels: [bug]
+labels: [bug, needs-triage]
 body:
   - type: textarea
     id: description
     attributes:
       label: What happened?
-      description: Clear description of the bug.
+      description: Clear summary of the bug and what you expected instead.
     validations:
       required: true
   - type: dropdown
@@ -14,10 +14,12 @@ body:
     attributes:
       label: Area
       options:
+        - / (Landing page)
         - /app/editor#components (Components V2)
         - /app/editor#embed (Embed Builder)
         - /app/editor#tools (Utility Tools / Photo Studio)
         - /docs (Documentation)
+        - /terms, /privacy, /security, /contributors
         - Other
     validations:
       required: true
@@ -25,11 +27,19 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      placeholder: 1. Go to...\n2. Click...\n3. See error
+      placeholder: |
+        1. Go to...
+        2. Click...
+        3. See error
     validations:
       required: true
   - type: input
     id: browser
     attributes:
-      label: Browser / Device
-      placeholder: Chrome desktop, Safari iOS, etc.
+      label: Browser / Device / OS
+      placeholder: Chrome 131 on Windows 11, Safari iOS, etc.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or console errors
+      description: Never include your Bot Token or full Webhook URL.
