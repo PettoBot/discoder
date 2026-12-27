@@ -148,22 +148,38 @@ export function addIds(nodes: any[]): any[] {
 // Fields that are optional in Discord API - empty strings must be omitted
 const OPTIONAL_STR_FIELDS = new Set(['placeholder', 'description', 'url', 'emoji']);
 
-export function serialize(nodes: RootNode[]): unknown[] {
-  return JSON.parse(JSON.stringify(nodes, (k, v) => {
-    if (k === '_id' || k === 'id') return undefined; // strip internal + discord-assigned ids
-    if (v === null || v === undefined) return undefined;
-    if (v === '' && OPTIONAL_STR_FIELDS.has(k)) return undefined;
-    // Fix incomplete ZWJ emoji sequences and parse `<:name:id>` / `name:id` strings into valid Discord emoji objects
-    if (k === 'emoji' && v && typeof v === 'object' && typeof v.name === 'string') {
-      if (!v.id) {
-        const parsed = parseEmojiInput(v.name);
-        if (parsed?.id) return parsed;
+function stripNodeIds(val: any): any {
+  if (Array.isArray(val)) return val.map(stripNodeIds);
+  if (!val || typeof val !== 'object') return val;
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(val)) {
+    if (k === '_id') continue;
+    // Strip Discord-assigned component `id`, but keep `id` inside `emoji` and `default_values`
+    if (k === 'id' && 'type' in val && typeof val.type === 'number') continue;
+    if (v === null || v === undefined) continue;
+    if (v === '' && OPTIONAL_STR_FIELDS.has(k)) continue;
+    if (k === 'emoji' && v && typeof v === 'object' && typeof (v as any).name === 'string') {
+      const ev = v as any;
+      if (!ev.id) {
+        const parsed = parseEmojiInput(ev.name);
+        if (parsed?.id) {
+          out[k] = parsed;
+          continue;
+        }
       }
-      const fixed = v.name.trim().replace(/\u200D([\u2640\u2642\u2695\u2696\u2708\u2764])(?!\uFE0F)/g, '\u200D$1\uFE0F');
-      return { ...v, name: fixed };
+      const fixed = ev.name.trim().replace(/\u200D([\u2640\u2642\u2695\u2696\u2708\u2764])(?!\uFE0F)/g, '\u200D$1\uFE0F');
+      out[k] = ev.id
+        ? { name: fixed, id: String(ev.id), ...(ev.animated ? { animated: true } : {}) }
+        : { name: fixed };
+      continue;
     }
-    return v;
-  }));
+    out[k] = stripNodeIds(v);
+  }
+  return out;
+}
+
+export function serialize(nodes: RootNode[]): unknown[] {
+  return stripNodeIds(nodes);
 }
 
 /** Formats Discord API error payloads in plain English, explaining common causes and fixes. */
