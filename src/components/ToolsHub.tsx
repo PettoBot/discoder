@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { I18nProvider, useT } from '../lib/i18n';
 import AppSidebar from './AppSidebar';
 import ToastContainer from './ToastSystem';
@@ -156,6 +156,11 @@ function ToolsHubCore() {
   const { lang } = useT();
   const [active, setActive] = useState<ToolId>('overview');
   const [changelogOpen, setChangelogOpen] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [active]);
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -240,7 +245,7 @@ function ToolsHubCore() {
             </div>
           </div>
 
-          <div className="tools-scroll">
+          <div ref={scrollRef} className="tools-scroll">
             {active === 'overview' && (
               <div className="tool-panel">
                 <div className="tool-head">

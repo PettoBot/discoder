@@ -280,16 +280,28 @@ const CARD_W = 340;
 const CARD_EST_H = 228;
 const MARGIN = 16;
 
-function computeCardPosition(rect: Rect | null, prefer: StepSpec['prefer'], vw: number, vh: number): { style: React.CSSProperties; arrow: string | null } {
-  if (!rect || vw <= 760) {
+function computeCardPosition(rect: Rect | null, prefer: StepSpec['prefer'], vw: number, vh: number): { style: React.CSSProperties; arrow: string | null; isMobile: boolean } {
+  if (vw <= 900) {
     return {
       style: {
-        left: '50%',
-        bottom: 20,
-        transform: 'translateX(-50%)',
-        width: Math.min(CARD_W, vw - 24),
+        left: 12,
+        right: 12,
+        bottom: 'calc(92px + env(safe-area-inset-bottom, 0px))',
+        width: 'auto',
       },
       arrow: null,
+      isMobile: true,
+    };
+  }
+  if (!rect) {
+    return {
+      style: {
+        left: Math.max(12, Math.min(vw - CARD_W - 12, (vw - CARD_W) / 2)),
+        top: Math.max(12, Math.min(vh - CARD_EST_H - 12, (vh - CARD_EST_H) / 2)),
+        width: CARD_W,
+      },
+      arrow: null,
+      isMobile: false,
     };
   }
 
@@ -336,6 +348,7 @@ function computeCardPosition(rect: Rect | null, prefer: StepSpec['prefer'], vw: 
         width: CARD_W,
       },
       arrow: null,
+      isMobile: false,
     };
   }
 
@@ -345,6 +358,7 @@ function computeCardPosition(rect: Rect | null, prefer: StepSpec['prefer'], vw: 
   return {
     style: { left, top, width: CARD_W },
     arrow,
+    isMobile: false,
   };
 }
 
@@ -380,7 +394,11 @@ export default function WelcomeModal({ onClose, mode = 'v2' }: Props) {
       return;
     }
     const r = el.getBoundingClientRect();
-    if (r.width < 12 || r.height < 12 || r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) {
+    if (vw <= 900 && spec.selector === 'aside.sb') {
+      setTargetRect(null);
+      return;
+    }
+    if (r.width < 12 || r.height < 12 || r.right <= 2 || r.left >= vw - 2 || r.bottom <= 2 || r.top >= vh - 2) {
       setTargetRect(null);
       return;
     }
@@ -423,7 +441,12 @@ export default function WelcomeModal({ onClose, mode = 'v2' }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   }, [close, isLast, total]);
 
-  const { style: cardStyle, arrow } = computeCardPosition(targetRect, spec.prefer, viewport.vw, viewport.vh);
+  const { style: cardStyle, arrow, isMobile } = computeCardPosition(targetRect, spec.prefer, viewport.vw, viewport.vh);
+  const mobileHint = lang === 'es'
+    ? 'Usa las pestañas inferiores o el menú para ir a esta sección en móvil.'
+    : lang === 'pt'
+      ? 'Use as abas inferiores ou o menu para abrir esta seção no celular.'
+      : 'Use the bottom tabs or menu button to open this section on mobile.';
 
   return (
     <div className="spot-layer" role="dialog" aria-modal="true" aria-labelledby="spot-title">
@@ -451,7 +474,7 @@ export default function WelcomeModal({ onClose, mode = 'v2' }: Props) {
       {/* Coaching tooltip card */}
       <div
         key={step}
-        className={`spot-card${arrow ? ` arrow-${arrow}` : ''}`}
+        className={`spot-card${isMobile ? ' spot-card-mobile' : ''}${arrow ? ` arrow-${arrow}` : ''}`}
         style={cardStyle}
         onClick={e => e.stopPropagation()}
       >
@@ -472,6 +495,12 @@ export default function WelcomeModal({ onClose, mode = 'v2' }: Props) {
           <div className="spot-tip">
             <Fi name="bolt" style={{ fontSize: 12, color: '#60a5fa', flexShrink: 0, marginTop: 1 }} />
             <span>{text.tip}</span>
+          </div>
+        )}
+        {isMobile && !targetRect && (
+          <div className="spot-tip" style={{ marginTop: 8, color: '#9ea5ae' }}>
+            <Fi name="info" size={12} style={{ color: '#fab438', flexShrink: 0, marginTop: 1 }} />
+            <span>{mobileHint}</span>
           </div>
         )}
 
