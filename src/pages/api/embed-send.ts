@@ -5,13 +5,27 @@ export const POST: APIRoute = async ({ request }) => {
     new Response(JSON.stringify(s), { status, headers: { 'Content-Type': 'application/json' } });
 
   try {
-    const body = await request.json() as {
+    const contentType = request.headers.get('content-type') || '';
+    let body: {
       content?: string; embeds: unknown[];
       channelId: string; token: string;
       messageId?: string; threadId?: string; replyId?: string;
       username?: string; avatar_url?: string;
+      attachments?: Array<{ id: number; filename: string }>;
     };
-    const { content, embeds, channelId, token, messageId, threadId, replyId, username, avatar_url } = body;
+    let incomingForm: FormData | null = null;
+
+    if (contentType.includes('multipart/form-data')) {
+      incomingForm = await request.formData();
+      const raw = incomingForm.get('payload');
+      if (typeof raw !== 'string') {
+        return json({ error: 'Falta payload en multipart/form-data.' }, 400);
+      }
+      body = JSON.parse(raw);
+    } else {
+      body = await request.json();
+    }
+    const { content, embeds, channelId, token, messageId, threadId, replyId, username, avatar_url, attachments } = body;
 
     if (!token?.trim() || !channelId?.trim()) {
       return json({ error: 'Faltan: token o channelId.' }, 400);
@@ -36,15 +50,36 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    const res = await fetch(url, {
-      method: messageId ? 'PATCH' : 'POST',
-      headers: {
-        Authorization: `Bot ${token.trim()}`,
-        'Content-Type': 'application/json',
-        'User-Agent': 'DiscordComponentBuilder (local, 1.0)',
-      },
-      body: JSON.stringify(payload),
-    });
+    let res: Response;
+    if (incomingForm && Array.isArray(attachments) && attachments.length > 0) {
+      payload.attachments = attachments;
+      const outForm = new FormData();
+      outForm.append('payload_json', JSON.stringify(payload));
+      attachments.forEach((_, idx) => {
+        const file = incomingForm!.get(`files[${idx}]`);
+        if (file instanceof File) {
+          outForm.append(`files[${idx}]`, file, file.name);
+        }
+      });
+      res = await fetch(url, {
+        method: messageId ? 'PATCH' : 'POST',
+        headers: {
+          Authorization: `Bot ${token.trim()}`,
+          'User-Agent': 'DiscordComponentBuilder (local, 1.0)',
+        },
+        body: outForm,
+      });
+    } else {
+      res = await fetch(url, {
+        method: messageId ? 'PATCH' : 'POST',
+        headers: {
+          Authorization: `Bot ${token.trim()}`,
+          'Content-Type': 'application/json',
+          'User-Agent': 'DiscordComponentBuilder (local, 1.0)',
+        },
+        body: JSON.stringify(payload),
+      });
+    }
 
     const data = await res.json() as Record<string, unknown>;
     if (!res.ok) {

@@ -10,6 +10,12 @@ export interface ThumbnailNode {
   media: { url: string }; description: string | null; spoiler: boolean
 }
 
+export interface FileNode {
+  _id: NodeId; type: 13;
+  file: { url: string };
+  spoiler: boolean;
+}
+
 export interface ButtonNode {
   _id: NodeId; type: 2;
   style: 1 | 2 | 3 | 4 | 5;
@@ -26,18 +32,50 @@ export interface SelectMenuNode {
   options: SelectOption[]
 }
 
-export interface ActionRowNode { _id: NodeId; type: 1; components: Array<ButtonNode | SelectMenuNode> }
+export interface MenuActionItemNode {
+  _id: NodeId; type: 26;
+  label: string;
+  description?: string;
+  custom_id?: string;
+  url?: string;
+  disabled?: boolean;
+  emoji?: EmojiRef;
+}
+
+export interface OverflowMenuGroup {
+  components: MenuActionItemNode[];
+}
+
+export interface OverflowMenuNode {
+  _id: NodeId; type: 25;
+  groups: OverflowMenuGroup[];
+}
+
+export interface ActionRowNode { _id: NodeId; type: 1; components: Array<ButtonNode | SelectMenuNode | OverflowMenuNode> }
 
 export interface SectionNode {
   _id: NodeId; type: 9;
   components: [TextNode];
-  accessory?: ThumbnailNode | ButtonNode
+  accessory?: ThumbnailNode | ButtonNode | OverflowMenuNode
 }
 
 export interface GalleryItem { media: { url: string }; description?: string; spoiler: boolean }
 export interface GalleryNode { _id: NodeId; type: 12; items: GalleryItem[] }
 
-export type ContainerChild = TextNode | DividerNode | SectionNode | ActionRowNode | GalleryNode
+export interface CollapsibleItem {
+  _id: NodeId;
+  label: string;
+  description?: string;
+  expanded?: boolean;
+  components: ContainerChild[];
+}
+
+export interface CollapsibleNode {
+  _id: NodeId; type: 24;
+  items: CollapsibleItem[];
+}
+
+export type ContainerChild = TextNode | DividerNode | SectionNode | ActionRowNode | GalleryNode | FileNode | CollapsibleNode
 
 export interface ContainerNode {
   _id: NodeId; type: 17;
@@ -45,7 +83,7 @@ export interface ContainerNode {
   components: ContainerChild[]
 }
 
-export type RootNode = ContainerNode | ActionRowNode | TextNode | DividerNode | SectionNode | GalleryNode
+export type RootNode = ContainerNode | ActionRowNode | TextNode | DividerNode | SectionNode | GalleryNode | FileNode | CollapsibleNode
 
 export interface BuilderState {
   messages: RootNode[][];  // one array per message

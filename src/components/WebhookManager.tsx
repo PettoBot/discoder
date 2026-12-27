@@ -153,7 +153,7 @@ export default function WebhookManager({ currentUrl, onSelect }: Props) {
           style={{
             width: '100%', background: 'none',
             border: `1px dashed ${isValidWebhook ? '#2e2f35' : '#1e1f22'}`,
-            borderRadius: 4, color: isValidWebhook ? '#4e5058' : '#2e2f35',
+            borderRadius: 4, color: isValidWebhook ? '#b5bac1' : '#80848e',
             cursor: isValidWebhook ? 'pointer' : 'default',
             fontSize: 11, padding: '4px 0', transition: 'border-color .15s, color .15s',
           }}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useT } from '../lib/i18n';
+import { DiscordAvatar } from './Icons';
 
 interface FetchedInfo { username: string; avatar: string | null }
 
@@ -50,11 +51,7 @@ export default function WebhookAppearanceModal({ webhookUrl, overrideName, overr
         <div className="modal-body" style={{ padding: 16 }}>
           {/* Live preview */}
           <div style={{ background: '#313338', borderRadius: 8, padding: '14px 16px', marginBottom: 16, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-            <div style={{ width: 40, height: 40, borderRadius: '50%', flexShrink: 0, overflow: 'hidden', background: '#5865f2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 17 }}>
-              {displayAvatar
-                ? <img src={displayAvatar} style={{ width: 40, height: 40, objectFit: 'cover' }} alt="" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
-                : displayName[0]?.toUpperCase() ?? 'W'}
-            </div>
+            <DiscordAvatar src={displayAvatar || null} size={40} alt={displayName} />
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                 <span style={{ color: '#fff', fontWeight: 600, fontSize: 15 }}>{displayName}</span>
@@ -71,10 +68,7 @@ export default function WebhookAppearanceModal({ webhookUrl, overrideName, overr
           {loading && <p style={{ fontSize: 12, color: '#72767d', marginBottom: 12 }}>⏳ {t('wh_appearance_loading')}</p>}
           {fetched && !loading && (
             <div style={{ background: 'rgba(88,101,242,.08)', border: '1px solid rgba(88,101,242,.2)', borderRadius: 6, padding: '8px 12px', marginBottom: 14, fontSize: 12, color: '#b5bac1', display: 'flex', alignItems: 'center', gap: 10 }}>
-              {fetched.avatar
-                ? <img src={fetched.avatar} style={{ width: 28, height: 28, borderRadius: '50%' }} alt="" />
-                : <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#5865f2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 12, fontWeight: 700 }}>{fetched.username[0]}</div>
-              }
+              <DiscordAvatar src={fetched.avatar} size={28} alt={fetched.username} />
               <span>
                 <strong style={{ color: '#dbdee1' }}>{fetched.username}</strong>
                 <span style={{ opacity: .6, marginLeft: 6 }}> - {t('wh_appearance_real')}</span>

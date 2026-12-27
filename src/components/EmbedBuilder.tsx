@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import ToastContainer, { addToast } from './ToastSystem';
 import WebhookManager from './WebhookManager';
-import { I18nProvider, LangSwitch, useT } from '../lib/i18n';
+import { I18nProvider, useT } from '../lib/i18n';
+import AppSidebar from './AppSidebar';
 import ChangelogModal from './ChangelogModal';
 import FormatToolbar from './FormatToolbar';
 import SendHistoryModal, { recordSend } from './SendHistoryModal';
@@ -11,7 +12,17 @@ import { decodePettoCode, templateToPayload, payloadToTemplate, pettoImportLink 
 import { formatDiscordError } from '../lib/utils';
 import DiffModal from './DiffModal';
 import WebhookAppearanceModal from './WebhookAppearanceModal';
-import { Fi, IcBox, IcEmbed, IcSend, IcDownload } from './Icons';
+import { Fi, DiscordAvatar } from './Icons';
+import AutoTextarea from './AutoTextarea';
+import SmoothCollapse from './SmoothCollapse';
+import FileDropzone from './FileDropzone';
+import { getAttachment, collectEmbedAttachments } from '../lib/attachments';
+import { Twemoji, renderTwemoji } from '../lib/twemoji';
+
+const resolvePreviewImg = (url?: string): string => {
+  if (!url) return '';
+  return getAttachment(url)?.objectUrl || url;
+};
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -186,19 +197,66 @@ const ID_CH:{[k:string]:{icon:React.ReactNode;label:string}}={
   'linked-roles':{icon:<i className="fi fi-sr-link"style={ID_ICON_S}/>,label:'Linked Roles'},
 };
 
+function SpoilerSpan({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span
+      onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
+      title={open ? undefined : 'Haz clic para revelar'}
+      style={{
+        background: open ? 'rgba(255,255,255,.1)' : '#1e1f22',
+        color: open ? 'inherit' : 'transparent',
+        borderRadius: 3, padding: '0 4px', cursor: 'pointer',
+        userSelect: open ? 'text' : 'none',
+      }}
+    >
+      {text}
+    </span>
+  );
+}
+
+const TS_S = { background: 'rgba(88,101,242,.15)', color: '#c9cdfb', borderRadius: 3, padding: '1px 4px', cursor: 'default', fontSize: '.95em' } as const;
+function fmtTimestamp(ts: string, fmt?: string): string {
+  const d = new Date(Number(ts) * 1000);
+  const diff = Date.now() - Number(ts) * 1000;
+  const abs = Math.abs(diff); const past = diff > 0;
+  const rel = () => {
+    if (abs < 45000)      return past ? 'hace unos segundos' : 'en unos segundos';
+    if (abs < 2700000)    return (past ? 'hace ' : 'en ') + Math.round(abs / 60000) + ' min';
+    if (abs < 79200000)   return (past ? 'hace ' : 'en ') + Math.round(abs / 3600000) + ' h';
+    if (abs < 2592000000) return (past ? 'hace ' : 'en ') + Math.round(abs / 86400000) + ' días';
+    return (past ? 'hace ' : 'en ') + Math.round(abs / 2592000000) + ' meses';
+  };
+  switch (fmt) {
+    case 't': return d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+    case 'T': return d.toLocaleTimeString('es');
+    case 'd': return d.toLocaleDateString('es');
+    case 'D': return d.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+    case 'f': return d.toLocaleString('es', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    case 'F': return d.toLocaleString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    case 'R': return rel();
+    default:  return d.toLocaleString('es', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+}
+
 const IPATS:IPat[]=[
   {re:/\\([*_~|`\\>])/g,fn:(_,c)=>c,t:true},
   {re:/\*\*\*([^*\n]+)\*\*\*/g,fn:(_,t)=><strong><em>{t}</em></strong>},
   {re:/\*\*([^*\n]+)\*\*/g,fn:(_,t)=><strong>{t}</strong>},
+  {re:/__\*\*\*([^*_\n]+)\*\*\*__/g,fn:(_,t)=><u><strong><em>{t}</em></strong></u>,t:true},
+  {re:/__\*\*([^*_\n]+)\*\*__/g,fn:(_,t)=><u><strong>{t}</strong></u>,t:true},
+  {re:/__\*([^*_\n]+)\*__/g,fn:(_,t)=><u><em>{t}</em></u>,t:true},
   {re:/__([^_\n]+)__/g,fn:(_,t)=><u>{t}</u>},
   {re:/\*([^*\n]+)\*/g,fn:(_,t)=><em>{t}</em>},
   {re:/_([^_\n]+)_/g,fn:(_,t)=><em>{t}</em>},
   {re:/~~([^~\n]+)~~/g,fn:(_,t)=><span style={{textDecoration:'line-through',opacity:.65}}>{t}</span>},
   {re:/`([^`\n]+)`/g,fn:(_,c)=><code style={CO_S}>{c}</code>,t:true},
-  {re:/\|\|([^|]+)\|\|/g,fn:(_,t)=><span style={{background:'#111',color:'transparent',borderRadius:3,padding:'0 3px'}}title={t}>▒▒▒</span>,t:true},
+  {re:/\|\|([^|]+)\|\|/g,fn:(_,t)=><SpoilerSpan text={t}/>,t:true},
+  {re:/<t:(\d+)(?::([tTdDfFR]))?>/g,fn:(_,ts,fmt)=><span style={{...TS_S,display:'inline-flex',alignItems:'center',gap:3}}><Fi name="clock" style={{fontSize:12}}/> {fmtTimestamp(ts,fmt)}</span>,t:true},
+  {re:/<\/([^:>]+):(\d+)>/g,fn:(_,name)=><span style={M_S}>/{name}</span>,t:true},
   {re:/<a:([^:>]+):(\d+)>/g,fn:(_,n,id)=><EmojiImg name={n}id={id}animated/>,t:true},
   {re:/<:([^:>]+):(\d+)>/g,fn:(_,n,id)=><EmojiImg name={n}id={id}/>,t:true},
-  {re:/:([a-zA-Z0-9_+\-]+):/g,fn:(_,n)=>{const e=EMOJIS[n.toLowerCase()];return e?<span style={{fontFamily:EMO}}>{e}</span>:<span style={{opacity:.55,fontSize:'.85em'}}>:{n}:</span>;},t:true},
+  {re:/:([a-zA-Z0-9_+\-]+):/g,fn:(_,n)=>{const e=EMOJIS[n.toLowerCase()];return e?<Twemoji emoji={e}/>:<span style={{opacity:.55,fontSize:'.85em'}}>:{n}:</span>;},t:true},
   {re:/<@!?(\d+)>/g,fn:()=><span style={M_S}>@usuario</span>,t:true},
   {re:/<#(\d+)>/g,fn:()=><span style={M_S}>#canal</span>,t:true},
   {re:/<@&(\d+)>/g,fn:()=><span style={M_S}>@rol</span>,t:true},
@@ -211,7 +269,7 @@ const IPATS:IPat[]=[
 
 let _k=0;
 function applyInline(text:string,pats:IPat[]):React.ReactNode[]{
-  if(!text||!pats.length)return[text];
+  if(!text||!pats.length)return[<React.Fragment key={_k++}>{renderTwemoji(text)}</React.Fragment>];
   const{re,fn,t}=pats[0];const rest=pats.slice(1);
   const fresh=new RegExp(re.source,'g');const out:React.ReactNode[]=[];let last=0,m:RegExpExecArray|null;
   while((m=fresh.exec(text))!==null){
@@ -272,19 +330,19 @@ function EmbedPreview({embed}:{embed:DiscordEmbed}){
   const has=embed.title||embed.description||embed.author_name||embed.fields.length||embed.image||embed.thumbnail||embed.footer_text||embed.timestamp;
   if(!has)return null;
   return(
-    <div style={{display:'flex',maxWidth:520,borderRadius:4,overflow:'hidden',background:'#2b2d31',marginBottom:4}}>
+    <div style={{display:'flex',maxWidth:520,borderRadius:8,overflow:'hidden',background:'#2b2d31',border:'1px solid rgba(255,255,255,0.04)',marginBottom:6}}>
       <div style={{width:4,background:bar,flexShrink:0}}/>
       <div style={{flex:1,padding:'12px 16px 12px 12px',minWidth:0}}>
         <div style={{display:'flex',gap:16}}>
           <div style={{flex:1,minWidth:0}}>
             {embed.author_name&&<div style={{display:'flex',alignItems:'center',gap:7,marginBottom:7}}>
-              {embed.author_icon&&<img src={embed.author_icon}style={{width:20,height:20,borderRadius:'50%',objectFit:'cover'}}alt=""onError={e=>(e.currentTarget.style.display='none')}/>}
+              {embed.author_icon&&<img src={resolvePreviewImg(embed.author_icon)}style={{width:20,height:20,borderRadius:'50%',objectFit:'cover'}}alt=""onError={e=>(e.currentTarget.style.display='none')}/>}
               <span style={{fontSize:13,fontWeight:600,color:'#dbdee1'}}>{embed.author_url?<a href={embed.author_url}target="_blank"rel="noreferrer"style={{color:'inherit',textDecoration:'none'}}>{embed.author_name}</a>:embed.author_name}</span>
             </div>}
             {embed.title&&<div style={{fontSize:15,fontWeight:700,color:embed.url?'#00a8fc':'#dbdee1',marginBottom:6,wordBreak:'break-word'}}>{embed.url?<a href={embed.url}target="_blank"rel="noreferrer"style={{color:'inherit',textDecoration:'none'}}>{ri(embed.title)}</a>:ri(embed.title)}</div>}
             {embed.description&&<div style={{fontSize:14,color:'#dbdee1',lineHeight:1.5,marginBottom:rows.length?8:0,wordBreak:'break-word'}}>{renderMd(embed.description)}</div>}
           </div>
-          {embed.thumbnail&&<div style={{flexShrink:0}}><img src={embed.thumbnail}style={{width:80,height:80,borderRadius:4,objectFit:'cover'}}alt=""onError={e=>(e.currentTarget.style.display='none')}/></div>}
+          {embed.thumbnail&&<div style={{flexShrink:0}}><img src={resolvePreviewImg(embed.thumbnail)}style={{width:80,height:80,borderRadius:4,objectFit:'cover'}}alt=""onError={e=>(e.currentTarget.style.display='none')}/></div>}
         </div>
         {rows.length>0&&<div style={{marginTop:8,display:'flex',flexDirection:'column',gap:8}}>
           {rows.map((row,ri2)=>(
@@ -296,9 +354,9 @@ function EmbedPreview({embed}:{embed:DiscordEmbed}){
             </div>
           ))}
         </div>}
-        {embed.image&&<div style={{marginTop:12}}><img src={embed.image}style={{maxWidth:'100%',borderRadius:4}}alt=""onError={e=>(e.currentTarget.style.display='none')}/></div>}
+        {embed.image&&<div style={{marginTop:12}}><img src={resolvePreviewImg(embed.image)}style={{maxWidth:'100%',borderRadius:4}}alt=""onError={e=>(e.currentTarget.style.display='none')}/></div>}
         {(embed.footer_text||embed.timestamp)&&<div style={{display:'flex',alignItems:'center',gap:6,marginTop:10}}>
-          {embed.footer_icon&&<img src={embed.footer_icon}style={{width:16,height:16,borderRadius:'50%'}}alt=""onError={e=>(e.currentTarget.style.display='none')}/>}
+          {embed.footer_icon&&<img src={resolvePreviewImg(embed.footer_icon)}style={{width:16,height:16,borderRadius:'50%'}}alt=""onError={e=>(e.currentTarget.style.display='none')}/>}
           <span style={{fontSize:12,color:'#87898c'}}>{embed.footer_text}{embed.footer_text&&embed.timestamp?' • ':''}{embed.timestamp&&new Date().toLocaleDateString(locales[lang]??'en',{year:'numeric',month:'long',day:'numeric'})}</span>
         </div>}
       </div>
@@ -316,27 +374,32 @@ function MessagePreview({msg,idx,whName,whAvatar,fetchedInfo}:{msg:DiscordMessag
   if(!hasAny)return<div style={{padding:'8px 0',color:'#5c5f66',fontSize:12,fontStyle:'italic'}}>{t('eb_message',idx+1)} - </div>;
   return(
     <div style={{display:'flex',gap:14,fontFamily:EMO,padding:'4px 0 12px',borderBottom:'1px solid #1e1f22',marginBottom:8}}>
-      <div style={{width:40,height:40,borderRadius:'50%',flexShrink:0,overflow:'hidden'}}>
-        {displayAvatar?<img src={displayAvatar}style={{width:40,height:40,objectFit:'cover'}}alt=""onError={e=>(e.currentTarget.style.display='none')}/>:<div style={{width:40,height:40,background:'#5865f2',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:18,fontWeight:700}}>{displayName[0]?.toUpperCase()||'B'}</div>}
+      <div style={{flexShrink:0}}>
+        <DiscordAvatar src={displayAvatar || null} size={40} alt={displayName} />
       </div>
       <div style={{flex:1,minWidth:0}}>
-        <div style={{display:'flex',alignItems:'baseline',gap:8,marginBottom:4}}>
-          <span style={{fontSize:15,fontWeight:700,color:'#dbdee1'}}>{displayName}</span>
-          <span style={{fontSize:10,background:'#5865f2',color:'#fff',borderRadius:3,padding:'1px 5px',fontWeight:700}}>BOT</span>
-          <span style={{fontSize:12,color:'#80848e'}}>{now}</span>
+        <div style={{display:'flex',alignItems:'baseline',gap:8,marginBottom:6}}>
+          <span style={{fontSize:15,fontWeight:600,color:'#f2f3f5'}}>{displayName}</span>
+          <span style={{fontSize:10,background:'#5865f2',color:'#fff',borderRadius:4,padding:'1px 5px',fontWeight:700,letterSpacing:'.03em',display:'inline-flex',alignItems:'center',gap:2,lineHeight:1.3}}>
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 1 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0z"/></svg>
+            APP
+          </span>
+          <span style={{fontSize:12,color:'#949ba4'}}>{now}</span>
         </div>
-        {msg.content&&<div style={{fontSize:15,color:'#dbdee1',lineHeight:1.5,marginBottom:4,wordBreak:'break-word'}}>{renderMd(msg.content)}</div>}
+        {msg.content&&<div style={{fontSize:15,color:'#dbdee1',lineHeight:1.5,marginBottom:6,wordBreak:'break-word'}}>{renderMd(msg.content)}</div>}
         {msg.embeds.map(e=><EmbedPreview key={e._id}embed={e}/>)}
         {/* Link button rows preview */}
         {(msg.rows||[]).filter(r=>r.buttons.some(b=>b.label||b.url)).map(row=>(
-          <div key={row._id} style={{display:'flex',flexWrap:'wrap',gap:6,marginTop:4}}>
+          <div key={row._id} style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>
             {row.buttons.filter(b=>b.label||b.url).map(btn=>(
               <a key={btn._id} href={btn.url||'#'} target="_blank" rel="noreferrer"
-                style={{display:'inline-flex',alignItems:'center',gap:5,padding:'5px 14px',background:'#4e5058',borderRadius:4,color:'#dbdee1',textDecoration:'none',fontSize:14,fontWeight:500,border:'none',cursor:btn.disabled?'not-allowed':'pointer',opacity:btn.disabled?.5:1}}
+                style={{display:'inline-flex',alignItems:'center',gap:7,height:36,padding:'0 14px',background:'#383a40',border:'1px solid rgba(255,255,255,0.08)',borderRadius:8,color:'#f2f3f5',textDecoration:'none',fontSize:14,fontWeight:500,cursor:btn.disabled?'not-allowed':'pointer',opacity:btn.disabled?0.45:1,transition:'background 90ms ease'}}
+                onMouseEnter={e=>{if(!btn.disabled)e.currentTarget.style.background='#43464e';}}
+                onMouseLeave={e=>{e.currentTarget.style.background='#383a40';}}
                 onClick={e=>{if(!btn.url||btn.disabled)e.preventDefault();}}>
-                {btn.emoji&&<span style={{fontFamily:"'Apple Color Emoji','Segoe UI Emoji',sans-serif"}}>{btn.emoji}</span>}
-                {btn.label||'Button'}
-                <i className="fi fi-sr-link" style={{fontSize:10,opacity:.6}}/>
+                {btn.emoji&&<Twemoji emoji={btn.emoji} size={16}/>}
+                <span>{btn.label||'Button'}</span>
+                <Fi name="share-square" style={{fontSize:13,opacity:0.75,marginLeft:1}}/>
               </a>
             ))}
           </div>
@@ -348,32 +411,34 @@ function MessagePreview({msg,idx,whName,whAvatar,fetchedInfo}:{msg:DiscordMessag
 
 // ── Form atoms ────────────────────────────────────────────────────────────────
 
-const IS:React.CSSProperties={background:'#1e1f22',border:'1px solid #383a40',borderRadius:4,color:'#dbdee1',fontSize:13,padding:'6px 9px',outline:'none',width:'100%',boxSizing:'border-box',fontFamily:'inherit'};
-const LS:React.CSSProperties={fontSize:11,fontWeight:700,color:'#72767d',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:3,display:'block'};
-const IB:React.CSSProperties={background:'none',border:'none',cursor:'pointer',borderRadius:3,padding:'3px 5px',display:'inline-flex',alignItems:'center',justifyContent:'center',lineHeight:1};
+const IS:React.CSSProperties={background:'#1e1f22',border:'1px solid #3f4147',borderRadius:6,color:'#f2f3f5',fontSize:13,padding:'8px 11px',outline:'none',width:'100%',boxSizing:'border-box',fontFamily:'inherit'};
+const LS:React.CSSProperties={fontSize:10.5,fontWeight:700,color:'#9ea5ae',textTransform:'uppercase',letterSpacing:'.055em',marginBottom:4,display:'block'};
+const IB:React.CSSProperties={background:'none',border:'none',cursor:'pointer',borderRadius:4,padding:'4px 6px',display:'inline-flex',alignItems:'center',justifyContent:'center',lineHeight:1};
 
 function Inp({label,value,onChange,placeholder,type='text',hint,maxLen}:{label?:string;value:string;onChange:(v:string)=>void;placeholder?:string;type?:string;hint?:string;maxLen?:number}){
   const over=maxLen&&value.length>maxLen;
   return(
-    <div style={{display:'flex',flexDirection:'column',marginBottom:8}}>
-      {(label||hint||maxLen)&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:3}}>
+    <div style={{display:'flex',flexDirection:'column',marginBottom:9}}>
+      {(label||hint||maxLen)&&<div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:3}}>
         {label&&<label style={LS}>{label}</label>}
-        {maxLen&&<span style={{fontSize:10,color:over?'#ed4245':value.length>maxLen*0.85?'#fcc419':'#4e5058'}}>{value.length}/{maxLen}</span>}
+        {maxLen&&<span style={{fontSize:10.5,fontWeight:600,color:over?'#f38588':value.length>maxLen*0.85?'#fcc419':'#8b919c'}}>{value.length}/{maxLen}</span>}
       </div>}
       <input type={type}value={value}onChange={e=>onChange(e.target.value)}placeholder={placeholder}style={{...IS,borderColor:over?'#ed4245':undefined}}/>
-      {hint&&<span style={{fontSize:10,color:'#4e5058',marginTop:3}}>{hint}</span>}
+      {hint&&<span style={{fontSize:10.5,color:'#8b919c',marginTop:3}}>{hint}</span>}
     </div>
   );
 }
-function Tex({label,value,onChange,placeholder,rows=3,maxLen}:{label?:string;value:string;onChange:(v:string)=>void;placeholder?:string;rows?:number;maxLen?:number}){
+function Tex({label,value,onChange,placeholder,rows=4,maxLen,toolbar=false}:{label?:string;value:string;onChange:(v:string)=>void;placeholder?:string;rows?:number;maxLen?:number;toolbar?:boolean}){
   const over=maxLen&&value.length>maxLen;
+  const taRef=useRef<HTMLTextAreaElement>(null);
   return(
-    <div style={{display:'flex',flexDirection:'column',marginBottom:8}}>
-      {(label||maxLen)&&<div style={{display:'flex',justifyContent:'space-between',marginBottom:3}}>
+    <div style={{display:'flex',flexDirection:'column',marginBottom:9}}>
+      {(label||maxLen)&&<div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:3}}>
         {label&&<label style={LS}>{label}</label>}
-        {maxLen&&<span style={{fontSize:10,color:over?'#ed4245':value.length>maxLen*0.85?'#fcc419':'#4e5058'}}>{value.length}/{maxLen}</span>}
+        {maxLen&&<span style={{fontSize:10.5,fontWeight:600,color:over?'#f38588':value.length>maxLen*0.85?'#fcc419':'#8b919c'}}>{value.length}/{maxLen}</span>}
       </div>}
-      <textarea value={value}onChange={e=>onChange(e.target.value)}placeholder={placeholder}rows={rows}style={{...IS,resize:'vertical',minHeight:60,borderColor:over?'#ed4245':undefined}}/>
+      {toolbar&&<FormatToolbar targetRef={taRef} onChange={onChange}/>}
+      <AutoTextarea inputRef={taRef} value={value} onChange={onChange} placeholder={placeholder} minLines={Math.max(4, rows)} style={{...IS,borderColor:over?'#ed4245':undefined}}/>
     </div>
   );
 }
@@ -383,13 +448,15 @@ function Row3({children}:{children:React.ReactNode}){return<div style={{display:
 function Collapsible({label,icon,children,defaultOpen=false}:{label:string;icon?:string;children:React.ReactNode;defaultOpen?:boolean}){
   const [open,setOpen]=useState(defaultOpen);
   return(
-    <div style={{borderTop:'1px solid #1e1f22',paddingTop:4,marginTop:4}}>
-      <button onClick={()=>setOpen(o=>!o)}style={{background:'none',border:'none',cursor:'pointer',color:'#72767d',fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em',padding:'3px 0',display:'flex',alignItems:'center',gap:5,width:'100%',textAlign:'left'}}>
-        <i className={`fi fi-sr-angle-small-${open?'up':'down'}`}style={{fontSize:10}}/>
-        {icon&&<i className={`fi fi-sr-${icon}`}style={{fontSize:10}}/>}
+    <div style={{borderTop:'1px solid #3f4147',paddingTop:6,marginTop:6}}>
+      <button onClick={()=>setOpen(o=>!o)}style={{background:'none',border:'none',cursor:'pointer',color:open?'#f2f3f5':'#b5bac1',fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:'.05em',padding:'4px 0',display:'flex',alignItems:'center',justifyContent:'flex-start',gap:6,width:'100%',textAlign:'left'}}>
+        <span className={`acc-chev${open?' is-open':''}`}><Fi name="angle-small-right" style={{fontSize:14}}/></span>
+        {icon&&<Fi name={icon} style={{fontSize:12,color:open?'#c9ced6':'#9ea5ae'}}/>}
         {label}
       </button>
-      {open&&<div style={{paddingTop:8}}>{children}</div>}
+      <SmoothCollapse open={open}>
+        <div style={{paddingTop:8}}>{children}</div>
+      </SmoothCollapse>
     </div>
   );
 }
@@ -411,38 +478,37 @@ function EmbedItem({embed,onChange,onRemove,onDup,onMoveUp,onMoveDown,canUp,canD
   const addField=()=>{if(embed.fields.length<25)onChange({fields:[...embed.fields,newField()]});};
 
   return(
-    <div style={{borderLeft:`3px solid ${bar}`,background:'#252528',borderRadius:'0 5px 5px 0',marginBottom:4,overflow:'hidden'}}>
+    <div className="eb-embed-card" style={{borderLeft:`4px solid ${bar}`}}>
       {/* Header row */}
-      <div style={{display:'flex',alignItems:'center',gap:4,padding:'7px 8px',cursor:'pointer',userSelect:'none'}}onClick={()=>setOpen(o=>!o)}>
-        <span style={{color:'#5c5f66',fontSize:10,width:12,flexShrink:0}}>{open?'▾':'▸'}</span>
+      <div className="eb-embed-head" onClick={()=>setOpen(o=>!o)}>
+        <span className={`acc-chev${open?' is-open':''}`} style={{color:'#9ea5ae',width:16}}><Fi name="angle-small-right" style={{fontSize:14}}/></span>
         <div style={{flex:1,minWidth:0}}>
-          <span style={{fontSize:13,color:'#dbdee1',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',display:'block'}}>{label}</span>
+          <span style={{fontSize:13,fontWeight:600,color:'#f2f3f5',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',display:'block'}}>{label}</span>
         </div>
-        <div style={{display:'flex',gap:1,flexShrink:0}}onClick={e=>e.stopPropagation()}>
-          <span style={{fontSize:10,color:DTOT>6000?'#ed4245':DTOT>5000?'#fcc419':'#4e5058',marginRight:4}}>{DTOT}</span>
-          <button style={{...IB,color:canUp?'#72767d':'#2e2f35',fontSize:12}}onClick={onMoveUp}disabled={!canUp}title="Subir">↑</button>
-          <button style={{...IB,color:canDown?'#72767d':'#2e2f35',fontSize:12}}onClick={onMoveDown}disabled={!canDown}title="Bajar">↓</button>
-          <button style={{...IB,color:'#72767d',fontSize:11}}onClick={onDup}title="Duplicar">⧉</button>
-          <button style={{...IB,color:'#ed4245',fontSize:11}}onClick={()=>{if(confirm(t('eb_confirm_embed')))onRemove();}}>  <i className="fi fi-sr-trash"style={{fontSize:10}}/></button>
+        <div style={{display:'flex',alignItems:'center',gap:2,flexShrink:0}}onClick={e=>e.stopPropagation()}>
+          <span style={{fontSize:10.5,fontWeight:700,color:DTOT>6000?'#f38588':DTOT>5000?'#fcc419':'#9ea5ae',background:'#1e1f22',border:'1px solid #3f4147',borderRadius:99,padding:'1px 6px',marginRight:4,fontVariantNumeric:'tabular-nums'}}>{DTOT}</span>
+          <button className="eb-icon-btn" onClick={onMoveUp}disabled={!canUp}title="Subir"><Fi name="arrow-up" style={{fontSize:13}}/></button>
+          <button className="eb-icon-btn" onClick={onMoveDown}disabled={!canDown}title="Bajar"><Fi name="arrow-down" style={{fontSize:13}}/></button>
+          <button className="eb-icon-btn" onClick={onDup}title="Duplicar"><Fi name="copy" style={{fontSize:13}}/></button>
+          <button className="eb-icon-btn danger" onClick={()=>{if(confirm(t('eb_confirm_embed')))onRemove();}}title="Eliminar"><Fi name="trash" style={{fontSize:13}}/></button>
         </div>
-        <span style={{color:'#3a3b42',fontSize:10,marginLeft:2}}>{open?'▴':'▾'}</span>
       </div>
 
-      {open&&(
-        <div style={{padding:'0 12px 12px',borderTop:'1px solid #1e1f22'}}>
+      <SmoothCollapse open={open}>
+        <div style={{padding:'0 12px 12px',borderTop:'1px solid #35373e'}}>
           <div style={{height:10}}/>
 
           {/* Color */}
           <div style={{display:'flex',flexDirection:'column',marginBottom:10}}>
             <label style={LS}>{t('eb_color')}</label>
             <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
-              <input type="color"value={colorToHex(embed.color)}onChange={e=>onChange({color:hexToColor(e.target.value)})}style={{width:34,height:28,border:'none',borderRadius:4,cursor:'pointer',padding:2,background:'#1e1f22',flexShrink:0}}/>
-              <input value={colorToHex(embed.color)}onChange={e=>{const v=e.target.value;if(/^#[0-9a-fA-F]{6}$/.test(v))onChange({color:hexToColor(v)});}}style={{...IS,width:90,fontFamily:'monospace'}}placeholder="#5865f2"/>
-              <div style={{display:'flex',gap:4,flexWrap:'wrap'}}>
+              <input type="color"value={colorToHex(embed.color)}onChange={e=>onChange({color:hexToColor(e.target.value)})}style={{width:36,height:30,border:'1px solid #3f4147',borderRadius:6,cursor:'pointer',padding:2,background:'#1e1f22',flexShrink:0}}/>
+              <input value={colorToHex(embed.color)}onChange={e=>{const v=e.target.value;if(/^#[0-9a-fA-F]{6}$/.test(v))onChange({color:hexToColor(v)});}}style={{...IS,width:92,fontFamily:'monospace',padding:'6px 8px'}}placeholder="#5865f2"/>
+              <div style={{display:'flex',gap:5,flexWrap:'wrap',alignItems:'center'}}>
                 {['#5865f2','#57f287','#fee75c','#eb459e','#ed4245','#ff7b00','#2aa198'].map(c=>(
-                  <div key={c}className="swatch"onClick={()=>onChange({color:hexToColor(c)})}style={{width:16,height:16,borderRadius:3,background:c,cursor:'pointer',border:colorToHex(embed.color)===c?'2px solid #fff':'2px solid transparent'}}/>
+                  <div key={c}className={`eb-swatch${colorToHex(embed.color)===c?' active':''}`}onClick={()=>onChange({color:hexToColor(c)})}style={{background:c}}/>
                 ))}
-                <button onClick={()=>onChange({color:null})}style={{background:'#1e1f22',border:'1px solid #383a40',borderRadius:3,color:'#72767d',cursor:'pointer',fontSize:10,padding:'2px 6px'}}>{t('eb_no_color')}</button>
+                <button onClick={()=>onChange({color:null})}style={{background:'#1e1f22',border:'1px solid #3f4147',borderRadius:5,color:'#9ea5ae',cursor:'pointer',fontSize:10.5,fontWeight:600,padding:'4px 8px',minHeight:0}}>{t('eb_no_color')}</button>
               </div>
             </div>
           </div>
@@ -462,42 +528,55 @@ function EmbedItem({embed,onChange,onRemove,onDup,onMoveUp,onMoveDown,canUp,canD
           <Inp label={t('eb_title_url')}value={embed.url}onChange={v=>onChange({url:v})}placeholder={t('eb_title_url_hint')}/>
 
           {/* Description */}
-          <Tex label={t('eb_description')}value={embed.description}onChange={v=>onChange({description:v})}placeholder={t('eb_desc_ph')}rows={8}maxLen={4096}/>
+          <Tex label={t('eb_description')}value={embed.description}onChange={v=>onChange({description:v})}placeholder={t('eb_desc_ph')}rows={4}maxLen={4096}toolbar/>
 
           {/* Fields */}
-          <Collapsible label={t('eb_fields',embed.fields.length)}icon="th-list"defaultOpen={embed.fields.length>0}>
+          <Collapsible label={t('eb_fields',embed.fields.length)}icon="list"defaultOpen={embed.fields.length>0}>
             {embed.fields.map((f,fi)=>(
-              <div key={f._id}style={{background:'#1e1f22',borderRadius:4,padding:'8px',marginBottom:6,border:'1px solid #2e2f35'}}>
-                <div style={{display:'flex',alignItems:'center',gap:5,marginBottom:5}}>
-                  <span style={{fontSize:10,color:'#4e5058',fontWeight:700,flex:1}}>{t('eb_field_n',fi+1)}</span>
-                  <label style={{display:'flex',alignItems:'center',gap:4,fontSize:11,color:'#b5bac1',cursor:'pointer'}}>
+              <div key={f._id}style={{background:'#1e1f22',borderRadius:7,padding:'10px',marginBottom:7,border:'1px solid #3f4147'}}>
+                <div style={{display:'flex',alignItems:'center',gap:5,marginBottom:6}}>
+                  <span style={{fontSize:10.5,color:'#9ea5ae',fontWeight:700,flex:1}}>{t('eb_field_n',fi+1)}</span>
+                  <label style={{display:'flex',alignItems:'center',gap:5,fontSize:11.5,color:'#c8ccd2',cursor:'pointer',marginRight:4}}>
                     <input type="checkbox"checked={f.inline}onChange={e=>updField(f._id,{inline:e.target.checked})}style={{width:'auto',margin:0}}/>{t('eb_inline')}
                   </label>
-                  <button onClick={()=>{const arr=[...embed.fields];arr.splice(fi,0,{...f,_id:uid()});onChange({fields:arr});}}style={{...IB,color:'#72767d',fontSize:11}}>⧉</button>
-                  <button onClick={()=>delField(f._id)}style={{...IB,color:'#ed4245',fontSize:12}}>✕</button>
+                  <button className="eb-icon-btn" onClick={()=>{const arr=[...embed.fields];arr.splice(fi,0,{...f,_id:uid()});onChange({fields:arr});}}title="Duplicar"><Fi name="copy" style={{fontSize:12}}/></button>
+                  <button className="eb-icon-btn danger" onClick={()=>delField(f._id)}title="Eliminar"><Fi name="trash" style={{fontSize:12}}/></button>
                 </div>
                 <Inp value={f.name}onChange={v=>updField(f._id,{name:v})}placeholder={t('eb_field_name_ph')}maxLen={256}/>
-                <Tex value={f.value}onChange={v=>updField(f._id,{value:v})}placeholder={t('eb_field_value_ph')}rows={2}maxLen={1024}/>
+                <Tex value={f.value}onChange={v=>updField(f._id,{value:v})}placeholder={t('eb_field_value_ph')}rows={4}maxLen={1024}toolbar/>
               </div>
             ))}
-            <button onClick={addField}disabled={embed.fields.length>=25}
-              style={{width:'100%',padding:'6px',background:'rgba(88,101,242,.1)',border:'1px dashed rgba(88,101,242,.3)',borderRadius:4,color:embed.fields.length>=25?'#3f4147':'#8b94e5',cursor:embed.fields.length>=25?'not-allowed':'pointer',fontSize:12,fontWeight:600}}>
-              <i className="fi fi-sr-plus-small"style={{marginRight:4,fontSize:11}}/>{t('eb_add_field')}
+            <button className="eb-ghost-btn" onClick={addField}disabled={embed.fields.length>=25}>
+              <Fi name="plus" style={{fontSize:13}}/>{t('eb_add_field')}
             </button>
           </Collapsible>
 
           {/* Images */}
           <Collapsible label={t('eb_images')} icon="picture">
-            <Row2>
-              <Inp label={t('eb_image')}value={embed.image}onChange={v=>onChange({image:v})}placeholder="https://..."/>
-              <Inp label={t('eb_thumbnail')}value={embed.thumbnail}onChange={v=>onChange({thumbnail:v})}placeholder="https://..."/>
-            </Row2>
-            {(embed.image||embed.thumbnail)&&(
-              <div style={{display:'flex',gap:8,marginTop:4}}>
-                {embed.image&&<img src={embed.image}style={{maxHeight:60,maxWidth:120,borderRadius:4,objectFit:'cover'}}alt=""onError={e=>(e.currentTarget.style.display='none')}/>}
-                {embed.thumbnail&&<img src={embed.thumbnail}style={{width:60,height:60,borderRadius:4,objectFit:'cover'}}alt=""onError={e=>(e.currentTarget.style.display='none')}/>}
+            <div style={{display:'flex',flexDirection:'column',gap:10}}>
+              <div>
+                <Inp label={t('eb_image')}value={embed.image}onChange={v=>onChange({image:v})}placeholder="https://... o attachment://imagen.png"/>
+                <FileDropzone
+                  value={embed.image}
+                  onChange={url=>onChange({image:url})}
+                  accept="image/*"
+                  label="Arrastra una imagen o haz clic"
+                  hint="PNG, JPG, GIF o WebP · Máx. 10 MB"
+                  onError={msg=>addToast(msg,'err')}
+                />
               </div>
-            )}
+              <div>
+                <Inp label={t('eb_thumbnail')}value={embed.thumbnail}onChange={v=>onChange({thumbnail:v})}placeholder="https://... o attachment://thumb.png"/>
+                <FileDropzone
+                  value={embed.thumbnail}
+                  onChange={url=>onChange({thumbnail:url})}
+                  accept="image/*"
+                  label="Arrastra un thumbnail o haz clic"
+                  hint="PNG, JPG, GIF o WebP · Máx. 10 MB"
+                  onError={msg=>addToast(msg,'err')}
+                />
+              </div>
+            </div>
           </Collapsible>
 
           {/* Footer */}
@@ -511,16 +590,16 @@ function EmbedItem({embed,onChange,onRemove,onDup,onMoveUp,onMoveDown,canUp,canD
           </Collapsible>
 
           {/* ANSI helper */}
-          <Collapsible label={t('eb_ansi')}>
-            <div style={{fontSize:11,color:'#72767d',lineHeight:1.6}}>
-              {t('eb_ansi_tip')} <code style={{background:'#1e1f22',padding:'1px 4px',borderRadius:3,fontSize:10}}>{`\`\`\`ansi`}</code><br/>
+          <Collapsible label={t('eb_ansi')} icon="palette">
+            <div style={{fontSize:11,color:'#9ea5ae',lineHeight:1.6}}>
+              {t('eb_ansi_tip')} <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>{`\`\`\`ansi`}</code><br/>
               Códigos de color: <span style={{color:'#dc322f'}}>31</span> <span style={{color:'#859900'}}>32</span> <span style={{color:'#b58900'}}>33</span> <span style={{color:'#268bd2'}}>34</span> <span style={{color:'#d33682'}}>35</span> <span style={{color:'#2aa198'}}>36</span> <span style={{color:'#dcddde'}}>37</span><br/>
-              Modificadores: <code style={{background:'#1e1f22',padding:'1px 4px',borderRadius:3,fontSize:10}}>1</code>=bold <code style={{background:'#1e1f22',padding:'1px 4px',borderRadius:3,fontSize:10}}>2</code>=tenue <code style={{background:'#1e1f22',padding:'1px 4px',borderRadius:3,fontSize:10}}>4</code>=subrayado <code style={{background:'#1e1f22',padding:'1px 4px',borderRadius:3,fontSize:10}}>0</code>=reset
+              Modificadores: <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>1</code>=bold <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>2</code>=tenue <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>4</code>=subrayado <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>0</code>=reset
             </div>
             <pre style={{...ANSI_CB,fontSize:11,marginTop:6}}>{renderAnsi(`${ESC}[1;32mVerde bold${ESC}[0m  ${ESC}[2;33mAmarillo tenue${ESC}[0m  ${ESC}[4;34mAzul subrayado${ESC}[0m\n${ESC}[1;45m${ESC}[1;37m fondo morado ${ESC}[0m  ${ESC}[2;31mRojo dim${ESC}[0m`)}</pre>
           </Collapsible>
         </div>
-      )}
+      </SmoothCollapse>
     </div>
   );
 }
@@ -558,36 +637,36 @@ function MessageSection({msg,onChange,onRemove,onDup,index,total,forceCollapse,d
   };
 
   return(
-    <div style={{border:`1px solid ${disabled?'#2a2b30':'#383a40'}`,borderRadius:6,marginBottom:8,overflow:'hidden',opacity:disabled?.5:1}}>
-      <div style={{display:'flex',alignItems:'center',gap:6,padding:'9px 12px',background:'#25262b',cursor:'pointer'}}onClick={()=>setOpen(o=>!o)}>
-        <span style={{color:'#5c5f66',fontSize:10,width:14,flexShrink:0}}>{effectiveOpen?'▾':'▸'}</span>
+    <div className={`eb-msg-card${disabled?' is-disabled':''}`}>
+      <div className="eb-msg-head" onClick={()=>setOpen(o=>!o)}>
+        <span className={`acc-chev${effectiveOpen?' is-open':''}`} style={{color:'#9ea5ae',width:16}}><Fi name="angle-small-right" style={{fontSize:14}}/></span>
         <div style={{flex:1,minWidth:0}}>
-          <span style={{fontSize:12,fontWeight:700,color:disabled?'#3f4147':'#b5bac1',textDecoration:disabled?'line-through':'none'}}>{t('eb_message',index+1)}</span>
-          {preview&&!disabled&&<span style={{fontSize:11,color:'#4e5058',marginLeft:6,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:160,display:'inline-block',verticalAlign:'bottom'}}> - {preview}</span>}
+          <span style={{fontSize:12.5,fontWeight:700,color:disabled?'#6d7179':'#f2f3f5',textDecoration:disabled?'line-through':'none'}}>{t('eb_message',index+1)}</span>
+          {preview&&!disabled&&<span style={{fontSize:11.5,color:'#8b919c',marginLeft:6,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:170,display:'inline-block',verticalAlign:'bottom'}}> - {preview}</span>}
         </div>
-        <div style={{display:'flex',gap:2}}onClick={e=>e.stopPropagation()}>
+        <div style={{display:'flex',alignItems:'center',gap:2}}onClick={e=>e.stopPropagation()}>
           {total>1&&onToggleDisabled&&(
-            <button style={{...IB,color:disabled?'#ed4245':'#57f287',fontSize:11,fontWeight:700}}onClick={onToggleDisabled}title={disabled?'Incluir en envío':'Excluir del envío'}>
-              {disabled?'✕':'✓'}
+            <button className="eb-icon-btn" style={{color:disabled?'#f38588':'#57f287'}}onClick={onToggleDisabled}title={disabled?'Incluir en envío':'Excluir del envío'}>
+              <Fi name={disabled?'cross':'check'} style={{fontSize:13}}/>
             </button>
           )}
-          <button style={{...IB,color:'#72767d',fontSize:11}}onClick={onDup}title="Duplicar mensaje">⧉</button>
-          {total>1&&<button style={{...IB,color:'#ed4245',fontSize:11}}onClick={()=>{if(confirm(t('eb_confirm_msg')))onRemove();}}><i className="fi fi-sr-trash"style={{fontSize:10}}/></button>}
+          <button className="eb-icon-btn" onClick={onDup}title="Duplicar mensaje"><Fi name="copy" style={{fontSize:13}}/></button>
+          {total>1&&<button className="eb-icon-btn danger" onClick={()=>{if(confirm(t('eb_confirm_msg')))onRemove();}}title="Eliminar mensaje"><Fi name="trash" style={{fontSize:13}}/></button>}
         </div>
       </div>
 
-      {effectiveOpen&&(
+      <SmoothCollapse open={effectiveOpen}>
         <div style={{padding:'12px',background:'#2b2d31'}}>
           {/* Content */}
-          <div style={{display:'flex',flexDirection:'column',marginBottom:10}}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:3}}>
+          <div style={{display:'flex',flexDirection:'column',marginBottom:12}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
               <label style={LS}>{t('eb_content')}</label>
-              <span style={{fontSize:10,color:len>LIMIT?'#ed4245':len>LIMIT*0.85?'#fcc419':'#4e5058'}}>{len}/{LIMIT}</span>
+              <span style={{fontSize:10.5,fontWeight:600,fontVariantNumeric:'tabular-nums',color:len>LIMIT?'#f38588':len>LIMIT*0.85?'#fcc419':'#8b919c'}}>{len}/{LIMIT}</span>
             </div>
             <FormatToolbar targetRef={contentRef} onChange={v=>onChange({content:v})}/>
-            <textarea ref={contentRef} value={msg.content}onChange={e=>onChange({content:e.target.value})}
-              placeholder={t('eb_content_ph')}rows={6}
-              style={{...IS,resize:'vertical',minHeight:100,borderColor:len>LIMIT?'#ed4245':undefined}}/>
+            <AutoTextarea inputRef={contentRef} value={msg.content} onChange={v=>onChange({content:v})}
+              placeholder={t('eb_content_ph')} minLines={4}
+              style={{...IS,borderColor:len>LIMIT?'#ed4245':undefined}}/>
           </div>
 
           {/* Embed list */}
@@ -602,43 +681,41 @@ function MessageSection({msg,onChange,onRemove,onDup,index,total,forceCollapse,d
           ))}
 
           {/* Add embed button */}
-          <button onClick={()=>{if(msg.embeds.length>=10){addToast(t('eb_max_embeds'),'warn');return;}onChange({embeds:[...msg.embeds,newEmbed()]});}}
-            disabled={msg.embeds.length>=10}
-            style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'center',gap:6,padding:'7px',background:'rgba(88,101,242,.08)',border:`1px dashed ${msg.embeds.length>=10?'#2e2f35':'rgba(88,101,242,.35)'}`,borderRadius:5,color:msg.embeds.length>=10?'#3f4147':'#8b94e5',cursor:msg.embeds.length>=10?'not-allowed':'pointer',fontSize:12,fontWeight:600,marginTop:4}}>
-            <i className="fi fi-sr-plus-small"style={{fontSize:12}}/>{t('eb_add_embed',msg.embeds.length)}
+          <button className="eb-ghost-btn" style={{marginTop:6}} onClick={()=>{if(msg.embeds.length>=10){addToast(t('eb_max_embeds'),'warn');return;}onChange({embeds:[...msg.embeds,newEmbed()]});}}
+            disabled={msg.embeds.length>=10}>
+            <Fi name="plus" style={{fontSize:13}}/>{t('eb_add_embed',msg.embeds.length)}
           </button>
 
           {/* Link button rows */}
-          <div style={{marginTop:8,borderTop:'1px solid #1e1f22',paddingTop:8}}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:rows.length?6:0}}>
+          <div style={{marginTop:10,borderTop:'1px solid #35373e',paddingTop:10}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:rows.length?8:0}}>
               <span style={{...LS,marginBottom:0}}>{t('eb_link_btns',rows.length,5)}</span>
-              <button onClick={addRow}disabled={rows.length>=5}style={{...IB,color:rows.length>=5?'#2e2f35':'#57f287',fontSize:11,fontWeight:700}}>
+              <button className="btn-secondary" onClick={addRow}disabled={rows.length>=5}style={{color:rows.length>=5?'#6d7179':'#57f287',fontSize:11,fontWeight:700,padding:'4px 9px',minHeight:0}}>
                 {t('eb_add_row')}
               </button>
             </div>
             {rows.map((row,ri)=>(
-              <div key={row._id} style={{background:'#1e1f22',borderRadius:4,padding:'8px',marginBottom:6,border:'1px solid #2e2f35'}}>
-                <div style={{display:'flex',alignItems:'center',gap:5,marginBottom:5}}>
-                  <span style={{fontSize:10,color:'#4e5058',fontWeight:700,flex:1}}>{t('eb_btn_row_n',ri+1)}</span>
-                  <button onClick={()=>addBtn(row._id)}disabled={row.buttons.length>=5}style={{...IB,color:row.buttons.length>=5?'#2e2f35':'#72767d',fontSize:10}}>{t('eb_add_link_btn')}</button>
-                  <button onClick={()=>delRow(row._id)}style={{...IB,color:'#ed4245',fontSize:11}}>✕</button>
+              <div key={row._id} style={{background:'#23252a',borderRadius:7,padding:'10px',marginBottom:7,border:'1px solid #3f4147'}}>
+                <div style={{display:'flex',alignItems:'center',gap:5,marginBottom:7}}>
+                  <span style={{fontSize:10.5,color:'#9ea5ae',fontWeight:700,flex:1}}>{t('eb_btn_row_n',ri+1)}</span>
+                  <button className="btn-secondary" onClick={()=>addBtn(row._id)}disabled={row.buttons.length>=5}style={{fontSize:11,fontWeight:600,padding:'3px 8px',minHeight:0}}>{t('eb_add_link_btn')}</button>
+                  <button className="eb-icon-btn danger" onClick={()=>delRow(row._id)}title="Eliminar fila"><Fi name="trash" style={{fontSize:12}}/></button>
                 </div>
                 {row.buttons.map((btn,bi)=>(
-                  <div key={btn._id} style={{display:'flex',gap:4,alignItems:'flex-start',marginBottom:4}}>
-                    <div style={{flex:2,display:'flex',flexDirection:'column',gap:3}}>
-                      <input value={btn.label}onChange={e=>updBtn(row._id,btn._id,{label:e.target.value})}placeholder={t('eb_btn_label_ph')}style={{...IS,padding:'4px 6px',fontSize:11}}/>
-                      <input value={btn.url}onChange={e=>updBtn(row._id,btn._id,{url:e.target.value})}placeholder={t('eb_btn_url_ph')}style={{...IS,padding:'4px 6px',fontSize:11}}/>
+                  <div key={btn._id} style={{display:'flex',gap:5,alignItems:'flex-start',marginBottom:6}}>
+                    <div style={{flex:2,display:'flex',flexDirection:'column',gap:4}}>
+                      <input value={btn.label}onChange={e=>updBtn(row._id,btn._id,{label:e.target.value})}placeholder={t('eb_btn_label_ph')}style={{...IS,padding:'6px 9px',fontSize:12}}/>
+                      <input value={btn.url}onChange={e=>updBtn(row._id,btn._id,{url:e.target.value})}placeholder={t('eb_btn_url_ph')}style={{...IS,padding:'6px 9px',fontSize:12}}/>
                     </div>
-                    <input value={btn.emoji}onChange={e=>updBtn(row._id,btn._id,{emoji:e.target.value})}placeholder={t('eb_btn_emoji_ph')}style={{...IS,width:80,padding:'4px 6px',fontSize:11}}/>
-                    <button onClick={()=>delBtn(row._id,btn._id)}style={{...IB,color:'#4e5058',fontSize:11,marginTop:2}}
-                      onMouseEnter={e=>(e.currentTarget.style.color='#ed4245')}onMouseLeave={e=>(e.currentTarget.style.color='#4e5058')}>✕</button>
+                    <input value={btn.emoji}onChange={e=>updBtn(row._id,btn._id,{emoji:e.target.value})}placeholder={t('eb_btn_emoji_ph')}style={{...IS,width:84,padding:'6px 9px',fontSize:12}}/>
+                    <button className="eb-icon-btn danger" style={{marginTop:2}} onClick={()=>delBtn(row._id,btn._id)}title="Eliminar botón"><Fi name="trash" style={{fontSize:12}}/></button>
                   </div>
                 ))}
               </div>
             ))}
           </div>
         </div>
-      )}
+      </SmoothCollapse>
     </div>
   );
 }
@@ -671,6 +748,8 @@ function messageFromPayload(payload:ImportedPayload):DiscordMessage|null{
     };
 }
 
+const EMBED_DRAFT_KEY = 'dcb_embed_draft';
+
 function loadState():AppState{
   try{
     const h=typeof window!=='undefined'?window.location.hash.slice(1):'';
@@ -684,6 +763,15 @@ function loadState():AppState{
       const s=decodeState(h) as any;
       if(s?.messages){
         return {messages:(s.messages as any[]).map(m=>({...m,rows:m.rows||[]}))};
+      }
+    }
+    if(typeof window!=='undefined'){
+      const saved=localStorage.getItem(EMBED_DRAFT_KEY);
+      if(saved){
+        const s=JSON.parse(saved) as any;
+        if(Array.isArray(s?.messages)&&s.messages.length){
+          return {messages:(s.messages as any[]).map(m=>({...m,rows:m.rows||[]}))};
+        }
       }
     }
   }catch{}
@@ -741,7 +829,12 @@ function EmbedBuilderCore(){
     }catch{}
   },[]);
 
-  useEffect(()=>{if(typeof window!=='undefined')window.history.replaceState(null,'','#'+encodeState(state));},[state]);
+  useEffect(()=>{
+    if(typeof window!=='undefined'){
+      window.history.replaceState(null,'','#'+encodeState(state));
+      try{localStorage.setItem(EMBED_DRAFT_KEY,JSON.stringify(state));}catch{}
+    }
+  },[state]);
 
   const handleCredentialFocus=(type:'token'|'webhook')=>{
     const isEmpty=type==='token'?!token:!webhookUrl;
@@ -854,6 +947,8 @@ function EmbedBuilderCore(){
     for(let i=0;i<msgs.length;i++){
       const payload=msgs[i];
       if(!payload.content&&(!payload.embeds||!payload.embeds.length))continue;
+      const atts=collectEmbedAttachments(enabledMsgs[i].embeds);
+      const attachMeta=atts.map((a,idx)=>({id:idx,filename:a.name}));
       setProgress(msgs.length>1?`Msg ${i+1}/${msgs.length}…`:'');
       try{
         let res:Response;
@@ -870,11 +965,27 @@ function EmbedBuilderCore(){
             }
             const whBody:any={...payload};
             if(replyId.trim()&&!messageId)whBody.message_reference={message_id:replyId.trim(),fail_if_not_exists:false};
-            res=await fetch(u.toString(),{method:messageId?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(whBody)});
+            if(atts.length>0){
+              whBody.attachments=attachMeta;
+              const fd=new FormData();
+              fd.append('payload_json',JSON.stringify(whBody));
+              atts.forEach((a,idx)=>fd.append(`files[${idx}]`,a.file,a.name));
+              res=await fetch(u.toString(),{method:messageId?'PATCH':'POST',body:fd});
+            }else{
+              res=await fetch(u.toString(),{method:messageId?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(whBody)});
+            }
           }catch{addToast(t('eb_err_webhook_invalid'),'err');setSending(false);return;}
         }else{
           if(!token||!channelId){addToast(t('eb_err_creds'),'err');setMobileTab('setup');setSending(false);return;}
-          res=await fetch('/api/embed-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,token,channelId,threadId:threadId||undefined,messageId:messageId||undefined,replyId:replyId.trim()||undefined})});
+          const apiBody={...payload,token,channelId,threadId:threadId||undefined,messageId:messageId||undefined,replyId:replyId.trim()||undefined};
+          if(atts.length>0){
+            const fd=new FormData();
+            fd.append('payload',JSON.stringify({...apiBody,attachments:attachMeta}));
+            atts.forEach((a,idx)=>fd.append(`files[${idx}]`,a.file,a.name));
+            res=await fetch('/api/embed-send',{method:'POST',body:fd});
+          }else{
+            res=await fetch('/api/embed-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(apiBody)});
+          }
         }
         const data=await res.json() as any;
         if(!res.ok&&data?.code==='v2_message'){const m=t('eb_v2_message');setStatus({msg:m,kind:'err'});addToast(m,'err');setSending(false);return;}
@@ -953,75 +1064,26 @@ function EmbedBuilderCore(){
         </div>
       )}
 
-      {/* Header */}
-      <header className="app-header">
-        <a href="/embed" className="app-brand" title={t('eb_title')}>
-          <span className="app-brand-mark"><IcEmbed size={16} /></span>
-          <h1>Discord Builder</h1>
-        </a>
-        <div className="header-divider" />
-        <nav className="mode-switcher" aria-label="Builder mode">
-          <a href="/" className="mode-tab">
-            <IcBox size={13} /> Components V2
-          </a>
-          <a href="/embed" className="mode-tab active">
-            <IcEmbed size={13} /> Embeds
-          </a>
-        </nav>
+      <AppSidebar
+        activeMode="embed"
+        botInfo={mode === 'bot' ? botFetchedInfo : null}
+        sending={sending}
+        sendLabel={sending ? (progress || t('eb_sending')) : t('eb_send')}
+        onSend={handleSend}
+        onCopyLink={() => { navigator.clipboard.writeText(window.location.href); addToast(t('copy_link_ok'), 'ok'); }}
+        onSendToPetto={handleSendToPetto}
+        onOpenImport={() => setImportOpen(true)}
+        onOpenTemplates={() => setTemplatesOpen(true)}
+        onOpenHistory={() => setHistoryOpen(true)}
+        onOpenChangelog={() => setChangelogOpen(true)}
+        compactAll={compactAll}
+        onToggleCompact={() => setCompactAll(v => !v)}
+        onExportPng={handleExportPng}
+        onExportJson={handleExport}
+        exportLabel={t('eb_export')}
+      />
 
-        {(botFetchedInfo&&mode==='bot')&&(
-          <div className="bot-pill">
-            {botFetchedInfo.avatar
-              ?<img src={botFetchedInfo.avatar}style={{width:20,height:20,borderRadius:'50%',objectFit:'cover'}}alt=""/>
-              :<div style={{width:20,height:20,borderRadius:'50%',background:'#5865f2',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:10,fontWeight:700}}>{botFetchedInfo.username[0]}</div>
-            }
-            <span>{botFetchedInfo.username}</span>
-            <span className="bot-pill-tag">BOT</span>
-          </div>
-        )}
-        <div className="spacer"/>
-
-        <div className="header-tools">
-          <button className="btn-header-icon" title={t('copy_link')} onClick={()=>{navigator.clipboard.writeText(window.location.href);addToast(t('copy_link_ok'),'ok');}}>
-            <Fi name="link"/>
-          </button>
-          <button className="btn-header-icon" title={t('import_title')} onClick={()=>setImportOpen(true)}>
-            <Fi name="upload"/>
-          </button>
-          <button className="btn-header-icon" title={t('tmpl_title')} onClick={()=>setTemplatesOpen(true)}>
-            <Fi name="bookmark"/>
-          </button>
-          <button className="btn-header-icon" title={t('hist_title')} onClick={()=>setHistoryOpen(true)}>
-            <Fi name="clock"/>
-          </button>
-          <button className="btn-header-icon" title={compactAll?t('expand_all'):t('compact_all')} onClick={()=>setCompactAll(v=>!v)}>
-            <Fi name={compactAll?'expand':'compress'}/>
-          </button>
-          <button className="btn-header-icon" title="Changelog" onClick={()=>setChangelogOpen(true)}>
-            <Fi name="list"/>
-          </button>
-        </div>
-
-        <button className="btn-secondary" title={t('petto_send_title')} onClick={handleSendToPetto} style={{padding:'6px 10px',fontSize:12}}>
-          <Fi name="paper-plane"/> Petto
-        </button>
-
-        <LangSwitch/>
-
-        <div className="header-tools">
-          <button className="btn-header-icon" onClick={handleExportPng} title={t('export_png')}>
-            <Fi name="picture"/>
-          </button>
-          <button className="btn-header-icon" onClick={handleExport} title={t('eb_export')}>
-            <IcDownload size={14}/>
-          </button>
-        </div>
-
-        <button className="btn-success btn-send"onClick={handleSend}disabled={sending}>
-          {sending?<><Fi name="spinner"/> {progress||t('eb_sending')}</>:<><IcSend size={13}/> {t('eb_send')}</>}
-        </button>
-      </header>
-
+      <div className="workspace-main">
       <div className="app-body" data-mtab={mobileTab}>
         {/* Left panel */}
         <div className="panel-left panel-wide mp-tree">
@@ -1047,14 +1109,10 @@ function EmbedBuilderCore(){
                   <WebhookManager currentUrl={webhookUrl} onSelect={url=>{setWebhookUrl(url);sv('dcb_webhook',url);}} />
                 </div>
                 <button onClick={()=>setWhAppearanceOpen(true)} style={{display:'flex',alignItems:'center',gap:8,background:'rgba(88,101,242,.08)',border:'1px solid rgba(88,101,242,.2)',borderRadius:6,padding:'6px 12px',cursor:'pointer',width:'100%',textAlign:'left'}}>
-                  <div style={{width:28,height:28,borderRadius:'50%',flexShrink:0,overflow:'hidden',background:'#5865f2',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:13,fontWeight:700}}>
-                    {(whAvatar||(webhookFetchedInfo?.avatar??''))
-                      ?<img src={whAvatar||webhookFetchedInfo?.avatar||''}style={{width:28,height:28,objectFit:'cover'}}alt=""onError={e=>(e.currentTarget.style.display='none')}/>
-                      :(whName||webhookFetchedInfo?.username||'W')[0]?.toUpperCase()}
-                  </div>
+                  <DiscordAvatar src={whAvatar || webhookFetchedInfo?.avatar || null} size={28} alt={whName || webhookFetchedInfo?.username || 'Webhook'} />
                   <div style={{flex:1,minWidth:0}}>
-                    <div style={{fontSize:12,fontWeight:600,color:'#dbdee1',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{whName||webhookFetchedInfo?.username||'Webhook'}</div>
-                    <div style={{fontSize:10,color:'#72767d'}}>{t('wh_appearance_btn')} →</div>
+                    <div style={{fontSize:12,fontWeight:600,color:'#f2f3f5',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{whName||webhookFetchedInfo?.username||'Webhook'}</div>
+                    <div style={{fontSize:10.5,color:'#9ea5ae'}}>{t('wh_appearance_btn')} →</div>
                   </div>
                 </button>
               </>
@@ -1062,23 +1120,23 @@ function EmbedBuilderCore(){
 
             <Row2>
               <div className="field">
-                <label style={{display:'flex',alignItems:'center',gap:5}}>{t('thread_id')} <span style={{color:'#3f4147',fontWeight:400,textTransform:'none',fontSize:10}}>{t('optional')}</span></label>
+                <label style={{display:'flex',alignItems:'center',gap:5}}>{t('thread_id')} <span style={{color:'#8b919c',fontWeight:500,textTransform:'none',fontSize:10.5}}>{t('optional')}</span></label>
                 <input value={threadId}onChange={e=>setThreadId(e.target.value.trim())}placeholder={t('thread_placeholder')}/>
               </div>
               <div className="field">
-                <label style={{display:'flex',alignItems:'center',gap:5}}>{t('message_id')} <span style={{color:'#3f4147',fontWeight:400,textTransform:'none',fontSize:10}}>{t('eb_msg_id_hint')}</span></label>
+                <label style={{display:'flex',alignItems:'center',gap:5}}>{t('message_id')} <span style={{color:'#8b919c',fontWeight:500,textTransform:'none',fontSize:10.5}}>{t('eb_msg_id_hint')}</span></label>
                 <input value={messageId}onChange={e=>setMessageId(e.target.value.trim())}placeholder={t('msg_placeholder')}/>
               </div>
             </Row2>
             {!messageId&&(
               <div className="field">
-                <label style={{display:'flex',alignItems:'center',gap:5}}>{t('reply_to')} <span style={{color:'#3f4147',fontWeight:400,textTransform:'none',fontSize:10}}>{t('optional')}</span></label>
+                <label style={{display:'flex',alignItems:'center',gap:5}}>{t('reply_to')} <span style={{color:'#8b919c',fontWeight:500,textTransform:'none',fontSize:10.5}}>{t('optional')}</span></label>
                 <input value={replyId} onChange={e=>setReplyId(e.target.value.trim())} placeholder={t('reply_placeholder')}/>
               </div>
             )}
             {!!(messageId&&diffSnapshotRef.current!=null)&&(
-              <button onClick={()=>setDiffOpen(true)}style={{background:'rgba(255,220,0,.06)',border:'1px solid rgba(255,220,0,.2)',borderRadius:4,color:'#fcc419',cursor:'pointer',fontSize:11,fontWeight:600,padding:'4px 10px',width:'100%'}}>
-                ⚡ {t('diff_title')}
+              <button onClick={()=>setDiffOpen(true)}style={{background:'#23252a',border:'1px solid #3f4147',borderLeft:'3px solid #f0b232',borderRadius:6,color:'#f2f3f5',cursor:'pointer',fontSize:11.5,fontWeight:600,padding:'6px 10px',width:'100%',display:'flex',alignItems:'center',justifyContent:'center',gap:6}}>
+                <Fi name="bolt" style={{fontSize:12,color:'#f0b232'}}/> {t('diff_title')}
               </button>
             )}
           </div>
@@ -1096,10 +1154,10 @@ function EmbedBuilderCore(){
               />
             ))}
 
-            <button onClick={()=>{if(state.messages.length>=10){addToast(t('eb_max_msgs'),'warn');return;}setState(s=>({messages:[...s.messages,newMessage()]}));}}
+            <button className="eb-ghost-btn" onClick={()=>{if(state.messages.length>=10){addToast(t('eb_max_msgs'),'warn');return;}setState(s=>({messages:[...s.messages,newMessage()]}));}}
               disabled={state.messages.length>=10}
-              style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'center',gap:8,padding:'10px',background:state.messages.length>=10?'#1e1f22':'#25262b',border:`1px dashed ${state.messages.length>=10?'#2e2f35':'rgba(88,101,242,.4)'}`,borderRadius:6,color:state.messages.length>=10?'#3f4147':'#8b94e5',cursor:state.messages.length>=10?'not-allowed':'pointer',fontSize:13,fontWeight:600,marginTop:4}}>
-              <i className="fi fi-sr-comment-alt"style={{fontSize:13}}/>{t('eb_add_message',state.messages.length)}
+              style={{marginTop:4,padding:'10px'}}>
+              <Fi name="comment-alt" style={{fontSize:13}}/>{t('eb_add_message',state.messages.length)}
             </button>
           </div>
         </div>
@@ -1110,9 +1168,6 @@ function EmbedBuilderCore(){
             <span className="preview-chrome-hash"><Fi name="hashtag" /></span>
             <span>preview</span>
             <span className="preview-chrome-sub">Embeds</span>
-            <span className="preview-chrome-badge">
-              <span className="preview-chrome-dot" /> Live
-            </span>
           </div>
           <div className="preview-scroll" style={{flex:1,overflowY:'auto',padding:'18px 28px'}}>
             <div ref={previewRef} style={{maxWidth:700,margin:'0 auto'}}>
@@ -1133,10 +1188,11 @@ function EmbedBuilderCore(){
       <div className="status-bar">
         <span className={`msg${status?' '+status.kind:''}`}>{status?.msg??t('eb_ready')}</span>
         <small>{state.messages.length!==1?t('eb_sb_msgs',state.messages.length):t('eb_sb_msg',state.messages.length)}</small>
-        <span style={{color:'#3f4147'}}>·</span>
+        <span className="sb-sep" style={{color:'#6d7179'}}>·</span>
         <small>{totalEmbeds!==1?t('eb_sb_embeds',totalEmbeds):t('eb_sb_embed',totalEmbeds)}</small>
-        <span style={{color:'#3f4147'}}>·</span>
+        <span className="sb-sep" style={{color:'#6d7179'}}>·</span>
         <small>{mode==='bot'?t('bot_token_mode'):t('webhook_mode')}</small>
+      </div>
       </div>
     </div>
   );

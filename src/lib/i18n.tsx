@@ -34,6 +34,7 @@ const T = {
     toolbar_in_row: 'Agregar en row',
     comp_text: 'Texto', comp_section: 'Section', comp_gallery: 'Gallery',
     comp_divider: 'Divider', comp_container: 'Container', comp_row: 'Row',
+    comp_file: 'File', comp_collapsible: 'Collapsible', comp_overflow: 'Overflow',
     comp_button: 'Botón', comp_select_text: 'Select texto',
     comp_select_roles: 'Select roles', comp_select_users: 'Select usuarios',
     comp_select_mentions: 'Select menciones', comp_select_channels: 'Select canales',
@@ -48,7 +49,7 @@ const T = {
     props_editing: 'Editando:',
 
     // ActionRow warning
-    row_webhook_warn: 'Los botones que no son de enlace y los selects necesitan Bot Token para funcionar. Los selects de roles/usuarios/canales/menciones no se pueden enviar via webhook.',
+    row_webhook_warn: 'Los botones de acción (no enlace) y los selects requieren un Bot Token para responder (ej. dar roles o abrir tickets). Esta función interactiva pertenece a Petto; vía webhook solo funcionan botones de enlace.',
 
     // Status bar
     status_ready: 'Listo',
@@ -297,6 +298,7 @@ const T = {
     toolbar_in_row: 'Add in row',
     comp_text: 'Text', comp_section: 'Section', comp_gallery: 'Gallery',
     comp_divider: 'Divider', comp_container: 'Container', comp_row: 'Row',
+    comp_file: 'File', comp_collapsible: 'Collapsible', comp_overflow: 'Overflow',
     comp_button: 'Button', comp_select_text: 'Text select',
     comp_select_roles: 'Role select', comp_select_users: 'User select',
     comp_select_mentions: 'Mention select', comp_select_channels: 'Channel select',
@@ -309,7 +311,7 @@ const T = {
     props_empty: 'Select a component to edit its properties.',
     props_editing: 'Editing:',
 
-    row_webhook_warn: 'Buttons that are not links, and selects, need a Bot Token to work. Role/user/channel/mention selects cannot be sent via webhook.',
+    row_webhook_warn: 'Action buttons (non-link) and selects require a Bot Token to respond (e.g. giving roles or opening tickets). This interactive feature belongs to Petto; webhooks only support link buttons.',
 
     status_ready: 'Ready',
     status_msg: 'Msg {0}/{1} · {2} comp.',
@@ -523,6 +525,7 @@ const T = {
     toolbar_in_row: 'Adicionar no row',
     comp_text: 'Texto', comp_section: 'Section', comp_gallery: 'Gallery',
     comp_divider: 'Divider', comp_container: 'Container', comp_row: 'Row',
+    comp_file: 'Arquivo', comp_collapsible: 'Collapsible', comp_overflow: 'Overflow',
     comp_button: 'Botão', comp_select_text: 'Select texto',
     comp_select_roles: 'Select cargos', comp_select_users: 'Select usuários',
     comp_select_mentions: 'Select menções', comp_select_channels: 'Select canais',
@@ -535,7 +538,7 @@ const T = {
     props_empty: 'Selecione um componente para editar suas propriedades.',
     props_editing: 'Editando:',
 
-    row_webhook_warn: 'Botões que não são de link e selects precisam de Bot Token para funcionar. Selects de cargos/usuários/canais/menções não podem ser enviados via webhook.',
+    row_webhook_warn: 'Botões de ação (não link) e selects precisam de Bot Token para responder (ex. dar cargos ou abrir tickets). Essa função interativa é do Petto; via webhook só funcionam botões de link.',
 
     status_ready: 'Pronto',
     status_msg: 'Msg {0}/{1} · {2} comp.',
@@ -740,7 +743,11 @@ interface I18nCtx {
 const Ctx = createContext<I18nCtx>({
   lang: 'es',
   setLang: () => {},
-  t: (key) => T.es[key] as string,
+  t: (key, ...args) => {
+    let str = (T.es[key] as string) ?? String(key);
+    args.forEach((a, i) => { str = str.replace(`{${i}}`, String(a)); });
+    return str;
+  },
 });
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -768,19 +775,77 @@ export const useT = () => useContext(Ctx);
 
 const LANG_LABELS: Record<Lang, string> = { es: 'ES', en: 'EN', pt: 'PT' };
 
-export function LangSwitch() {
-  const { lang, setLang } = useT();
+function LangFlag({ lang }: { lang: Lang }) {
+  const common: React.SVGProps<SVGSVGElement> = {
+    width: 16,
+    height: 11,
+    viewBox: '0 0 18 12',
+    style: { borderRadius: 2, flexShrink: 0, display: 'block', boxShadow: '0 0 0 1px rgba(255,255,255,0.12)' },
+    'aria-hidden': true,
+  };
+  if (lang === 'es') {
+    return (
+      <svg {...common}>
+        <rect width="18" height="12" fill="#c60b1e" />
+        <rect y="3" width="18" height="6" fill="#ffc400" />
+      </svg>
+    );
+  }
+  if (lang === 'en') {
+    return (
+      <svg {...common}>
+        <rect width="18" height="12" fill="#b22234" />
+        <rect y="1.7" width="18" height="1.7" fill="#fff" />
+        <rect y="5.1" width="18" height="1.7" fill="#fff" />
+        <rect y="8.5" width="18" height="1.7" fill="#fff" />
+        <rect width="8" height="6.8" fill="#3c3b6e" />
+        <circle cx="2" cy="1.8" r="0.5" fill="#fff" />
+        <circle cx="4.2" cy="1.8" r="0.5" fill="#fff" />
+        <circle cx="6.4" cy="1.8" r="0.5" fill="#fff" />
+        <circle cx="3.1" cy="3.4" r="0.5" fill="#fff" />
+        <circle cx="5.3" cy="3.4" r="0.5" fill="#fff" />
+        <circle cx="2" cy="5" r="0.5" fill="#fff" />
+        <circle cx="4.2" cy="5" r="0.5" fill="#fff" />
+        <circle cx="6.4" cy="5" r="0.5" fill="#fff" />
+      </svg>
+    );
+  }
   return (
-    <div style={{ display: 'flex', gap: 1, background: '#1e1f22', borderRadius: 5, padding: 2 }}>
+    <svg {...common}>
+      <rect width="18" height="12" fill="#009b3a" />
+      <polygon points="9,1.6 15.8,6 9,10.4 2.2,6" fill="#fedf00" />
+      <circle cx="9" cy="6" r="2.3" fill="#002776" />
+      <path d="M7.1 5.6 Q9 6.6 10.9 5.9" stroke="#fff" strokeWidth="0.6" fill="none" />
+    </svg>
+  );
+}
+
+export function LangSwitch({ compact = false }: { compact?: boolean }) {
+  const { lang, setLang } = useT();
+  if (compact) {
+    const next = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+    return (
+      <button
+        type="button"
+        className="sb-lang-compact"
+        onClick={() => setLang(next)}
+        title={`Language: ${LANG_LABELS[lang]} → ${LANG_LABELS[next]}`}
+      >
+        <LangFlag lang={lang} />
+      </button>
+    );
+  }
+  return (
+    <div className="sb-lang" role="group" aria-label="Language">
       {LANGS.map(l => (
-        <button key={l} onClick={() => setLang(l)} style={{
-          background: lang === l ? '#3f4147' : 'transparent',
-          border: 'none', borderRadius: 3,
-          color: lang === l ? '#dbdee1' : '#5c5f66',
-          cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: '.04em',
-          padding: '4px 7px', transition: 'background .12s, color .12s',
-        }}>
-          {LANG_LABELS[l]}
+        <button
+          key={l}
+          type="button"
+          className={`sb-lang-btn${lang === l ? ' active' : ''}`}
+          onClick={() => setLang(l)}
+        >
+          <LangFlag lang={l} />
+          <span>{LANG_LABELS[l]}</span>
         </button>
       ))}
     </div>

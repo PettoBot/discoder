@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { I18nProvider, LangSwitch, useT, type TKey } from '../lib/i18n';
+import { I18nProvider, useT, type TKey } from '../lib/i18n';
+import AppSidebar from './AppSidebar';
 import type { BuilderState, RootNode } from '../lib/types';
 import {
   uid, encodeState, decodeState,
   updateNodeById, removeNodeById, moveNode, findNodeById, addIds, serialize, formatDiscordError,
-  newText, newDivider, newSection, newGallery,
+  newText, newDivider, newSection, newGallery, newFile, newCollapsible, newOverflowMenu,
   newButton, newSelectMenu,
   newUserSelect, newRoleSelect, newMentionSelect, newChannelSelect,
   newActionRow, newContainer, SEL_TYPES,
@@ -21,11 +22,12 @@ import TemplatesModal from './TemplatesModal';
 import ImportModal, { type ImportedPayload } from './ImportModal';
 import DiffModal from './DiffModal';
 import { decodePettoV2Code, cleanV2Components, pettoV2ImportLink } from '../lib/petto';
+import { collectAttachments } from '../lib/attachments';
 import WebhookAppearanceModal from './WebhookAppearanceModal';
 import {
   IcSend, IcTrash, IcDownload, IcBell, IcBellOff,
   IcBox, IcGrid, IcText, IcLayout, IcImages, IcMinus,
-  IcHelpCircle, IcEmbed, IcClock, IcAlertTriangle, Fi,
+  IcHelpCircle, IcEmbed, IcClock, IcAlertTriangle, Fi, DiscordAvatar,
 } from './Icons';
 
 // ── defaults ──────────────────────────────────────────────────────────────────
@@ -36,6 +38,8 @@ type SendMode = 'bot' | 'webhook';
 
 // Set when the page was opened from a V2 message sent by the Petto dashboard, to say so once.
 let openedFromPetto = false;
+
+const V2_DRAFT_KEY = 'dcb_v2_draft';
 
 function loadState(): BuilderState {
   try {
@@ -61,6 +65,13 @@ function loadState(): BuilderState {
         return { messages: [addIds(s.nodes) as RootNode[]], allowedMentions: am };
       }
     }
+    const saved = localStorage.getItem(V2_DRAFT_KEY);
+    if (saved) {
+      const s = JSON.parse(saved) as any;
+      if (Array.isArray(s?.messages)) {
+        return { messages: s.messages.map((m: any[]) => addIds(m) as RootNode[]), allowedMentions: Boolean(s.allowedMentions) };
+      }
+    }
   } catch { /* ignore */ }
   return DEFAULT_STATE;
 }
@@ -80,6 +91,7 @@ function loadConfig() {
 
 const CHILD_FACTORIES: Record<number, () => any> = {
   10: newText, 14: newDivider, 9: newSection, 12: newGallery,
+  13: newFile, 24: newCollapsible, 25: newOverflowMenu,
   1: newActionRow, 2: newButton, 3: newSelectMenu,
   5: newUserSelect, 6: newRoleSelect, 7: newMentionSelect, 8: newChannelSelect,
 };
@@ -93,6 +105,11 @@ function countTextChars(nodes: any[]): number {
   function walk(node: any) {
     if (node.type === 10) total += (node.content ?? '').length;
     if (Array.isArray(node.components)) node.components.forEach(walk);
+    if (Array.isArray(node.items) && node.type === 24) {
+      node.items.forEach((it: any) => {
+        if (Array.isArray(it.components)) it.components.forEach(walk);
+      });
+    }
     if (node.accessory) walk(node.accessory);
   }
   nodes.forEach(walk);
@@ -118,6 +135,15 @@ function validateNodes(nodes: any[], t: TFn): string[] {
     if (node.type === 12) {
       (node.items ?? []).forEach((item: any, idx: number) => {
         if (!item.media?.url?.trim()) errors.push(t('val_gallery_no_url', idx + 1));
+      });
+    }
+    if (node.type === 13 && !node.file?.url?.trim()) {
+      errors.push('File: falta attachment://archivo.ext');
+    }
+    if (node.type === 24) {
+      (node.items ?? []).forEach((item: any, idx: number) => {
+        if (!item.label?.trim()) errors.push(`Collapsible #${idx + 1}: falta el título`);
+        if (Array.isArray(item.components)) item.components.forEach(check);
       });
     }
     if (node.type === 1) {
@@ -210,6 +236,7 @@ function BuilderCore() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     window.history.replaceState(null, '', '#' + encodeState(state));
+    try { localStorage.setItem(V2_DRAFT_KEY, JSON.stringify(state)); } catch { /* ignore */ }
   }, [state]);
 
   // diff snapshot: capture state when messageId is first set
@@ -514,7 +541,13 @@ function BuilderCore() {
       if (!n || typeof n !== 'object') return false;
       if (n.type === 2 && n.style !== 5) return true;
       if ([3, 5, 6, 7, 8].includes(n.type)) return true;
+      if (n.type === 25 && Array.isArray(n.groups)) {
+        if (n.groups.some((g: any) => (g.components ?? []).some((c: any) => Boolean(c.custom_id)))) return true;
+      }
       if (Array.isArray(n.components) && n.components.some(scan)) return true;
+      if (n.type === 24 && Array.isArray(n.items)) {
+        if (n.items.some((it: any) => Array.isArray(it.components) && it.components.some(scan))) return true;
+      }
       return n.accessory ? scan(n.accessory) : false;
     };
     return nodes.some(scan);
@@ -586,6 +619,7 @@ function BuilderCore() {
         setStatus({ msg: `Enviando${total > 1 ? ` Msg ${i + 1}/${state.messages.length}` : ''}…`, kind: 'info' });
         let res: Response;
 
+        const atts = collectAttachments(nodes as any[]);
         if (sendMode === 'webhook') {
           const parsedUrl = buildWebhookUrl(webhookUrl);
           const discordBody: any = { flags: 1 << 15, components: serialize(nodes) };
@@ -593,15 +627,37 @@ function BuilderCore() {
           if (whAvatar.trim()) discordBody.avatar_url = whAvatar.trim();
           if (!state.allowedMentions) discordBody.allowed_mentions = { parse: [] };
           if (replyId.trim()) discordBody.message_reference = { message_id: replyId.trim(), fail_if_not_exists: false };
-          res = await fetch(parsedUrl.toString(), {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(discordBody),
-          });
+          if (atts.length > 0) {
+            const fd = new FormData();
+            discordBody.attachments = atts.map((a, idx) => ({ id: idx, filename: a.name }));
+            fd.append('payload_json', JSON.stringify(discordBody));
+            atts.forEach((a, idx) => fd.append(`files[${idx}]`, a.file, a.name));
+            res = await fetch(parsedUrl.toString(), { method: 'POST', body: fd });
+          } else {
+            res = await fetch(parsedUrl.toString(), {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(discordBody),
+            });
+          }
         } else {
-          res = await fetch('/api/send', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ components: serialize(nodes), channelId: threadId || channelId, token, allowedMentions: state.allowedMentions, replyId: replyId.trim() || undefined }),
-          });
+          if (atts.length > 0) {
+            const fd = new FormData();
+            fd.append('payload', JSON.stringify({
+              components: serialize(nodes),
+              channelId: threadId || channelId,
+              token,
+              allowedMentions: state.allowedMentions,
+              replyId: replyId.trim() || undefined,
+              attachments: atts.map((a, idx) => ({ id: idx, filename: a.name })),
+            }));
+            atts.forEach((a, idx) => fd.append(`files[${idx}]`, a.file, a.name));
+            res = await fetch('/api/send', { method: 'POST', body: fd });
+          } else {
+            res = await fetch('/api/send', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ components: serialize(nodes), channelId: threadId || channelId, token, allowedMentions: state.allowedMentions, replyId: replyId.trim() || undefined }),
+            });
+          }
         }
 
         const data = await res.json() as any;
@@ -783,99 +839,32 @@ function BuilderCore() {
         </div>
       )}
 
-      {/* ── Header ── */}
-      <header className="app-header">
-        <a href="/" className="app-brand" title="Discord Component Builder">
-          <span className="app-brand-mark"><IcBox size={16} /></span>
-          <h1>Discord Builder</h1>
-        </a>
-        <div className="header-divider" />
-        <nav className="mode-switcher" aria-label="Builder mode">
-          <a href="/" className="mode-tab active">
-            <IcBox size={13} /> Components V2
-          </a>
-          <a href="/embed" className="mode-tab">
-            <IcEmbed size={13} /> Embeds
-          </a>
-        </nav>
+      <AppSidebar
+        activeMode="v2"
+        botInfo={botInfo}
+        sending={sending}
+        sendLabel={sending ? t('sending_btn') : t('send_btn')}
+        onSend={handleSend}
+        onCopyLink={() => { navigator.clipboard.writeText(window.location.href); addToast(t('copy_link_ok'), 'ok'); }}
+        onSendToPetto={handleSendToPetto}
+        onOpenImport={() => setImportOpen(true)}
+        onOpenTemplates={() => setTemplatesOpen(true)}
+        onOpenHistory={() => setHistoryOpen(true)}
+        onOpenChangelog={() => setChangelogOpen(true)}
+        onOpenHelp={() => setWelcomeOpen(true)}
+        pingsOn={state.allowedMentions}
+        onTogglePings={handlePingsToggle}
+        onExportPng={handleExportPng}
+        onExportJson={handleExport}
+        exportLabel={t('export_btn')}
+        onClear={handleClear}
+        charCount={countTextChars(activeNodes as any[])}
+        charLimit={TEXT_TOTAL_LIMIT}
+        charPrefix={state.messages.length > 1 ? `M${safeMsgIdx + 1}` : undefined}
+        charTitle={t('char_counter_title', safeMsgIdx + 1, TEXT_TOTAL_LIMIT)}
+      />
 
-        {botInfo && (
-          <div className="bot-pill">
-            {botInfo.avatar
-              ? <img src={botInfo.avatar} style={{ width: 20, height: 20, borderRadius: '50%', objectFit: 'cover' }} alt="" />
-              : <div style={{ width: 20, height: 20, borderRadius: '50%', background: '#5865f2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 10, fontWeight: 700 }}>{botInfo.username[0]}</div>
-            }
-            <span>{botInfo.username}</span>
-            <span className="bot-pill-tag">BOT</span>
-          </div>
-        )}
-
-        <div className="spacer" />
-
-        <div className="header-tools">
-          <button className="btn-header-icon" title={t('copy_link')} onClick={() => { navigator.clipboard.writeText(window.location.href); addToast(t('copy_link_ok'), 'ok'); }}>
-            <Fi name="link" />
-          </button>
-          <button className="btn-header-icon" title={t('import_title')} onClick={() => setImportOpen(true)}>
-            <Fi name="upload" />
-          </button>
-          <button className="btn-header-icon" title={t('tmpl_title')} onClick={() => setTemplatesOpen(true)}>
-            <Fi name="bookmark" />
-          </button>
-          <button className="btn-header-icon" title={t('hist_title')} onClick={() => setHistoryOpen(true)}>
-            <Fi name="clock" />
-          </button>
-          <button className="btn-header-icon" title="Changelog" onClick={() => setChangelogOpen(true)}>
-            <Fi name="list" />
-          </button>
-          <button className="btn-header-icon" title="Help / Ayuda" onClick={() => setWelcomeOpen(true)}>
-            <IcHelpCircle size={15} />
-          </button>
-        </div>
-
-        <button className="btn-secondary" title={t('petto_send_title')} onClick={handleSendToPetto} style={{ padding: '6px 10px', fontSize: 12 }}>
-          <Fi name="paper-plane" /> Petto
-        </button>
-
-        <LangSwitch />
-
-        <button className={`btn-toggle ${state.allowedMentions ? 'on' : 'off'}`}
-          onClick={handlePingsToggle}>
-          {state.allowedMentions ? <><IcBell size={13} /> {t('pings_on')}</> : <><IcBellOff size={13} /> {t('pings_off')}</>}
-        </button>
-
-        <div className="header-tools">
-          <button className="btn-header-icon" onClick={handleExportPng} title={t('export_png')}>
-            <Fi name="picture" />
-          </button>
-          <button className="btn-header-icon" onClick={handleExport} title={t('export_btn')}>
-            <IcDownload size={14} />
-          </button>
-          <button className="btn-header-icon" onClick={handleClear} title={t('clear_btn')} style={{ color: '#f38588' }}>
-            <IcTrash size={14} />
-          </button>
-        </div>
-
-        {(() => {
-          const total = countTextChars(activeNodes as any[]);
-          const over = total > TEXT_TOTAL_LIMIT;
-          const warn = !over && total > TEXT_TOTAL_LIMIT * 0.85;
-          return (
-            <span className="char-pill" title={t('char_counter_title', safeMsgIdx + 1, TEXT_TOTAL_LIMIT)} style={{
-              color: over ? '#f38588' : warn ? '#f0b232' : '#80848e',
-              borderColor: over ? 'rgba(218,55,60,.45)' : warn ? 'rgba(240,178,50,.4)' : undefined,
-            }}>
-              {state.messages.length > 1 && <span style={{ opacity: .65 }}>M{safeMsgIdx + 1}</span>}
-              {total} / {TEXT_TOTAL_LIMIT}
-            </span>
-          );
-        })()}
-
-        <button className="btn-success btn-send" onClick={handleSend} disabled={sending}>
-          {sending ? <><Fi name="spinner" /> {t('sending_btn')}</> : <><IcSend size={13} /> {t('send_btn')}</>}
-        </button>
-      </header>
-
+      <div className="workspace-main">
       <div className="app-body" data-mtab={mobileTab}>
         {/* ── LEFT ── */}
         <aside className="panel-left mp-tree">
@@ -913,14 +902,10 @@ function BuilderCore() {
                   placeholder="https://discord.com/api/webhooks/..." />
                 <WebhookManager currentUrl={webhookUrl} onSelect={url => handleWebhook(url)} />
                 <button onClick={() => setWhAppearanceOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(88,101,242,.08)', border: '1px solid rgba(88,101,242,.2)', borderRadius: 6, padding: '6px 12px', cursor: 'pointer', width: '100%', textAlign: 'left', marginTop: 4 }}>
-                  <div style={{ width: 28, height: 28, borderRadius: '50%', flexShrink: 0, background: '#5865f2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 13, fontWeight: 700, overflow: 'hidden' }}>
-                    {(whAvatar || botInfo?.avatar)
-                      ? <img src={whAvatar || botInfo?.avatar || ''} style={{ width: 28, height: 28, objectFit: 'cover' }} alt="" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
-                      : (whName || botInfo?.username || 'W')[0]?.toUpperCase()}
-                  </div>
+                  <DiscordAvatar src={whAvatar || botInfo?.avatar || null} size={28} alt={whName || botInfo?.username || 'Webhook'} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: '#dbdee1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{whName || botInfo?.username || 'Webhook'}</div>
-                    <div style={{ fontSize: 10, color: '#72767d' }}>{t('wh_appearance_btn')} →</div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: '#f2f3f5', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{whName || botInfo?.username || 'Webhook'}</div>
+                    <div style={{ fontSize: 10.5, color: '#9ea5ae' }}>{t('wh_appearance_btn')} →</div>
                   </div>
                 </button>
               </div>
@@ -929,17 +914,17 @@ function BuilderCore() {
             {/* Thread ID + Message ID */}
             <div style={{ display: 'flex', gap: 8 }}>
               <div className="field" style={{ flex: 1, minWidth: 0 }}>
-                <label style={{ fontSize: 11 }}>{t('thread_id')} <span style={{ color: '#4e5058', fontWeight: 400 }}>· {t('optional')}</span></label>
+                <label style={{ fontSize: 10.5 }}>{t('thread_id')} <span style={{ color: '#8b919c', fontWeight: 500, textTransform: 'none' }}>· {t('optional')}</span></label>
                 <input value={threadId} onChange={e => setThreadId(e.target.value.trim())} placeholder={t('thread_placeholder')} />
               </div>
               <div className="field" style={{ flex: 1, minWidth: 0 }}>
-                <label style={{ fontSize: 11 }}>{t('message_id')} <span style={{ color: '#4e5058', fontWeight: 400 }}>· {t('edit_hint')}</span></label>
+                <label style={{ fontSize: 10.5 }}>{t('message_id')} <span style={{ color: '#8b919c', fontWeight: 500, textTransform: 'none' }}>· {t('edit_hint')}</span></label>
                 <input value={messageId} onChange={e => setMessageId(e.target.value.trim())} placeholder={t('msg_placeholder')} />
               </div>
             </div>
             {!messageId && (
               <div className="field">
-                <label style={{ fontSize: 11 }}>{t('reply_to')} <span style={{ color: '#4e5058', fontWeight: 400 }}>· {t('optional')}</span></label>
+                <label style={{ fontSize: 10.5 }}>{t('reply_to')} <span style={{ color: '#8b919c', fontWeight: 500, textTransform: 'none' }}>· {t('optional')}</span></label>
                 <input value={replyId} onChange={e => setReplyId(e.target.value.trim())} placeholder={t('reply_placeholder')} />
               </div>
             )}
@@ -954,8 +939,8 @@ function BuilderCore() {
               </div>
             )}
             {!!(messageId && diffSnapshotRef.current != null) && (
-              <button onClick={() => setDiffOpen(true)} style={{ background: 'rgba(255,220,0,.06)', border: '1px solid rgba(255,220,0,.2)', borderRadius: 4, color: '#fcc419', cursor: 'pointer', fontSize: 11, fontWeight: 600, padding: '4px 10px', width: '100%' }}>
-                ⚡ {t('diff_title')}
+              <button onClick={() => setDiffOpen(true)} style={{ background: '#23252a', border: '1px solid #3f4147', borderLeft: '3px solid #f0b232', borderRadius: 6, color: '#f2f3f5', cursor: 'pointer', fontSize: 11.5, fontWeight: 600, padding: '6px 10px', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                <Fi name="bolt" style={{ fontSize: 12, color: '#f0b232' }} /> {t('diff_title')}
               </button>
             )}
           </div>
@@ -964,15 +949,27 @@ function BuilderCore() {
             <span className="toolbar-label">{t('add_to_root')}</span>
             <button className="btn-secondary" onClick={() => addRoot(newContainer(), 'Container')} title="Container"><Fi name="box" /> {t('comp_container')}</button>
             <button className="btn-secondary" onClick={() => addRoot(newActionRow(), 'Action Row')} title="Action Row"><IcGrid size={12} /> {t('comp_row')}</button>
+            <button
+              className="btn-secondary"
+              title={t('comp_button')}
+              onClick={() => {
+                const row = { ...newActionRow(), components: [newButton()] };
+                addRoot(row, t('comp_button'));
+              }}
+            >
+              <Fi name="cursor-finger" style={{ fontSize: 12 }} /> {t('comp_button')}
+            </button>
             <button className="btn-secondary" onClick={() => addRoot(newText(), t('comp_text'))} title={t('comp_text')}><IcText size={12} /> {t('comp_text')}</button>
             <button className="btn-secondary" onClick={() => addRoot(newSection(), 'Section')} title="Section"><IcLayout size={12} /> {t('comp_section')}</button>
             <button className="btn-secondary" onClick={() => addRoot(newGallery(), 'Gallery')} title="Gallery"><IcImages size={12} /> {t('comp_gallery')}</button>
+            <button className="btn-secondary" onClick={() => addRoot(newFile(), 'File')} title="File"><Fi name="document" style={{ fontSize: 12 }} /> {t('comp_file')}</button>
+            <button className="btn-secondary" onClick={() => addRoot(newCollapsible(), 'Collapsible')} title="Collapsible (Preview)"><Fi name="angle-small-down" style={{ fontSize: 13 }} /> {t('comp_collapsible')}</button>
             <button className="btn-secondary" onClick={() => addRoot(newDivider(), 'Divider')} title="Divider"><IcMinus size={12} /> {t('comp_divider')}</button>
           </div>
 
           {/* Message tabs */}
-          <div style={{ display: 'flex', alignItems: 'center', borderBottom: '1px solid #1e1f22', background: '#2b2d31' }}>
-            <span style={{ fontSize: 10, color: '#4e5058', fontWeight: 700, textTransform: 'uppercase', padding: '0 8px', letterSpacing: '.05em', flexShrink: 0 }}>{t('messages_label')}</span>
+          <div style={{ display: 'flex', alignItems: 'center', borderBottom: '1px solid #3f4147', background: '#2b2d31' }}>
+            <span style={{ fontSize: 10, color: '#9ea5ae', fontWeight: 700, textTransform: 'uppercase', padding: '0 8px 0 12px', letterSpacing: '.06em', flexShrink: 0 }}>{t('messages_label')}</span>
             <div style={{ display: 'flex', flex: 1, gap: 2, overflow: 'auto', padding: '4px 4px 0' }}>
               {state.messages.map((m, i) => {
                 const disabled = disabledMsgs.has(i);
@@ -981,9 +978,9 @@ function BuilderCore() {
                     <button
                       onClick={() => { setActiveMsg(i); setSelected(null); }}
                       style={{
-                        padding: '4px 8px 4px 10px', fontSize: 11, borderRadius: '4px 4px 0 0', border: 'none', cursor: 'pointer', fontWeight: 600,
+                        padding: '5px 9px 5px 10px', fontSize: 11.5, borderRadius: '5px 5px 0 0', border: 'none', cursor: 'pointer', fontWeight: 600,
                         background: i === safeMsgIdx ? '#313338' : 'rgba(255,255,255,.04)',
-                        color: disabled ? '#3f4147' : i === safeMsgIdx ? '#dbdee1' : '#72767d',
+                        color: disabled ? '#6d7179' : i === safeMsgIdx ? '#f2f3f5' : '#9ea5ae',
                         whiteSpace: 'nowrap', textDecoration: disabled ? 'line-through' : 'none',
                       }}>
                       {`Msg ${i + 1}`}
@@ -1023,9 +1020,11 @@ function BuilderCore() {
           <div className="panel-body">
             {/* Only buttons that need an app (everything but link buttons) and selects need a Bot Token. The note scrolls with the tree, so it never covers it. */}
             {sendMode === 'webhook' && needsBotToken(activeNodes as any[]) && (
-              <div style={{ margin: '0 0 6px', padding: '6px 9px', background: 'rgba(255,200,0,.07)', border: '1px solid rgba(255,200,0,.25)', borderRadius: 6, fontSize: 11, color: '#fcc419', lineHeight: 1.45 }}>
-                <Fi name="triangle-warning" style={{ marginRight: 5 }} />
-                {t('row_webhook_warn')}
+              <div style={{ margin: '0 0 8px', padding: '8px 10px', background: '#23252a', border: '1px solid #3f4147', borderLeft: '3px solid #f0b232', borderRadius: 6, fontSize: 11.5, color: '#b5bac1', lineHeight: 1.45, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                <span style={{ color: '#f0b232', flexShrink: 0, marginTop: 1, display: 'inline-flex' }}>
+                  <Fi name="info" style={{ fontSize: 13 }} />
+                </span>
+                <span>{t('row_webhook_warn')}</span>
               </div>
             )}
             <ComponentTree
@@ -1046,9 +1045,6 @@ function BuilderCore() {
             <span className="preview-chrome-hash"><Fi name="hashtag" /></span>
             <span>preview</span>
             <span className="preview-chrome-sub">Components V2</span>
-            <span className="preview-chrome-badge">
-              <span className="preview-chrome-dot" /> Live
-            </span>
           </div>
           <main ref={previewRef} className="panel-center" style={{ flex: 1 }}>
             <Preview nodes={activeNodes} selected={selected} onSelect={setSelected} botInfo={sendMode==='webhook'&&(whName||whAvatar)?{username:whName||botInfo?.username||'Webhook',avatar:whAvatar||botInfo?.avatar||null}:botInfo} />
@@ -1081,6 +1077,7 @@ function BuilderCore() {
         </small>
         <small>{t('status_msg', safeMsgIdx + 1, state.messages.length, activeNodes.length)}</small>
         <small>{state.allowedMentions ? <><IcBell size={11} /> {t('pings_on')}</> : <><IcBellOff size={11} /> {t('pings_off')}</>}</small>
+      </div>
       </div>
     </div>
   );

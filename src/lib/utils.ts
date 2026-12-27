@@ -26,6 +26,11 @@ export function updateNodeById(nodes: any[], id: string, updater: (n: any) => an
     if (n._id === id) return updater(n);
     const next = { ...n };
     if (Array.isArray(n.components)) next.components = updateNodeById(n.components, id, updater);
+    if (Array.isArray(n.items)) {
+      next.items = n.items.map((it: any) =>
+        Array.isArray(it.components) ? { ...it, components: updateNodeById(it.components, id, updater) } : it
+      );
+    }
     if (n.accessory?._id === id) next.accessory = updater(n.accessory);
     else if (n.accessory?.components) {
       const inner = updateNodeById([n.accessory], id, updater);
@@ -41,6 +46,11 @@ export function removeNodeById(nodes: any[], id: string): any[] {
     .map(n => {
       const next = { ...n };
       if (Array.isArray(n.components)) next.components = removeNodeById(n.components, id);
+      if (Array.isArray(n.items)) {
+        next.items = n.items.map((it: any) =>
+          Array.isArray(it.components) ? { ...it, components: removeNodeById(it.components, id) } : it
+        );
+      }
       if (n.accessory?._id === id) next.accessory = undefined;
       return next;
     });
@@ -58,6 +68,11 @@ export function moveNode(nodes: any[], id: string, dir: -1 | 1): any[] {
   return nodes.map(n => {
     const next = { ...n };
     if (Array.isArray(n.components)) next.components = moveNode(n.components, id, dir);
+    if (Array.isArray(n.items)) {
+      next.items = n.items.map((it: any) =>
+        Array.isArray(it.components) ? { ...it, components: moveNode(it.components, id, dir) } : it
+      );
+    }
     return next;
   });
 }
@@ -66,6 +81,11 @@ export function findNodeById(nodes: any[], id: string): any | null {
   for (const n of nodes) {
     if (n._id === id) return n;
     if (Array.isArray(n.components)) { const f = findNodeById(n.components, id); if (f) return f; }
+    if (Array.isArray(n.items)) {
+      for (const it of n.items) {
+        if (Array.isArray(it.components)) { const f = findNodeById(it.components, id); if (f) return f; }
+      }
+    }
     if (n.accessory) { const f = findNodeById([n.accessory], id); if (f) return f; }
   }
   return null;
@@ -75,6 +95,19 @@ export function addIds(nodes: any[]): any[] {
   return nodes.map(n => {
     const node: any = { ...n, _id: n._id || uid() };
     if (Array.isArray(node.components)) node.components = addIds(node.components);
+    if (Array.isArray(node.items) && node.type === 24) {
+      node.items = node.items.map((it: any) => ({
+        ...it,
+        _id: it._id || uid(),
+        components: Array.isArray(it.components) ? addIds(it.components) : [],
+      }));
+    }
+    if (Array.isArray(node.groups) && node.type === 25) {
+      node.groups = node.groups.map((g: any) => ({
+        ...g,
+        components: Array.isArray(g.components) ? addIds(g.components) : [],
+      }));
+    }
     if (node.accessory) node.accessory = { ...node.accessory, _id: node.accessory._id || uid() };
     return node;
   });
@@ -132,13 +165,15 @@ export const TYPE_LABEL: Record<number, string> = {
   5: 'Select (usuarios)', 6: 'Select (roles)',
   7: 'Select (menciones)', 8: 'Select (canales)',
   9: 'Section', 10: 'Text', 11: 'Thumbnail',
-  12: 'Gallery', 14: 'Divider', 17: 'Container',
+  12: 'Gallery', 13: 'File', 14: 'Divider', 17: 'Container',
+  24: 'Collapsible', 25: 'Overflow Menu', 26: 'Menu Action',
 };
 
 export const TYPE_ICON: Record<number, string> = {
   1: '▦', 2: '⊙', 3: '≡', 5: '👤', 6: '🎭',
   7: '💬', 8: '#', 9: '▤', 10: '¶',
-  11: '🖼', 12: '⊞', 14: '─', 17: '📦',
+  11: '🖼', 12: '⊞', 13: '📄', 14: '─', 17: '📦',
+  24: '▾', 25: '⋯', 26: '•',
 };
 
 export const BUTTON_STYLE_NAMES: Record<number, string> = {
@@ -163,5 +198,25 @@ export const newMentionSelect= (): any => ({ _id: uid(), type: 7, custom_id: `se
 export const newChannelSelect= (): any => ({ _id: uid(), type: 8, custom_id: `sel_${uid()}`, placeholder: '' });
 export const newActionRow    = (): any => ({ _id: uid(), type: 1, components: [] });
 export const newContainer    = (): any => ({ _id: uid(), type: 17, accent_color: null, spoiler: false, components: [] });
+export const newFile         = (): any => ({ _id: uid(), type: 13, file: { url: 'attachment://archivo.txt' }, spoiler: false });
+export const newCollapsible  = (): any => ({
+  _id: uid(), type: 24,
+  items: [{
+    _id: uid(),
+    label: 'Detalles',
+    description: 'Haz clic para expandir',
+    expanded: true,
+    components: [{ _id: uid(), type: 10, content: 'Contenido dentro del bloque colapsable.' }],
+  }],
+});
+export const newOverflowMenu = (): any => ({
+  _id: uid(), type: 25,
+  groups: [{
+    components: [
+      { _id: uid(), type: 26, label: 'Ver detalles', custom_id: `ovf_${uid()}` },
+      { _id: uid(), type: 26, label: 'Abrir enlace', url: 'https://discord.com' },
+    ],
+  }],
+});
 
 export const SEL_TYPES = [3, 5, 6, 7, 8];

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useT } from '../lib/i18n';
+import { Fi } from './Icons';
 
 interface Props {
   onInsert: (text: string) => void;
@@ -235,7 +236,7 @@ export default function MentionTimePicker({ onInsert, onClose }: Props) {
                   onMouseEnter={e => (e.currentTarget.style.borderColor = '#5865f2')}
                   onMouseLeave={e => (e.currentTarget.style.borderColor = 'transparent')}>
                   <span style={{ fontSize: 14, color: '#00b0f4', minWidth: 190, fontWeight: 500 }}>
-                    <span style={{ marginRight: 6, opacity: .5 }}>🕐</span>
+                    <span style={{ marginRight: 6, opacity: .7, display: 'inline-flex', verticalAlign: 'middle' }}><Fi name="clock" style={{ fontSize: 12 }} /></span>
                     {fmtTime(dt, s.key)}
                   </span>
                   <span style={{ fontSize: 11, color: '#4e5058', flex: 1, textAlign: 'right' }}>{s.label}</span>

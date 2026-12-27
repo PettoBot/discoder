@@ -2,6 +2,10 @@ import React, { createContext, useContext } from 'react';
 import ReactDOM from 'react-dom';
 import type { RootNode } from '../lib/types';
 import { addToast } from './ToastSystem';
+import { DiscordAvatar, Fi } from './Icons';
+import { Twemoji, renderTwemoji } from '../lib/twemoji';
+import { formatBytes, getAttachment } from '../lib/attachments';
+import SmoothCollapse from './SmoothCollapse';
 
 // ── Selection context ─────────────────────────────────────────────────────────
 
@@ -200,6 +204,24 @@ function fmtTimestamp(ts: string, fmt?: string): string {
   }
 }
 
+function SpoilerSpan({ text }: { text: string }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <span
+      onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
+      title={open ? undefined : 'Haz clic para revelar'}
+      style={{
+        background: open ? 'rgba(255,255,255,.1)' : '#1e1f22',
+        color: open ? 'inherit' : 'transparent',
+        borderRadius: 3, padding: '0 4px', cursor: 'pointer',
+        userSelect: open ? 'text' : 'none',
+      }}
+    >
+      {text}
+    </span>
+  );
+}
+
 const IPATS: IPat[] = [
   // escape character  \* \_ etc.  (always first so escaped chars bypass all patterns)
   { re: /\\([*_~|`\\>])/g,           fn: (_, c) => c, terminal: true },
@@ -216,10 +238,10 @@ const IPATS: IPat[] = [
   { re: /~~([^~\n]+)~~/g,            fn: (_, t) => <span style={{ textDecoration: 'line-through', opacity: .65 }}>{t}</span> },
   // inline code (terminal - after bold/italic so **`code`** nests correctly)
   { re: /`([^`\n]+)`/g,              fn: (_, c) => <code style={CO_S}>{c}</code>, terminal: true },
-  // spoiler
-  { re: /\|\|([^|]+)\|\|/g,          fn: (_, t) => <span style={{ background: '#111', color: 'transparent', borderRadius: 3, padding: '0 3px', userSelect: 'none' }} title={t}>▒▒▒</span>, terminal: true },
+  // spoiler (click to reveal)
+  { re: /\|\|([^|]+)\|\|/g,          fn: (_, t) => <SpoilerSpan text={t} />, terminal: true },
   // Discord timestamps  <t:unix>  <t:unix:R>
-  { re: /<t:(\d+)(?::([tTdDfFR]))?>/g, fn: (_, ts, fmt) => <span style={TS_S}>🕐 {fmtTimestamp(ts, fmt)}</span>, terminal: true },
+  { re: /<t:(\d+)(?::([tTdDfFR]))?>/g, fn: (_, ts, fmt) => <span style={{ ...TS_S, display: 'inline-flex', alignItems: 'center', gap: 3 }}><Fi name="clock" style={{ fontSize: 12 }} /> {fmtTimestamp(ts, fmt)}</span>, terminal: true },
   // slash command mentions  </cmd:id>  </cmd sub:id>
   { re: /<\/([^:>]+):(\d+)>/g,       fn: (_, name) => <span style={M_S}>/{name}</span>, terminal: true },
   // Discord CDN custom emojis  <a:name:id>  <:name:id>
@@ -228,7 +250,7 @@ const IPATS: IPat[] = [
   // Unicode shortcodes  :bell:  :campana:  etc.
   { re: /:([a-zA-Z0-9_+\-]+):/g,     fn: (_, name) => {
       const emoji = EMOJIS[name.toLowerCase()];
-      if (emoji) return <span style={{ fontFamily: EMO_FONT }}>{emoji}</span>;
+      if (emoji) return <Twemoji emoji={emoji} />;
       return <span style={{ opacity: .55, fontSize: '.85em' }}>:{name}:</span>;
     }, terminal: true },
   // Discord snowflake mentions
@@ -252,7 +274,7 @@ const IPATS: IPat[] = [
 let _k = 0;
 function applyInline(text: string, pats: IPat[]): React.ReactNode[] {
   if (!text) return [];
-  if (!pats.length) return [text];
+  if (!pats.length) return [renderTwemoji(text)];
   const { re, fn, terminal } = pats[0];
   const rest = pats.slice(1);
   const fresh = new RegExp(re.source, 'g');
@@ -387,7 +409,7 @@ function Sel({ node, children, block }: { node: any; children: React.ReactNode; 
 function PText({ node }: { node: any }) {
   return (
     <Sel node={node} block>
-      <div style={{ padding: '4px 14px', wordBreak: 'break-word', overflowWrap: 'anywhere', minWidth: 0 }}>{renderMarkdown(node.content ?? '')}</div>
+      <div style={{ padding: '6px 12px', wordBreak: 'break-word', overflowWrap: 'anywhere', minWidth: 0 }}>{renderMarkdown(node.content ?? '')}</div>
     </Sel>
   );
 }
@@ -400,25 +422,41 @@ function PDivider({ node }: { node: any }) {
   );
 }
 
-const BTN_BG: Record<number, string>    = { 1: '#5865f2', 2: '#4e5058', 3: '#2d7d46', 4: '#c0392b', 5: '#4e5058' };
-const BTN_HOV: Record<number, string>   = { 1: '#4752c4', 2: '#6d6f78', 3: '#248045', 4: '#a12d21', 5: '#6d6f78' };
-const BTN_ACT: Record<number, string>   = { 1: '#3c45a5', 2: '#404249', 3: '#1a6334', 4: '#8a2418', 5: '#404249' };
+const BTN_BG: Record<number, string>  = { 1: '#5865f2', 2: '#383a40', 3: '#248046', 4: '#da373c', 5: '#383a40' };
+const BTN_HOV: Record<number, string> = { 1: '#4752c4', 2: '#43464e', 3: '#1e6f3b', 4: '#c02d32', 5: '#43464e' };
+const BTN_ACT: Record<number, string> = { 1: '#3c45a5', 2: '#2f3137', 3: '#195d32', 4: '#a12529', 5: '#2f3137' };
 
 function PButton({ node }: { node: any }) {
   const [hov, setHov] = React.useState(false);
   const [act, setAct] = React.useState(false);
-  const bg = act ? (BTN_ACT[node.style] ?? '#3c3d42') : hov ? (BTN_HOV[node.style] ?? '#5c5f66') : (BTN_BG[node.style] ?? '#4e5058');
+  const bg = act ? (BTN_ACT[node.style] ?? '#2f3137') : hov ? (BTN_HOV[node.style] ?? '#43464e') : (BTN_BG[node.style] ?? '#383a40');
+  const isNeutral = node.style === 2 || node.style === 5;
   return (
     <Sel node={node} block>
       <div
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 16px', borderRadius: 4, background: bg, color: '#fff', fontSize: 14, fontWeight: 500, opacity: node.disabled ? .4 : 1, cursor: node.disabled ? 'not-allowed' : 'pointer', transform: act ? 'scale(0.95)' : 'scale(1)', transition: 'background 80ms, transform 60ms', userSelect: 'none' }}
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: 7,
+          height: 36, padding: '0 14px', borderRadius: 8,
+          background: bg,
+          border: isNeutral ? '1px solid rgba(255,255,255,0.08)' : '1px solid transparent',
+          color: '#f2f3f5', fontSize: 14, fontWeight: 500, lineHeight: 1,
+          opacity: node.disabled ? 0.45 : 1,
+          cursor: node.disabled ? 'not-allowed' : 'pointer',
+          transition: 'background 90ms ease',
+          userSelect: 'none',
+        }}
         onMouseEnter={() => { if (!node.disabled) setHov(true); }}
         onMouseLeave={() => { setHov(false); setAct(false); }}
         onMouseDown={() => { if (!node.disabled) setAct(true); }}
         onMouseUp={() => setAct(false)}
       >
-        {node.emoji && <span>{node.emoji.name}</span>}
-        {node.label || 'Button'}
+        {node.emoji?.name && (
+          node.emoji.id
+            ? <EmojiImg name={node.emoji.name} id={node.emoji.id} animated={node.emoji.animated} />
+            : <Twemoji emoji={node.emoji.name} size={16} />
+        )}
+        <span>{node.label || 'Button'}</span>
+        {node.style === 5 && <Fi name="share-square" style={{ fontSize: 13, opacity: 0.75, marginLeft: 1 }} />}
       </div>
     </Sel>
   );
@@ -555,11 +593,232 @@ function PSelectMenu({ node }: { node: any }) {
 function PActionRow({ node }: { node: any }) {
   return (
     <Sel node={node} block>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '6px 14px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '6px 14px' }}>
         {(node.components ?? []).map((c: any, i: number) =>
-          c.type === 2 ? <PButton key={i} node={c} /> : <PSelectMenu key={i} node={c} />
+          c.type === 2 ? <PButton key={i} node={c} />
+            : c.type === 25 ? <POverflowMenu key={i} node={c} />
+            : <PSelectMenu key={i} node={c} />
         )}
-        {!(node.components?.length) && <span style={{ color: '#5c5f66', fontSize: 12, fontStyle: 'italic' }}>Action Row vacío</span>}
+        {!(node.components?.length) && <span style={{ color: '#8b919c', fontSize: 12, fontStyle: 'italic' }}>Action Row vacío</span>}
+      </div>
+    </Sel>
+  );
+}
+
+function POverflowMenu({ node }: { node: any }) {
+  const [open, setOpen] = React.useState(false);
+  const [coords, setCoords] = React.useState<{ top: number; left: number } | null>(null);
+  const groups: any[] = node.groups ?? [];
+  const btnRef = React.useRef<HTMLButtonElement>(null);
+  const menuRef = React.useRef<HTMLDivElement>(null);
+
+  const updatePos = React.useCallback(() => {
+    const el = btnRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const menuW = 220;
+    const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, r.left));
+    const estH = Math.max(80, groups.reduce((s, g) => s + (g.components?.length ?? 0) * 44 + 12, 16));
+    const top = r.bottom + 6 + estH > window.innerHeight ? Math.max(8, r.top - estH - 6) : r.bottom + 6;
+    setCoords({ top, left });
+  }, [groups]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    updatePos();
+    const onDoc = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (btnRef.current?.contains(t) || menuRef.current?.contains(t)) return;
+      setOpen(false);
+    };
+    const onScrollOrResize = () => updatePos();
+    document.addEventListener('mousedown', onDoc);
+    window.addEventListener('resize', onScrollOrResize);
+    window.addEventListener('scroll', onScrollOrResize, true);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('scroll', onScrollOrResize, true);
+    };
+  }, [open, updatePos]);
+
+  return (
+    <Sel node={node}>
+      <div style={{ position: 'relative', display: 'inline-block' }}>
+        <button
+          ref={btnRef}
+          type="button"
+          onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
+          title="Overflow Menu"
+          style={{
+            height: 36, minWidth: 40, padding: '0 10px', borderRadius: 8,
+            background: open ? '#43464e' : '#383a40', color: '#f2f3f5',
+            border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer',
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            transition: 'background 90ms ease',
+          }}
+          onMouseEnter={e => { if (!open) e.currentTarget.style.background = '#43464e'; }}
+          onMouseLeave={e => { if (!open) e.currentTarget.style.background = '#383a40'; }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5.5" cy="12" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="18.5" cy="12" r="2" />
+          </svg>
+        </button>
+        {open && coords && typeof document !== 'undefined' && ReactDOM.createPortal(
+          <div
+            ref={menuRef}
+            onClick={e => e.stopPropagation()}
+            style={{
+              position: 'fixed', top: coords.top, left: coords.left, zIndex: 10050,
+              width: 224, padding: '6px',
+              background: '#2b2d31',
+              border: '1px solid #3f4147',
+              borderRadius: 8,
+              boxShadow: 'none',
+              animation: 'menu-reveal 140ms var(--ease-soft)',
+            }}
+          >
+            {groups.length === 0 && (
+              <div style={{ padding: '8px 10px', fontSize: 13, color: '#9ea5ae', fontStyle: 'italic' }}>Sin acciones</div>
+            )}
+            {groups.map((g, gi) => (
+              <div
+                key={gi}
+                style={{
+                  borderTop: gi > 0 ? '1px solid rgba(255,255,255,0.08)' : undefined,
+                  marginTop: gi > 0 ? 6 : 0,
+                  paddingTop: gi > 0 ? 6 : 0,
+                  display: 'flex', flexDirection: 'column', gap: 2,
+                }}
+              >
+                {(g.components ?? []).map((it: any, ii: number) => (
+                  <button
+                    key={it._id || ii}
+                    type="button"
+                    disabled={it.disabled}
+                    onClick={() => {
+                      if (it.url) window.open(it.url, '_blank', 'noopener,noreferrer');
+                      else addToast(`Overflow action: ${it.label || it.custom_id}`, 'info');
+                      setOpen(false);
+                    }}
+                    style={{
+                      width: '100%', textAlign: 'left', padding: '9px 10px', borderRadius: 6,
+                      background: 'transparent', border: 'none',
+                      color: it.disabled ? '#6d7179' : '#dbdee1',
+                      cursor: it.disabled ? 'not-allowed' : 'pointer',
+                      display: 'flex', alignItems: 'center', gap: 11,
+                      fontFamily: EMO_FONT,
+                      transition: 'background 80ms ease, color 80ms ease',
+                    }}
+                    onMouseEnter={e => { if (!it.disabled) { e.currentTarget.style.background = 'rgba(255,255,255,0.07)'; e.currentTarget.style.color = '#ffffff'; } }}
+                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = it.disabled ? '#6d7179' : '#dbdee1'; }}
+                  >
+                    <span style={{ width: 18, height: 18, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: it.disabled ? '#6d7179' : '#b5bac1' }}>
+                      {it.emoji?.name ? (
+                        it.emoji.id
+                          ? <EmojiImg name={it.emoji.name} id={it.emoji.id} animated={it.emoji.animated} />
+                          : <Twemoji emoji={it.emoji.name} size={17} />
+                      ) : (
+                        <Fi name={it.url ? 'share-square' : 'document'} style={{ fontSize: 15 }} />
+                      )}
+                    </span>
+                    <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                      <span style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.25 }}>{it.label || 'Acción'}</span>
+                      {it.description && <span style={{ fontSize: 11.5, color: '#9ea5ae', fontWeight: 400 }}>{it.description}</span>}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>,
+          document.body
+        )}
+      </div>
+    </Sel>
+  );
+}
+
+function PFile({ node, nested = false }: { node: any; nested?: boolean }) {
+  const [revealed, setRevealed] = React.useState(!node.spoiler);
+  React.useEffect(() => { setRevealed(!node.spoiler); }, [node.spoiler]);
+  const raw = String(node.file?.url ?? '');
+  const att = getAttachment(raw);
+  const filename = att?.name || raw.replace(/^attachment:\/\//i, '').trim() || 'archivo.txt';
+  const subtitle = att ? formatBytes(att.size) : (raw || 'attachment://...');
+  return (
+    <Sel node={node} block>
+      <div style={{ padding: nested ? '6px 14px' : '4px 0' }}>
+        <div
+          onClick={e => { if (node.spoiler && !revealed) { e.stopPropagation(); setRevealed(true); } }}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 12,
+            background: '#2b2d31', border: '1px solid #3f4147', borderRadius: 8,
+            padding: '10px 14px', maxWidth: 420,
+            filter: node.spoiler && !revealed ? 'blur(6px)' : undefined,
+            cursor: node.spoiler && !revealed ? 'pointer' : undefined,
+            transition: 'filter 180ms var(--ease)',
+          }}
+        >
+          <span style={{ width: 34, height: 34, borderRadius: 7, background: 'rgba(88,101,242,.18)', color: '#a5b4fc', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Fi name="document" style={{ fontSize: 18 }} />
+          </span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ color: '#00a8fc', fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{filename}</div>
+            <div style={{ color: '#9ea5ae', fontSize: 11.5 }}>{subtitle}</div>
+          </div>
+          <span style={{ color: '#b5bac1', flexShrink: 0 }} title="Archivo adjunto">
+            <Fi name="download" style={{ fontSize: 16 }} />
+          </span>
+        </div>
+      </div>
+    </Sel>
+  );
+}
+
+function PCollapsible({ node, nested = false }: { node: any; nested?: boolean }) {
+  const items: any[] = node.items ?? [];
+  const [openMap, setOpenMap] = React.useState<Record<string, boolean>>({});
+
+  return (
+    <Sel node={node} block>
+      <div className="v2-coll-wrap" style={{ padding: nested ? '6px 14px' : '4px 0' }}>
+        {items.length === 0 && (
+          <div className="v2-coll-empty">Collapsible vacío</div>
+        )}
+        {items.map((it, idx) => {
+          const key = it._id || String(idx);
+          const isOpen = key in openMap ? openMap[key] : Boolean(it.expanded);
+          return (
+            <div key={key} className={`v2-coll-card${isOpen ? ' is-open' : ''}`}>
+              <button
+                type="button"
+                className="v2-coll-head"
+                onClick={e => { e.stopPropagation(); setOpenMap(prev => ({ ...prev, [key]: !isOpen })); }}
+                aria-expanded={isOpen}
+              >
+                <span className={`v2-coll-chev${isOpen ? ' is-open' : ''}`}>
+                  <Fi name="angle-small-right" style={{ fontSize: 16 }} />
+                </span>
+                <div className="v2-coll-meta">
+                  <div className="v2-coll-title">{it.label || `Item ${idx + 1}`}</div>
+                  {it.description && <div className="v2-coll-desc">{it.description}</div>}
+                </div>
+              </button>
+              <SmoothCollapse open={isOpen} duration={220}>
+                <div className="v2-coll-content">
+                  {(it.components ?? []).length === 0 && (
+                    <div className="v2-coll-empty-inner">Sin contenido</div>
+                  )}
+                  {(it.components ?? []).map((c: any, ci: number) => (
+                    <PContainerChild key={c._id || ci} node={c} />
+                  ))}
+                </div>
+              </SmoothCollapse>
+            </div>
+          );
+        })}
       </div>
     </Sel>
   );
@@ -567,18 +826,28 @@ function PActionRow({ node }: { node: any }) {
 
 function PThumbnail({ node }: { node: any }) {
   const [err, setErr] = React.useState(false);
-  const url = node.media?.url;
+  const [revealed, setRevealed] = React.useState(!node.spoiler);
+  React.useEffect(() => { setRevealed(!node.spoiler); }, [node.spoiler]);
+  const rawUrl = node.media?.url;
+  const att = getAttachment(rawUrl);
+  const url = att?.objectUrl ?? rawUrl;
   React.useEffect(() => { setErr(false); }, [url]);
   const ph = (label: string) => (
-    <div style={{ width: 80, height: 80, borderRadius: 4, background: '#1e1f22', border: '1px dashed #3f4147', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontSize: 10, color: '#5c5f66', gap: 3 }}>
-      {label === 'error' ? <>⚠<br/>Error</> : 'Sin URL'}
+    <div style={{ width: 80, height: 80, borderRadius: 6, background: '#232428', border: '1px dashed #444750', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontSize: 10, color: '#8b919c', gap: 4 }}>
+      <Fi name={label === 'error' ? 'triangle-warning' : 'picture'} style={{ fontSize: 18, color: label === 'error' ? '#f38588' : '#7f8591' }} />
+      <span>{label === 'error' ? 'Error' : 'Sin URL'}</span>
     </div>
   );
   if (!url) return ph('empty');
   if (err)  return ph('error');
   return (
     <img src={url}
-      style={{ width: 80, height: 80, borderRadius: 4, objectFit: 'cover', display: 'block' }}
+      onClick={e => { if (node.spoiler && !revealed) { e.stopPropagation(); setRevealed(true); } }}
+      style={{
+        width: 80, height: 80, borderRadius: 6, objectFit: 'cover', display: 'block',
+        filter: node.spoiler && !revealed ? 'blur(8px)' : undefined,
+        cursor: node.spoiler && !revealed ? 'pointer' : undefined,
+      }}
       alt={node.description ?? ''}
       onError={() => { setErr(true); addToast('No se pudo cargar la imagen del thumbnail', 'warn'); }}
     />
@@ -596,7 +865,10 @@ function PSection({ node }: { node: any }) {
         </div>
         {acc && (
           <div style={{ flexShrink: 0 }}>
-            {acc.type === 11 ? <PThumbnail node={acc} /> : acc.type === 2 ? <PButton node={acc} /> : null}
+            {acc.type === 11 ? <PThumbnail node={acc} />
+              : acc.type === 2 ? <PButton node={acc} />
+              : acc.type === 25 ? <POverflowMenu node={acc} />
+              : null}
           </div>
         )}
       </div>
@@ -606,31 +878,49 @@ function PSection({ node }: { node: any }) {
 
 function GalleryImg({ item, idx }: { item: any; idx: number }) {
   const [err, setErr] = React.useState(false);
-  React.useEffect(() => { setErr(false); }, [item.media?.url]);
-  const baseStyle: React.CSSProperties = { width: '100%', aspectRatio: '16/9', borderRadius: 4 };
-  if (!item.media?.url || err) {
+  const [revealed, setRevealed] = React.useState(!item.spoiler);
+  React.useEffect(() => { setRevealed(!item.spoiler); }, [item.spoiler]);
+  const rawUrl = item.media?.url;
+  const att = getAttachment(rawUrl);
+  const displayUrl = att?.objectUrl ?? rawUrl;
+  React.useEffect(() => { setErr(false); }, [displayUrl]);
+  const baseStyle: React.CSSProperties = { width: '100%', aspectRatio: '16/9', borderRadius: 8 };
+  if (!displayUrl || err) {
     return (
-      <div style={{ ...baseStyle, background: '#1e1f22', border: '1px dashed #3f4147', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontSize: 10, color: '#5c5f66', gap: 2 }}>
-        {err ? <>⚠<br/>Error img {idx + 1}</> : 'Sin URL'}
+      <div style={{
+        ...baseStyle, maxHeight: 190,
+        background: '#232428', border: '1px dashed #444750',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+        fontSize: 12, fontWeight: 500, color: '#9ea5ae', gap: 6, padding: 12, textAlign: 'center',
+      }}>
+        <span style={{ color: err ? '#f38588' : '#7f8591', display: 'inline-flex' }}>
+          <Fi name={err ? 'triangle-warning' : 'picture'} style={{ fontSize: 24 }} />
+        </span>
+        <span>{err ? `No se pudo cargar la imagen ${idx + 1}` : 'Sin imagen · arrastra o pega una URL'}</span>
       </div>
     );
   }
   return (
-    <img src={item.media.url}
-      style={{ ...baseStyle, objectFit: 'cover' }}
+    <img src={displayUrl}
+      onClick={e => { if (item.spoiler && !revealed) { e.stopPropagation(); setRevealed(true); } }}
+      style={{
+        ...baseStyle, maxHeight: 300, objectFit: 'cover', display: 'block',
+        filter: item.spoiler && !revealed ? 'blur(10px)' : undefined,
+        cursor: item.spoiler && !revealed ? 'pointer' : undefined,
+      }}
       alt={item.description ?? ''}
       onError={() => { setErr(true); addToast(`Imagen ${idx + 1} de la galería no se pudo cargar`, 'warn'); }}
     />
   );
 }
 
-function PGallery({ node }: { node: any }) {
+function PGallery({ node, nested = false }: { node: any; nested?: boolean }) {
   const items: any[] = node.items ?? [];
   const n = items.length;
   const cols = n <= 1 ? '1fr' : n <= 2 ? '1fr 1fr' : '1fr 1fr 1fr';
   return (
     <Sel node={node} block>
-      <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 3, padding: '6px 14px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 6, padding: nested ? '6px 14px' : '2px 0' }}>
         {items.map((it: any, i: number) => <GalleryImg key={i} item={it} idx={i} />)}
       </div>
     </Sel>
@@ -642,7 +932,9 @@ function PContainerChild({ node }: { node: any }) {
     case 10: return <PText node={node} />;
     case 14: return <PDivider node={node} />;
     case 9:  return <PSection node={node} />;
-    case 12: return <PGallery node={node} />;
+    case 12: return <PGallery node={node} nested />;
+    case 13: return <PFile node={node} nested />;
+    case 24: return <PCollapsible node={node} nested />;
     case 1:  return <PActionRow node={node} />;
     default: return null;
   }
@@ -651,9 +943,8 @@ function PContainerChild({ node }: { node: any }) {
 function PContainer({ node }: { node: any }) {
   const { sel } = useContext(Ctx);
   const accent = node.accent_color != null ? '#' + node.accent_color.toString(16).padStart(6, '0') : undefined;
-  const isSel = sel === node._id;
-  const bC = isSel ? '#5865f2' : '#3f4147';
-  const bW = isSel ? 2 : 1;
+  const bC = '#3f4147';
+  const bW = 1;
   return (
     <Sel node={node} block>
       <div style={{
@@ -663,16 +954,16 @@ function PContainer({ node }: { node: any }) {
         borderBottom: `${bW}px solid ${bC}`,
         borderLeft:   accent ? `4px solid ${accent}` : `${bW}px solid ${bC}`,
         background: '#2b2d31',
-        marginBottom: 4,
+        padding: '6px 0',
         filter: node.spoiler ? 'blur(5px)' : undefined,
         overflow: 'hidden',
         width: '100%',
         boxSizing: 'border-box',
         minWidth: 0,
       }}>
-        {(node.components ?? []).map((c: any, i: number) => <PContainerChild key={i} node={c} />)}
+        {(node.components ?? []).map((c: any, i: number) => <PContainerChild key={c._id || i} node={c} />)}
         {!(node.components?.length) && (
-          <div style={{ padding: '16px 14px', color: '#5c5f66', fontSize: 12, fontStyle: 'italic', textAlign: 'center' }}>Container vacío - agrega elementos con el "+"</div>
+          <div style={{ padding: '16px 14px', color: '#8b919c', fontSize: 12, fontStyle: 'italic', textAlign: 'center' }}>Container vacío · usa "+" en el árbol para añadir elementos</div>
         )}
       </div>
     </Sel>
@@ -702,37 +993,37 @@ export default function Preview({ nodes, selected, onSelect, botInfo }: Props) {
         <div style={{ display: 'flex', gap: 16, padding: '4px 0 16px' }}>
           {/* Avatar */}
           <div style={{ flexShrink: 0, paddingTop: 2 }}>
-            {botInfo?.avatar
-              ? <img src={botInfo.avatar} style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} alt="" />
-              : <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#5865f2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 17 }}>
-                  {botInfo?.username?.[0]?.toUpperCase() ?? 'B'}
-                </div>
-            }
+            <DiscordAvatar src={botInfo?.avatar} size={40} alt={botInfo?.username ?? 'Bot'} />
           </div>
           {/* Body */}
-          <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
-              <span style={{ color: '#fff', fontWeight: 600, fontSize: 15 }}>{botInfo?.username ?? 'Bot'}</span>
-              <span style={{ background: '#5865f2', color: '#fff', borderRadius: 3, padding: '0 4px', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.4px' }}>BOT</span>
-              <span style={{ color: '#80848e', fontSize: 12 }}>Hoy a las {now}</span>
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: -2 }}>
+              <span style={{ color: '#f2f3f5', fontWeight: 600, fontSize: 15, lineHeight: 1.2 }}>{botInfo?.username ?? 'Bot'}</span>
+              <span style={{ background: '#5865f2', color: '#fff', borderRadius: 4, padding: '1px 5px', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.03em', display: 'inline-flex', alignItems: 'center', gap: 2, lineHeight: 1.3 }}>
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 1 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0z"/></svg>
+                APP
+              </span>
+              <span style={{ color: '#949ba4', fontSize: 12, marginLeft: 2 }}>Hoy a las {now}</span>
             </div>
             {/* Components */}
             {nodes.length === 0 && (
-              <div style={{ color: '#5c5f66', fontSize: 14, fontStyle: 'italic', marginTop: 8 }}>
-                Agrega un Container o Action Row para comenzar…
+              <div style={{ color: '#8b919c', fontSize: 13.5, fontStyle: 'italic', marginTop: 4 }}>
+                Agrega un Container, Botón o Texto para comenzar…
               </div>
             )}
             {(nodes as any[]).map((n: any, i: number) => {
-              if (n.type === 17) return <PContainer key={i} node={n} />;
-              if (n.type === 1)  return <PActionRow key={i} node={n} />;
+              if (n.type === 17) return <PContainer key={n._id || i} node={n} />;
+              if (n.type === 1)  return <PActionRow key={n._id || i} node={n} />;
               if (n.type === 10) return (
-                <Sel key={i} node={n} block>
+                <Sel key={n._id || i} node={n} block>
                   <div style={{ padding: '2px 0', fontFamily: EMO_FONT, wordBreak: 'break-word', overflowWrap: 'anywhere' }}>{renderMarkdown(n.content ?? '')}</div>
                 </Sel>
               );
-              if (n.type === 14) return <PDivider key={i} node={n} />;
-              if (n.type === 9)  return <PSection key={i} node={n} />;
-              if (n.type === 12) return <PGallery key={i} node={n} />;
+              if (n.type === 14) return <PDivider key={n._id || i} node={n} />;
+              if (n.type === 9)  return <PSection key={n._id || i} node={n} />;
+              if (n.type === 12) return <PGallery key={n._id || i} node={n} />;
+              if (n.type === 13) return <PFile key={n._id || i} node={n} />;
+              if (n.type === 24) return <PCollapsible key={n._id || i} node={n} />;
               return null;
             })}
           </div>

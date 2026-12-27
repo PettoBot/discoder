@@ -1,0 +1,109 @@
+export interface LocalAttachment {
+  name: string;
+  url: string;
+  objectUrl: string;
+  size: number;
+  type: string;
+  file: File;
+}
+
+const store = new Map<string, LocalAttachment>();
+
+function sanitizeFilename(name: string): string {
+  const clean = name.trim().replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_+/g, '_');
+  return clean || 'archivo.bin';
+}
+
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export function registerAttachment(file: File): LocalAttachment {
+  const name = sanitizeFilename(file.name);
+  const existing = store.get(name);
+  if (existing) {
+    try { URL.revokeObjectURL(existing.objectUrl); } catch { /* ignore */ }
+  }
+  const objectUrl = URL.createObjectURL(file);
+  const entry: LocalAttachment = {
+    name,
+    url: `attachment://${name}`,
+    objectUrl,
+    size: file.size,
+    type: file.type || 'application/octet-stream',
+    file,
+  };
+  store.set(name, entry);
+  return entry;
+}
+
+export function getAttachment(urlOrName?: string | null): LocalAttachment | undefined {
+  if (!urlOrName) return undefined;
+  const key = urlOrName.replace(/^attachment:\/\//i, '').trim();
+  return store.get(key);
+}
+
+export function removeAttachment(urlOrName?: string | null): void {
+  if (!urlOrName) return;
+  const key = urlOrName.replace(/^attachment:\/\//i, '').trim();
+  const existing = store.get(key);
+  if (existing) {
+    try { URL.revokeObjectURL(existing.objectUrl); } catch { /* ignore */ }
+    store.delete(key);
+  }
+}
+
+export function collectAttachments(nodes: any[]): LocalAttachment[] {
+  const seen = new Set<string>();
+  const out: LocalAttachment[] = [];
+  const checkUrl = (url?: string) => {
+    if (!url || !/^attachment:\/\//i.test(url)) return;
+    const att = getAttachment(url);
+    if (att && !seen.has(att.name)) {
+      seen.add(att.name);
+      out.push(att);
+    }
+  };
+  const walk = (node: any) => {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 13) checkUrl(node.file?.url);
+    if (node.type === 11) checkUrl(node.media?.url);
+    if (node.type === 12 && Array.isArray(node.items)) {
+      node.items.forEach((it: any) => checkUrl(it?.media?.url));
+    }
+    if (node.type === 24 && Array.isArray(node.items)) {
+      node.items.forEach((it: any) => {
+        if (Array.isArray(it?.components)) it.components.forEach(walk);
+      });
+    }
+    if (Array.isArray(node.components)) node.components.forEach(walk);
+    if (node.accessory) walk(node.accessory);
+  };
+  nodes.forEach(walk);
+  return out;
+}
+
+export function collectEmbedAttachments(
+  embeds: Array<{ image?: string; thumbnail?: string; author_icon?: string; footer_icon?: string }>
+): LocalAttachment[] {
+  const seen = new Set<string>();
+  const out: LocalAttachment[] = [];
+  const checkUrl = (url?: string) => {
+    if (!url || !/^attachment:\/\//i.test(url)) return;
+    const att = getAttachment(url);
+    if (att && !seen.has(att.name)) {
+      seen.add(att.name);
+      out.push(att);
+    }
+  };
+  for (const e of embeds) {
+    checkUrl(e.image);
+    checkUrl(e.thumbnail);
+    checkUrl(e.author_icon);
+    checkUrl(e.footer_icon);
+  }
+  return out;
+}
