@@ -1,6 +1,13 @@
 {
-  "name": "discord-builder",
-  "version": "1.6.0",
+  "name": "discoder",
+  "version": "2.1.0",
+  "description": "Visual studio for Discord Components V2, Embeds, and creative utility tools.",
+  "homepage": "https://discoder.petto.sbs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PettoBot/discoder.git"
+  },
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "astro dev --open",

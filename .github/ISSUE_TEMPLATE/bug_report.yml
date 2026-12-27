@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a bug or broken behavior in Discoder
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug.
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: Area
+      options:
+        - /app/editor#components (Components V2)
+        - /app/editor#embed (Embed Builder)
+        - /app/editor#tools (Utility Tools / Photo Studio)
+        - /docs (Documentation)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: 1. Go to...\n2. Click...\n3. See error
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser / Device
+      placeholder: Chrome desktop, Safari iOS, etc.
