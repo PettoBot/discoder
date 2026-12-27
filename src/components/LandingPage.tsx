@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { I18nProvider, LangSwitch, useT } from '../lib/i18n';
 import ChangelogModal from './ChangelogModal';
 import UiSwitch from './UiSwitch';
@@ -14,16 +14,15 @@ function LandingCore() {
 
   // Interactive Hero Embed Sandbox
   const [accent, setAccent] = useState(SWATCHES[0]);
-  const [sbTitle, setSbTitle] = useState(
-    L === 'es' ? '¡Bienvenido a Discoder!' : L === 'pt' ? 'Bem-vindo ao Discoder!' : 'Welcome to Discoder!',
-  );
-  const [sbDesc, setSbDesc] = useState(
-    L === 'es'
-      ? 'Haz clic aquí para editar el título o el texto en vivo antes de abrir el editor completo.'
-      : L === 'pt'
-        ? 'Clique aqui para editar o título ou o texto ao vivo antes de abrir o editor completo.'
-        : 'Click right here to edit the title or text live before jumping into the full editor.',
-  );
+  const defaultTitle = L === 'es' ? '¡Bienvenido a Discoder!' : L === 'pt' ? 'Bem-vindo ao Discoder!' : 'Welcome to Discoder!';
+  const defaultDesc = L === 'es'
+    ? 'Haz clic aquí para editar el título o el texto en vivo antes de abrir el editor completo.'
+    : L === 'pt'
+      ? 'Clique aqui para editar o título ou o texto ao vivo antes de abrir o editor completo.'
+      : 'Click right here to edit the title or text live before jumping into the full editor.';
+  const [sbEdited, setSbEdited] = useState(false);
+  const [sbTitle, setSbTitle] = useState(defaultTitle);
+  const [sbDesc, setSbDesc] = useState(defaultDesc);
   const [showFields, setShowFields] = useState(true);
   const [showBtns, setShowBtns] = useState(true);
   const [showTs, setShowTs] = useState(true);
@@ -32,6 +31,31 @@ function LandingCore() {
     { emoji: '🎉', count: 12, on: false },
     { emoji: '👀', count: 7, on: false },
   ]);
+
+  useEffect(() => {
+    if (!sbEdited) {
+      setSbTitle(defaultTitle);
+      setSbDesc(defaultDesc);
+    }
+  }, [L, sbEdited, defaultTitle, defaultDesc]);
+
+  useEffect(() => {
+    const els = document.querySelectorAll('.lp-reveal');
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add('is-visible');
+            io.unobserve(en.target);
+          }
+        });
+      },
+      { threshold: 0.12 },
+    );
+    els.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   // Showcase active tab
   const [activeShow, setActiveShow] = useState(0);
@@ -177,7 +201,7 @@ function LandingCore() {
           <div className="lp-spacer" />
 
           <div className="lp-nav-lang">
-            <LangSwitch compact />
+            <LangSwitch />
           </div>
 
           <a href="/app/editor#components" className="lp-btn-pri sm">
@@ -189,7 +213,7 @@ function LandingCore() {
       {/* Hero + Interactive Sandbox */}
       <section className="lp-hero">
         <div className="lp-container lp-hero-grid">
-          <div>
+          <div className="lp-anim-hero-l">
             <h1>
               {T.h1a}<span className="accent">{T.h1b}</span>{T.h1c}
             </h1>
@@ -203,7 +227,7 @@ function LandingCore() {
             </div>
           </div>
 
-          <div className="lp-sandbox">
+          <div className="lp-sandbox lp-anim-hero-r">
             <div className="lp-sb-top">
               <div className="lp-swatches" role="group" aria-label="Embed color">
                 {SWATCHES.map(c => (
@@ -247,13 +271,13 @@ function LandingCore() {
                     <input
                       className="lp-dc-inp-title"
                       value={sbTitle}
-                      onChange={e => setSbTitle(e.target.value)}
+                      onChange={e => { setSbEdited(true); setSbTitle(e.target.value); }}
                       aria-label="Embed title"
                     />
                     <textarea
                       className="lp-dc-inp-desc"
                       value={sbDesc}
-                      onChange={e => setSbDesc(e.target.value)}
+                      onChange={e => { setSbEdited(true); setSbDesc(e.target.value); }}
                       rows={2}
                       aria-label="Embed description"
                     />
@@ -307,7 +331,7 @@ function LandingCore() {
       </section>
 
       {/* Feature Showcase */}
-      <section id="features" className="lp-section">
+      <section id="features" className="lp-section alt lp-reveal">
         <div className="lp-container">
           <div className="lp-sec-head">
             <h2>{T.showTitle}</h2>
@@ -333,7 +357,7 @@ function LandingCore() {
 
             <div className="lp-show-stage">
               <div className="lp-show-img-wrap">
-                <img src={curShow.img} alt={curShow.title[L]} />
+                <img key={curShow.img} src={curShow.img} alt={curShow.title[L]} />
               </div>
               <div className="lp-show-meta">
                 <p>{curShow.desc[L]}</p>
@@ -348,7 +372,7 @@ function LandingCore() {
       </section>
 
       {/* 3 Steps */}
-      <section className="lp-section">
+      <section className="lp-section lp-reveal">
         <div className="lp-container">
           <div className="lp-sec-head">
             <h2>{T.howTitle}</h2>
@@ -367,7 +391,7 @@ function LandingCore() {
       </section>
 
       {/* Tools Grid */}
-      <section id="tools" className="lp-section">
+      <section id="tools" className="lp-section alt lp-reveal">
         <div className="lp-container">
           <div className="lp-sec-head">
             <h2>{T.toolsTitle}</h2>
@@ -386,7 +410,7 @@ function LandingCore() {
       </section>
 
       {/* Open Source / Privacy */}
-      <section className="lp-section">
+      <section className="lp-section lp-reveal">
         <div className="lp-container">
           <div className="lp-oss-card">
             <div>
@@ -407,7 +431,7 @@ function LandingCore() {
       </section>
 
       {/* FAQ */}
-      <section className="lp-section">
+      <section className="lp-section alt lp-reveal">
         <div className="lp-container">
           <div className="lp-sec-head">
             <h2>{T.faqTitle}</h2>
@@ -424,7 +448,7 @@ function LandingCore() {
       </section>
 
       {/* Final CTA */}
-      <section className="lp-section" style={{ paddingTop: 20 }}>
+      <section className="lp-section lp-reveal" style={{ paddingTop: 44 }}>
         <div className="lp-container">
           <div className="lp-final-cta">
             <img src="/discoder-icon.png" alt="Discoder" className="lp-final-mascot" />
