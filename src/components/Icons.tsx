@@ -60,6 +60,27 @@ const FI_MAP: Record<string, (size: number) => React.ReactNode> = {
       <line x1="12" y1="22" x2="12" y2="12" />
     </Svg>
   ),
+  compass: (s) => (
+    <Svg size={s}>
+      <circle cx="12" cy="12" r="9.5" />
+      <polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8" />
+    </Svg>
+  ),
+  grid: (s) => (
+    <Svg size={s}>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </Svg>
+  ),
+  layers: (s) => (
+    <Svg size={s}>
+      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+      <polyline points="2 12 12 17 22 12" />
+      <polyline points="2 17 12 22 22 17" />
+    </Svg>
+  ),
   link: (s) => (
     <Svg size={s}>
       <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
@@ -94,6 +115,12 @@ const FI_MAP: Record<string, (size: number) => React.ReactNode> = {
   bookmark: (s) => (
     <Svg size={s}>
       <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+    </Svg>
+  ),
+  'book-alt': (s) => (
+    <Svg size={s}>
+      <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 15.5z" />
+      <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 0 2.5-2.5z" />
     </Svg>
   ),
   clock: (s) => (
@@ -427,6 +454,30 @@ const FI_MAP: Record<string, (size: number) => React.ReactNode> = {
     <Svg size={s}>
       <polyline points="23 4 23 10 17 10" />
       <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+    </Svg>
+  ),
+  'arrows-h': (s) => (
+    <Svg size={s}>
+      <polyline points="7 8 3 12 7 16" />
+      <polyline points="17 8 21 12 17 16" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+    </Svg>
+  ),
+  pause: (s) => (
+    <SolidSvg size={s}>
+      <rect x="6" y="4" width="4" height="16" rx="1" />
+      <rect x="14" y="4" width="4" height="16" rx="1" />
+    </SolidSvg>
+  ),
+  play: (s) => (
+    <SolidSvg size={s}>
+      <path d="M6 4l14 8-14 8V4z" />
+    </SolidSvg>
+  ),
+  'cross-small': (s) => (
+    <Svg size={s}>
+      <line x1="17" y1="7" x2="7" y2="17" />
+      <line x1="7" y1="7" x2="17" y2="17" />
     </Svg>
   ),
   sparkles: (s) => (
