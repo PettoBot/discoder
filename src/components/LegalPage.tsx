@@ -93,7 +93,7 @@ function LegalCore({ kind }: { kind: LegalKind }) {
         </div>
       </header>
 
-      <div className="lp-container" style={{ paddingTop: 44, paddingBottom: 76 }}>
+      <div className="lp-container lp-page-main" style={{ paddingTop: 44, paddingBottom: 76 }}>
         <div style={{ marginBottom: 28, paddingBottom: 20, borderBottom: '1px solid #2e3037' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12, fontWeight: 700, color: '#fab438', marginBottom: 10 }}>
             <span>{doc.version}</span>
@@ -179,16 +179,18 @@ function LegalCore({ kind }: { kind: LegalKind }) {
         </div>
       </div>
 
-      <footer className="lp-footer" style={{ marginTop: 0 }}>
+      <footer className="lp-footer lp-footer-compact">
         <div className="lp-container">
           <div className="lp-foot-bottom" style={{ marginTop: 0, paddingTop: 0, borderTop: 'none' }}>
-            <span>© 2026 Discoder · MIT License · Not affiliated with Discord Inc.</span>
+            <span>© 2026 Discoder &amp; Contributors · MIT License · Not affiliated with Discord Inc.</span>
             <div className="lp-foot-legal">
               <a href="/">Home</a>
+              <a href="/docs">Docs</a>
+              <a href="/contributors">Contributors</a>
+              <a href="/report">Report Bug</a>
               <a href="/terms">Terms</a>
               <a href="/privacy">Privacy</a>
               <a href="/security">Security</a>
-              <a href="/docs">Docs</a>
             </div>
           </div>
         </div>

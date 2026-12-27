@@ -1,0 +1,21 @@
+---
+import '../styles/app.css';
+import '../styles/landing.css';
+import ReportBugPage from '../components/ReportBugPage';
+import SeoHead from '../components/SeoHead.astro';
+---
+<!DOCTYPE html>
+<html lang="en" class="lp-html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <SeoHead
+    title="Report a Bug | Discoder"
+    description="Report bugs, request features, or flag documentation and translation fixes for Discoder."
+    path="/report"
+  />
+</head>
+<body>
+  <ReportBugPage client:only="react" />
+</body>
+</html>

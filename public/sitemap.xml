@@ -16,6 +16,16 @@
     <priority>0.95</priority>
   </url>
   <url>
+    <loc>https://discoder.petto.sbs/contributors</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://discoder.petto.sbs/report</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://discoder.petto.sbs/terms</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>

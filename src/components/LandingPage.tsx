@@ -146,7 +146,7 @@ function LandingCore() {
         ],
         toolsTitle: '11 herramientas creativas y utilidades.', toolsSub: 'Incluidas gratis dentro de /app/editor#tools, listas para usar en el navegador.',
         ossTitle: 'Gratis, privado y open source.',
-        ossSub: 'Discoder es un producto de Petto bajo licencia MIT. Tus tokens, webhooks y borradores nunca se guardan en ningún servidor.',
+        ossSub: 'Discoder es un proyecto open source bajo licencia MIT construido junto a sus contributors. Tus tokens, webhooks y borradores nunca se guardan en ningún servidor.',
         ossGit: 'Ver en GitHub', ossSec: 'Política de seguridad',
         ossItems: [
           'Cero base de datos y cero registro obligatorio',
@@ -161,7 +161,7 @@ function LandingCore() {
         finalSub: 'Abre Discoder ahora y publica tu primer mensaje de Components V2 o crea tus propios iconos y banners.',
         footDesc: 'Estudio visual para Discord Components V2, embeds y utilidades creativas. Gratis y open source.',
         footProd: 'Producto', footTools: 'Herramientas', footRes: 'Recursos', footLeg: 'Comunidad y Legal',
-        copy: '© 2026 Discoder por Petto y Liam. No afiliado ni respaldado por Discord Inc.',
+        copy: '© 2026 Discoder & Contributors. No afiliado ni respaldado por Discord Inc.',
       }
     : L === 'pt'
       ? {
@@ -183,7 +183,7 @@ function LandingCore() {
           ],
           toolsTitle: '11 ferramentas criativas e utilitários.', toolsSub: 'Inclusas grátis em /app/editor#tools, prontas para usar no navegador.',
           ossTitle: 'Grátis, privado e open source.',
-          ossSub: 'Discoder é um produto do Petto sob licença MIT. Seus tokens e rascunhos nunca são salvos em servidores.',
+          ossSub: 'Discoder é um projeto open source sob licença MIT construído junto com seus contributors. Seus tokens e rascunhos nunca são salvos em servidores.',
           ossGit: 'Ver no GitHub', ossSec: 'Política de segurança',
           ossItems: [
             'Sem banco de dados e sem cadastro obrigatório',
@@ -198,7 +198,7 @@ function LandingCore() {
           finalSub: 'Abra o Discoder agora e publique seu primeiro layout ou crie seus próprios ícones e banners.',
           footDesc: 'Estúdio visual para Discord Components V2, embeds e utilitários criativos. Grátis e open source.',
           footProd: 'Produto', footTools: 'Ferramentas', footRes: 'Recursos', footLeg: 'Comunidade e Legal',
-          copy: '© 2026 Discoder por Petto e Liam. Não afiliado à Discord Inc.',
+          copy: '© 2026 Discoder & Contributors. Não afiliado à Discord Inc.',
         }
       : {
           navFeatures: 'Features', navTools: 'Tools', navDocs: 'Docs', navCl: 'Changelog', openApp: 'Open App',
@@ -219,7 +219,7 @@ function LandingCore() {
           ],
           toolsTitle: '11 creative tools & utilities.', toolsSub: 'Included free inside /app/editor#tools, running right in your browser.',
           ossTitle: 'Free, private & open source.',
-          ossSub: 'Discoder is a Petto product under the MIT License. Your tokens, webhooks, and drafts never touch a database.',
+          ossSub: 'Discoder is a free, open-source project under the MIT License built together with its contributors. Your tokens, webhooks, and drafts never touch a database.',
           ossGit: 'View on GitHub', ossSec: 'Security Policy',
           ossItems: [
             'Zero database and zero mandatory sign-in',
@@ -234,7 +234,7 @@ function LandingCore() {
           finalSub: 'Launch Discoder now to publish your first Components V2 message or craft custom icons and banners.',
           footDesc: 'Visual studio for Discord Components V2, embeds, and creative utilities. Free and open source.',
           footProd: 'Product', footTools: 'Tools', footRes: 'Resources', footLeg: 'Community & Legal',
-          copy: '© 2026 Discoder by Petto & Liam. Not affiliated with or endorsed by Discord Inc.',
+          copy: '© 2026 Discoder & Contributors. Not affiliated with or endorsed by Discord Inc.',
         };
 
   const toggleReact = (idx: number) => {
@@ -583,6 +583,8 @@ function LandingCore() {
 
             <div className="lp-foot-col">
               <h4>{T.footLeg}</h4>
+              <a href="/contributors">Contributors</a>
+              <a href="/report">Report Bug</a>
               <a href="https://petto.sbs" target="_blank" rel="noreferrer">Petto</a>
               <a href="https://discord.gg/GXRfVf3wpf" target="_blank" rel="noreferrer">Support Server</a>
               <a href="https://github.com/PettoBot/discoder" target="_blank" rel="noreferrer">GitHub</a>
@@ -596,6 +598,8 @@ function LandingCore() {
           <div className="lp-foot-bottom">
             <span>{T.copy}</span>
             <div className="lp-foot-legal">
+              <a href="/contributors">Contributors</a>
+              <a href="/report">Report Bug</a>
               <a href="/terms">Terms</a>
               <a href="/privacy">Privacy</a>
               <a href="/security">Security</a>
