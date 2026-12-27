@@ -1,0 +1,74 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  image?: string;
+  keywords?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  image = '/og.png',
+  keywords = 'discord embed builder, discord components v2, discoder, discord webhook sender, discord ansi generator, discord icon maker, discord badge maker, discord profile kit, discord tools',
+  noindex = false,
+} = Astro.props;
+
+const siteUrl = (Astro.site?.toString() ?? 'https://discoder.petto.sbs').replace(/\/$/, '');
+const canonical = `${siteUrl}${path.startsWith('/') ? path : `/${path}`}`;
+const ogImage = image.startsWith('http') ? image : `${siteUrl}${image.startsWith('/') ? image : `/${image}`}`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Discoder',
+  alternateName: 'Discoder by Petto',
+  url: canonical,
+  description,
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'Any',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  isPartOf: {
+    '@type': 'WebSite',
+    name: 'Petto',
+    url: 'https://petto.sbs',
+  },
+};
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="keywords" content={keywords} />
+<meta name="author" content="Liam · Petto" />
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+<meta name="theme-color" content="#2b2d31" />
+<link rel="canonical" href={canonical} />
+<link rel="icon" href="/favicon.png" type="image/png" />
+<link rel="apple-touch-icon" href="/discoder-icon.png" />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content="Discoder" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Discoder: Visual editor for Discord Components V2, Embeds, and utilities" />
+<meta property="og:url" content={canonical} />
+
+<!-- Twitter / Discord unfurl -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{!noindex && (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+)}

@@ -3,6 +3,7 @@ import react from '@astrojs/react';
 import cloudflare from '@astrojs/cloudflare';
 
 export default defineConfig({
+  site: 'https://discoder.petto.sbs',
   output: 'server',
   adapter: cloudflare(),
   integrations: [react()],
