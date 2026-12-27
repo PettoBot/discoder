@@ -9,11 +9,14 @@
   overflow-x: clip;
 }
 
-/* Override app.css body overflow lock solely on landing page */
-html.lp-html,
-html.lp-html body {
+/* Override app.css body overflow lock solely on landing/legal pages (keep body overflow visible so position: sticky works!) */
+html.lp-html {
   overflow-y: auto !important;
   overflow-x: clip !important;
+  height: auto !important;
+}
+html.lp-html body {
+  overflow: visible !important;
   height: auto !important;
 }
 
