@@ -17,10 +17,13 @@ const FALLBACK_CONTRIBUTORS: GhContributor[] = [
     login: 'liamt8d',
     avatar_url: 'https://avatars.githubusercontent.com/u/197790728?v=4',
     html_url: 'https://github.com/liamt8d',
-    contributions: 82,
+    contributions: 113,
     type: 'User',
   },
 ];
+
+const CACHE_KEY = 'dcb_contributors_cache';
+const CACHE_TTL_MS = 15 * 60 * 1000;
 
 const LANG_OPTS: Array<{ id: Lang; label: string; short: string }> = [
   { id: 'es', label: 'Español', short: 'ES' },
@@ -71,6 +74,21 @@ function ContributorsCore() {
 
   useEffect(() => {
     let alive = true;
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { ts: number; users: GhContributor[] };
+        if (Array.isArray(parsed.users) && parsed.users.length) {
+          setItems(parsed.users);
+          if (Date.now() - parsed.ts < CACHE_TTL_MS) {
+            setFromLive(true);
+            setLoading(false);
+            return;
+          }
+        }
+      }
+    } catch { /* ignore cache errors */ }
+
     fetch('https://api.github.com/repos/PettoBot/discoder/contributors?per_page=100')
       .then(r => (r.ok ? r.json() : null))
       .then((data: GhContributor[] | null) => {
@@ -79,9 +97,12 @@ function ContributorsCore() {
         if (users.length) {
           setItems(users);
           setFromLive(true);
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), users }));
+          } catch { /* ignore quota errors */ }
         }
       })
-      .catch(() => { /* keep fallback */ })
+      .catch(() => { /* keep cached/fallback */ })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, []);

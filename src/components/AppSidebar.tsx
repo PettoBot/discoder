@@ -129,9 +129,9 @@ export default function AppSidebar({
           <IcMenu size={18} />
         </button>
         <a
-          href={activeMode === 'v2' ? '/app/editor#components' : activeMode === 'embed' ? '/app/editor#embed' : activeMode === 'docs' ? '/docs' : '/app/editor#tools'}
-          onClick={e => handleModeClick(e, activeMode)}
+          href="/"
           className="mobile-brand"
+          title="Discoder"
         >
           <span className="sb-logo-mark sm">
             <img src="/discoder-icon.png" alt="Discoder" className="sb-logo-img" />
@@ -165,8 +165,7 @@ export default function AppSidebar({
         {/* Brand row */}
         <div className="sb-top">
           <a
-            href={activeMode === 'v2' ? '/app/editor#components' : activeMode === 'embed' ? '/app/editor#embed' : '/app/editor#tools'}
-            onClick={e => handleModeClick(e, activeMode)}
+            href="/"
             className="sb-brand"
             title="Discoder"
           >

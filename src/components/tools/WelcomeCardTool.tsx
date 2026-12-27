@@ -258,6 +258,16 @@ export default function WelcomeCardTool() {
 
   useEffect(() => { loadIconLibrary().then(setLib); }, []);
 
+  useEffect(() => {
+    if (past.length === 0) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [past.length]);
+
   const flushPendingSnap = useCallback(() => {
     if (snapTimerRef.current) {
       window.clearTimeout(snapTimerRef.current);
