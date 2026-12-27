@@ -746,6 +746,42 @@ html.lp-html body {
   .lp-show-img-wrap img { animation: none; }
   .lp-reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* Legal pages 2-column layout with sticky TOC */
+.lp-legal-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.lp-legal-toc {
+  position: sticky;
+  top: 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 10px;
+  border-radius: 14px;
+  background: #23252a;
+  border: 1px solid #35373e;
+}
+.lp-legal-toc-link {
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12.2px;
+  font-weight: 600;
+  color: #9ea5ae;
+  text-decoration: none;
+  line-height: 1.35;
+  transition: background 120ms ease, color 120ms ease;
+}
+.lp-legal-toc-link:hover { background: #2b2d31; color: #f5f6f8; }
+.lp-legal-toc-link.active { background: rgba(250, 180, 56, 0.14); color: #ffd06b; }
+
+@media (max-width: 900px) {
+  .lp-legal-grid { grid-template-columns: 1fr; }
+  .lp-legal-toc { position: static; }
+}
 .lp-final-mascot {
   width: 68px;
   height: 68px;

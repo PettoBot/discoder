@@ -48,6 +48,12 @@ function LegalCore({ kind }: { kind: LegalKind }) {
   const L: LegalLang = lang === 'es' ? 'es' : lang === 'pt' ? 'pt' : 'en';
   const doc = LEGAL_DOCS[kind][L];
   const openLbl = L === 'es' ? 'Abrir Editor' : L === 'pt' ? 'Abrir Editor' : 'Open App';
+  const tocLbl = L === 'es' ? 'Secciones' : L === 'pt' ? 'Seções' : 'Contents';
+  const [activeId, setActiveId] = useState(doc.sections[0]?.id ?? '');
+
+  useEffect(() => {
+    setActiveId(doc.sections[0]?.id ?? '');
+  }, [kind, L, doc.sections]);
 
   return (
     <div className="lp-root">
@@ -71,39 +77,91 @@ function LegalCore({ kind }: { kind: LegalKind }) {
         </div>
       </header>
 
-      <main className="lp-container" style={{ maxWidth: 860, paddingTop: 48, paddingBottom: 72 }}>
-        <div style={{ marginBottom: 28 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#fab438', marginBottom: 8 }}>{doc.updated}</div>
+      <div className="lp-container" style={{ paddingTop: 44, paddingBottom: 76 }}>
+        <div style={{ marginBottom: 28, paddingBottom: 20, borderBottom: '1px solid #2e3037' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12, fontWeight: 700, color: '#fab438', marginBottom: 10 }}>
+            <span>{doc.version}</span>
+            <span style={{ color: '#6d7380' }}>•</span>
+            <span>{doc.effective}</span>
+            <span style={{ color: '#6d7380' }}>•</span>
+            <span style={{ color: '#9ea5ae' }}>{doc.updated}</span>
+          </div>
           <h1 style={{ margin: 0, fontSize: 'clamp(30px, 4vw, 42px)', fontWeight: 800, color: '#f5f6f8', letterSpacing: '-0.025em' }}>
             {doc.title}
           </h1>
-          <p style={{ margin: '10px 0 0', fontSize: 16, color: '#aeb4be', lineHeight: 1.55 }}>{doc.subtitle}</p>
+          <p style={{ margin: '10px 0 0', fontSize: 15.5, color: '#aeb4be', lineHeight: 1.55, maxWidth: 780 }}>{doc.subtitle}</p>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {doc.sections.map(sec => (
-            <section
-              key={sec.h}
-              style={{
-                padding: '22px 24px',
-                borderRadius: 16,
-                background: '#2b2d31',
-                border: '1px solid #3f4147',
-              }}
-            >
-              <h2 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 800, color: '#f5f6f8' }}>{sec.h}</h2>
-              {sec.p?.map((para, i) => (
-                <p key={i} style={{ margin: '0 0 8px', fontSize: 14, lineHeight: 1.62, color: '#c8ccd2' }}>{para}</p>
-              ))}
-              {sec.list && (
-                <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 7, fontSize: 13.8, lineHeight: 1.58, color: '#c8ccd2' }}>
-                  {sec.list.map((it, i) => <li key={i}>{it}</li>)}
-                </ul>
-              )}
-            </section>
-          ))}
+        <div className="lp-legal-grid">
+          <aside className="lp-legal-toc" aria-label={tocLbl}>
+            <div style={{ fontSize: 10.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#7d838e', padding: '0 10px 8px' }}>
+              {tocLbl}
+            </div>
+            {doc.sections.map(sec => (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                onClick={() => setActiveId(sec.id)}
+                className={`lp-legal-toc-link${activeId === sec.id ? ' active' : ''}`}
+              >
+                {sec.h}
+              </a>
+            ))}
+          </aside>
+
+          <main style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }}>
+            {doc.sections.map(sec => (
+              <section
+                key={sec.id}
+                id={sec.id}
+                style={{
+                  scrollMarginTop: 84,
+                  padding: '22px 24px',
+                  borderRadius: 16,
+                  background: '#2b2d31',
+                  border: '1px solid #3f4147',
+                }}
+              >
+                <h2 style={{ margin: '0 0 12px', fontSize: 17.5, fontWeight: 800, color: '#f5f6f8' }}>{sec.h}</h2>
+                {sec.p?.map((para, i) => (
+                  <p key={i} style={{ margin: '0 0 9px', fontSize: 14, lineHeight: 1.65, color: '#c8ccd2' }}>{para}</p>
+                ))}
+                {sec.list && (
+                  <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13.8, lineHeight: 1.6, color: '#c8ccd2' }}>
+                    {sec.list.map((it, i) => <li key={i}>{it}</li>)}
+                  </ul>
+                )}
+                {sec.table && (
+                  <div style={{ marginTop: 12, overflowX: 'auto', borderRadius: 12, border: '1px solid #3f4147', background: '#1e1f22' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.8, textAlign: 'left' }}>
+                      <thead>
+                        <tr>
+                          {sec.table.headers.map(h => (
+                            <th key={h} style={{ padding: '10px 13px', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#9ea5ae', background: '#25272d', borderBottom: '1px solid #35373e' }}>
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sec.table.rows.map((r, ri) => (
+                          <tr key={ri}>
+                            {r.map((cell, ci) => (
+                              <td key={ci} style={{ padding: '10px 13px', color: ci === 0 ? '#f2f3f5' : '#c8ccd2', fontWeight: ci === 0 ? 600 : 400, borderBottom: ri === sec.table!.rows.length - 1 ? 'none' : '1px solid #2b2d31', verticalAlign: 'top', lineHeight: 1.48 }}>
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            ))}
+          </main>
         </div>
-      </main>
+      </div>
 
       <footer className="lp-footer" style={{ marginTop: 0 }}>
         <div className="lp-container">
