@@ -22,6 +22,7 @@ Everything runs inside one fast workspace at **`/app/editor`**:
 
 | Route | Section |
 |---|---|
+| `/` | Landing homepage with live embed sandbox, feature showcase, 11-tool grid, FAQ, and legal footer |
 | `/app/editor#components` | **Components V2** message builder |
 | `/app/editor#embed` | Classic **Embed Builder** |
 | `/app/editor#tools` | **Utility Tools** overview |
@@ -134,6 +135,7 @@ Output is generated in `dist/`.
 
 ### v2.1.0 - 2026-12-27
 
+- **Landing Homepage (`/`)** - Added a dedicated, localized (`en`, `es`, `pt`) landing page with a live editable embed sandbox, real screenshot showcase, 11-tool grid, open-source privacy banner, FAQ, and full legal footer.
 - **Complete Documentation (`/docs`)** - 3-column documentation portal with 21 structured pages fully translated into EN/ES/PT with zoomable screenshots, `Ctrl+K` search, step-by-step guides, code snippets, troubleshooting/FAQ, Prev/Next pagination, and sticky TOC covering Components V2, Embed Builder, Markdown/ANSI, Webhook vs Bot sending, all 11 creative tools, all 7 API routes, privacy, self-hosting, and full changelog.
 - **Rebrand to Discoder** - Renamed the entire app to **Discoder**, introduced the soft 3D amber cat main icon, crisp 2D white-outline cat for the collapsed sidebar, and generated a new `public/og.png`.
 - **Domain `discoder.petto.sbs`** - Added shared `SeoHead.astro` with canonical tags, Open Graph, Twitter Cards, `WebApplication` JSON-LD, `robots.txt`, and `sitemap.xml`.
