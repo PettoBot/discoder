@@ -1,0 +1,22 @@
+---
+import SeoHead from '../components/SeoHead.astro';
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <SeoHead
+    title="Utility Tools | Discoder"
+    description="Free Discord creative tools: Role Icon & Emoji Maker, Animated Badge Maker, Profile Kit, Photo Studio, Server Kit, Emoji Splitter, ANSI text, Timestamps, and Snowflake decoder."
+    path="/app/editor#tools"
+  />
+  <script is:inline>
+    const h = window.location.hash.replace(/^#/, '').trim();
+    const mapped = h === 'welcome-card' ? 'studio' : h;
+    window.location.replace(mapped ? `/app/editor#tools/${mapped}` : '/app/editor#tools');
+  </script>
+</head>
+<body style="background:#1e1f22;color:#dbdee1;font-family:system-ui,sans-serif;padding:24px;">
+  <a href="/app/editor#tools" style="color:#ffd06b;">Open Discoder Utility Tools</a>
+</body>
+</html>

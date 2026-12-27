@@ -1,0 +1,23 @@
+---
+import '../../styles/app.css';
+import '../../styles/discotools.css';
+import DiscoderApp from '../../components/DiscoderApp';
+import SeoHead from '../../components/SeoHead.astro';
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <SeoHead
+    title="Discoder | Components V2, Embeds & Utility Tools"
+    description="Design Discord Components V2 messages, classic embeds, role icons, animated badges, profile kits, and multi-layer graphics in Discoder. Send via Webhook or Bot Token."
+    path="/app/editor"
+  />
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-solid-rounded/css/uicons-solid-rounded.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Cousine:wght@400;700&family=Fugaz+One&family=Kanit:wght@600;800&family=Lato:wght@400;700;900&family=Libre+Baskerville:wght@700&family=Montserrat:wght@400;500;700;800;900&family=Onest:wght@400;500;600;700;800&family=Oswald:wght@500;700&family=Pacifico&family=Permanent+Marker&family=Roboto+Slab:wght@700&family=Roboto:wght@400;500;700;900&family=Scheherazade+New:wght@700&family=Unbounded:wght@500;600;700;800&family=Yellowtail&display=swap" />
+</head>
+<body>
+  <DiscoderApp client:only="react" />
+</body>
+</html>
