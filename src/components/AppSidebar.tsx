@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { LangSwitch, useT } from '../lib/i18n';
+import { useEditorNav } from '../lib/editorNav';
 import {
   Fi, IcBox, IcEmbed, IcSend, IcDownload, IcTrash,
   IcBell, IcBellOff, IcHelpCircle, IcMenu, IcX,
@@ -12,20 +13,20 @@ interface BotPillInfo {
 }
 
 export interface AppSidebarProps {
-  activeMode: 'v2' | 'embed';
+  activeMode: 'v2' | 'embed' | 'tools' | 'docs';
   botInfo?: BotPillInfo | null;
-  sending: boolean;
-  sendLabel: string;
-  onSend: () => void;
-  onCopyLink: () => void;
-  onSendToPetto: () => void;
-  onOpenImport: () => void;
-  onOpenTemplates: () => void;
-  onOpenHistory: () => void;
+  sending?: boolean;
+  sendLabel?: string;
+  onSend?: () => void;
+  onCopyLink?: () => void;
+  onSendToPetto?: () => void;
+  onOpenImport?: () => void;
+  onOpenTemplates?: () => void;
+  onOpenHistory?: () => void;
   onOpenChangelog: () => void;
-  onExportPng: () => void;
-  onExportJson: () => void;
-  exportLabel: string;
+  onExportPng?: () => void;
+  onExportJson?: () => void;
+  exportLabel?: string;
   // Optional V2-only controls
   onOpenHelp?: () => void;
   pingsOn?: boolean;
@@ -45,8 +46,8 @@ const COLLAPSE_KEY = 'dcb_sidebar_collapsed';
 export default function AppSidebar({
   activeMode,
   botInfo,
-  sending,
-  sendLabel,
+  sending = false,
+  sendLabel = 'Send',
   onSend,
   onCopyLink,
   onSendToPetto,
@@ -56,7 +57,7 @@ export default function AppSidebar({
   onOpenChangelog,
   onExportPng,
   onExportJson,
-  exportLabel,
+  exportLabel = 'Export',
   onOpenHelp,
   pingsOn,
   onTogglePings,
@@ -69,8 +70,21 @@ export default function AppSidebar({
   onToggleCompact,
 }: AppSidebarProps) {
   const { t, lang } = useT();
+  const editorNav = useEditorNav();
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const handleModeClick = (e: React.MouseEvent, mode: 'v2' | 'embed' | 'tools' | 'docs') => {
+    if (mode === 'docs') {
+      setDrawerOpen(false);
+      return;
+    }
+    if (editorNav && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+      e.preventDefault();
+      editorNav.navigateMode(mode);
+      setDrawerOpen(false);
+    }
+  };
 
   useEffect(() => {
     try {
@@ -87,10 +101,10 @@ export default function AppSidebar({
   };
 
   const labels = lang === 'en'
-    ? { mode: 'Mode', tools: 'Tools', actions: 'Actions', v2: 'Components V2', embed: 'Embeds', help: 'Help', png: 'Export PNG', collapse: 'Collapse sidebar', expand: 'Expand sidebar', menu: 'Open menu', chars: 'Characters' }
+    ? { mode: 'Mode', tools: 'Tools', actions: 'Actions', v2: 'Components V2', embed: 'Embeds', utilTools: 'Utility Tools', docs: 'Docs', help: 'Help', png: 'Export PNG', collapse: 'Collapse sidebar', expand: 'Expand sidebar', menu: 'Open menu', chars: 'Characters' }
     : lang === 'pt'
-      ? { mode: 'Modo', tools: 'Ferramentas', actions: 'Ações', v2: 'Components V2', embed: 'Embeds', help: 'Ajuda', png: 'Exportar PNG', collapse: 'Recolher barra', expand: 'Expandir barra', menu: 'Abrir menu', chars: 'Caracteres' }
-      : { mode: 'Modo', tools: 'Herramientas', actions: 'Acciones', v2: 'Components V2', embed: 'Embeds', help: 'Ayuda', png: 'Exportar PNG', collapse: 'Colapsar barra', expand: 'Expandir barra', menu: 'Abrir menú', chars: 'Caracteres' };
+      ? { mode: 'Modo', tools: 'Ferramentas', actions: 'Ações', v2: 'Components V2', embed: 'Embeds', utilTools: 'Ferramentas', docs: 'Docs', help: 'Ajuda', png: 'Exportar PNG', collapse: 'Recolher barra', expand: 'Expandir barra', menu: 'Abrir menu', chars: 'Caracteres' }
+      : { mode: 'Modo', tools: 'Herramientas', actions: 'Acciones', v2: 'Components V2', embed: 'Embeds', utilTools: 'Utilidades', docs: 'Docs', help: 'Ayuda', png: 'Exportar PNG', collapse: 'Colapsar barra', expand: 'Expandir barra', menu: 'Abrir menú', chars: 'Caracteres' };
 
   const runAction = (fn: () => void) => {
     fn();
@@ -114,22 +128,28 @@ export default function AppSidebar({
         >
           <IcMenu size={18} />
         </button>
-        <a href={activeMode === 'v2' ? '/' : '/embed'} className="mobile-brand">
+        <a
+          href={activeMode === 'v2' ? '/app/editor#components' : activeMode === 'embed' ? '/app/editor#embed' : activeMode === 'docs' ? '/docs' : '/app/editor#tools'}
+          onClick={e => handleModeClick(e, activeMode)}
+          className="mobile-brand"
+        >
           <span className="sb-logo-mark sm">
-            <img src="/favicon.png" alt="Discord Builder" className="sb-logo-img" />
+            <img src="/discoder-icon.png" alt="Discoder" className="sb-logo-img" />
           </span>
-          <span>{activeMode === 'v2' ? 'Components V2' : 'Embeds'}</span>
+          <span>{activeMode === 'v2' ? 'Components V2' : activeMode === 'embed' ? 'Embeds' : activeMode === 'docs' ? labels.docs : labels.utilTools}</span>
         </a>
         <div className="spacer" />
-        <button
-          type="button"
-          className="btn-success mobile-send-btn"
-          onClick={onSend}
-          disabled={sending}
-        >
-          {sending ? <Fi name="spinner" /> : <IcSend size={13} />}
-          <span>{sendLabel}</span>
-        </button>
+        {onSend && (
+          <button
+            type="button"
+            className="btn-success mobile-send-btn"
+            onClick={onSend}
+            disabled={sending}
+          >
+            {sending ? <Fi name="spinner" /> : <IcSend size={13} />}
+            <span>{sendLabel}</span>
+          </button>
+        )}
       </header>
 
       {/* Mobile backdrop */}
@@ -144,13 +164,22 @@ export default function AppSidebar({
       >
         {/* Brand row */}
         <div className="sb-top">
-          <a href={activeMode === 'v2' ? '/' : '/embed'} className="sb-brand" title="Discord Builder">
+          <a
+            href={activeMode === 'v2' ? '/app/editor#components' : activeMode === 'embed' ? '/app/editor#embed' : '/app/editor#tools'}
+            onClick={e => handleModeClick(e, activeMode)}
+            className="sb-brand"
+            title="Discoder"
+          >
             <span className="sb-logo-mark">
-              <img src="/favicon.png" alt="Discord Builder" className="sb-logo-img" />
+              <img
+                src={showText ? '/discoder-icon.png' : '/discoder-icon-2d.png'}
+                alt="Discoder"
+                className="sb-logo-img"
+              />
             </span>
             {showText && (
               <div className="sb-brand-text">
-                <strong>Discord Builder</strong>
+                <strong>Discoder</strong>
               </div>
             )}
           </a>
@@ -194,7 +223,8 @@ export default function AppSidebar({
           <div className="sb-group">
             {showText && <div className="sb-label">{labels.mode}</div>}
             <a
-              href="/"
+              href="/app/editor#components"
+              onClick={e => handleModeClick(e, 'v2')}
               className={`sb-item${activeMode === 'v2' ? ' active' : ''}`}
               title={labels.v2}
               data-tip={labels.v2}
@@ -203,13 +233,33 @@ export default function AppSidebar({
               {showText && <span className="sb-text">{labels.v2}</span>}
             </a>
             <a
-              href="/embed"
+              href="/app/editor#embed"
+              onClick={e => handleModeClick(e, 'embed')}
               className={`sb-item${activeMode === 'embed' ? ' active' : ''}`}
               title={labels.embed}
               data-tip={labels.embed}
             >
               <span className="sb-ic"><IcEmbed size={16} /></span>
               {showText && <span className="sb-text">{labels.embed}</span>}
+            </a>
+            <a
+              href="/app/editor#tools"
+              onClick={e => handleModeClick(e, 'tools')}
+              className={`sb-item${activeMode === 'tools' ? ' active' : ''}`}
+              title={labels.utilTools}
+              data-tip={labels.utilTools}
+            >
+              <span className="sb-ic"><Fi name="hammer" /></span>
+              {showText && <span className="sb-text">{labels.utilTools}</span>}
+            </a>
+            <a
+              href="/docs"
+              className={`sb-item${activeMode === 'docs' ? ' active' : ''}`}
+              title={labels.docs}
+              data-tip={labels.docs}
+            >
+              <span className="sb-ic"><Fi name="book-alt" /></span>
+              {showText && <span className="sb-text">{labels.docs}</span>}
             </a>
           </div>
 
@@ -218,22 +268,30 @@ export default function AppSidebar({
           {/* Tools */}
           <div className="sb-group">
             {showText && <div className="sb-label">{labels.tools}</div>}
-            <button type="button" className="sb-item" onClick={() => runAction(onOpenTemplates)} title={t('tmpl_title')} data-tip={t('tmpl_title')}>
-              <span className="sb-ic"><Fi name="bookmark" /></span>
-              {showText && <span className="sb-text">{t('tmpl_title')}</span>}
-            </button>
-            <button type="button" className="sb-item" onClick={() => runAction(onOpenImport)} title={t('import_title')} data-tip={t('import_title')}>
-              <span className="sb-ic"><Fi name="upload" /></span>
-              {showText && <span className="sb-text">{t('import_title')}</span>}
-            </button>
-            <button type="button" className="sb-item" onClick={() => runAction(onOpenHistory)} title={t('hist_title')} data-tip={t('hist_title')}>
-              <span className="sb-ic"><Fi name="clock" /></span>
-              {showText && <span className="sb-text">{t('hist_title')}</span>}
-            </button>
-            <button type="button" className="sb-item" onClick={() => runAction(onCopyLink)} title={t('copy_link')} data-tip={t('copy_link')}>
-              <span className="sb-ic"><Fi name="link" /></span>
-              {showText && <span className="sb-text">{t('copy_link')}</span>}
-            </button>
+            {onOpenTemplates && (
+              <button type="button" className="sb-item" onClick={() => runAction(onOpenTemplates)} title={t('tmpl_title')} data-tip={t('tmpl_title')}>
+                <span className="sb-ic"><Fi name="bookmark" /></span>
+                {showText && <span className="sb-text">{t('tmpl_title')}</span>}
+              </button>
+            )}
+            {onOpenImport && (
+              <button type="button" className="sb-item" onClick={() => runAction(onOpenImport)} title={t('import_title')} data-tip={t('import_title')}>
+                <span className="sb-ic"><Fi name="upload" /></span>
+                {showText && <span className="sb-text">{t('import_title')}</span>}
+              </button>
+            )}
+            {onOpenHistory && (
+              <button type="button" className="sb-item" onClick={() => runAction(onOpenHistory)} title={t('hist_title')} data-tip={t('hist_title')}>
+                <span className="sb-ic"><Fi name="clock" /></span>
+                {showText && <span className="sb-text">{t('hist_title')}</span>}
+              </button>
+            )}
+            {onCopyLink && (
+              <button type="button" className="sb-item" onClick={() => runAction(onCopyLink)} title={t('copy_link')} data-tip={t('copy_link')}>
+                <span className="sb-ic"><Fi name="link" /></span>
+                {showText && <span className="sb-text">{t('copy_link')}</span>}
+              </button>
+            )}
             {onToggleCompact && (
               <button
                 type="button"
@@ -258,47 +316,57 @@ export default function AppSidebar({
             )}
           </div>
 
-          <div className="sb-sep" />
+          {(onSendToPetto || onTogglePings || onExportPng || onExportJson || onClear) && (
+            <>
+              <div className="sb-sep" />
 
-          {/* Actions */}
-          <div className="sb-group">
-            {showText && <div className="sb-label">{labels.actions}</div>}
-            <button type="button" className="sb-item" onClick={() => runAction(onSendToPetto)} title={t('petto_send_title')} data-tip="Petto">
-              <span className="sb-ic"><Fi name="paper-plane" /></span>
-              {showText && <span className="sb-text">Petto</span>}
-            </button>
-            {onTogglePings && (
-              <button
-                type="button"
-                className={`sb-item sb-toggle${pingsOn ? ' is-on' : ' is-off'}`}
-                onClick={onTogglePings}
-                title={pingsOn ? t('pings_on') : t('pings_off')}
-                data-tip={pingsOn ? t('pings_on') : t('pings_off')}
-              >
-                <span className="sb-ic">{pingsOn ? <IcBell size={16} /> : <IcBellOff size={16} />}</span>
-                {showText && (
-                  <>
-                    <span className="sb-text">{pingsOn ? t('pings_on') : t('pings_off')}</span>
-                    <span className={`sb-dot${pingsOn ? ' on' : ''}`} />
-                  </>
+              {/* Actions */}
+              <div className="sb-group">
+                {showText && <div className="sb-label">{labels.actions}</div>}
+                {onSendToPetto && (
+                  <button type="button" className="sb-item" onClick={() => runAction(onSendToPetto)} title={t('petto_send_title')} data-tip="Petto">
+                    <span className="sb-ic"><Fi name="paper-plane" /></span>
+                    {showText && <span className="sb-text">Petto</span>}
+                  </button>
                 )}
-              </button>
-            )}
-            <button type="button" className="sb-item" onClick={() => runAction(onExportPng)} title={t('export_png')} data-tip={labels.png}>
-              <span className="sb-ic"><Fi name="picture" /></span>
-              {showText && <span className="sb-text">{labels.png}</span>}
-            </button>
-            <button type="button" className="sb-item" onClick={() => runAction(onExportJson)} title={exportLabel} data-tip={exportLabel}>
-              <span className="sb-ic"><IcDownload size={16} /></span>
-              {showText && <span className="sb-text">{exportLabel} JSON</span>}
-            </button>
-            {onClear && (
-              <button type="button" className="sb-item sb-danger" onClick={() => runAction(onClear)} title={t('clear_btn')} data-tip={t('clear_btn')}>
-                <span className="sb-ic"><IcTrash size={16} /></span>
-                {showText && <span className="sb-text">{t('clear_btn')}</span>}
-              </button>
-            )}
-          </div>
+                {onTogglePings && (
+                  <button
+                    type="button"
+                    className={`sb-item sb-toggle${pingsOn ? ' is-on' : ' is-off'}`}
+                    onClick={onTogglePings}
+                    title={pingsOn ? t('pings_on') : t('pings_off')}
+                    data-tip={pingsOn ? t('pings_on') : t('pings_off')}
+                  >
+                    <span className="sb-ic">{pingsOn ? <IcBell size={16} /> : <IcBellOff size={16} />}</span>
+                    {showText && (
+                      <>
+                        <span className="sb-text">{pingsOn ? t('pings_on') : t('pings_off')}</span>
+                        <span className={`ui-switch sm${pingsOn ? ' on' : ''}`} aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
+                )}
+                {onExportPng && (
+                  <button type="button" className="sb-item" onClick={() => runAction(onExportPng)} title={t('export_png')} data-tip={labels.png}>
+                    <span className="sb-ic"><Fi name="picture" /></span>
+                    {showText && <span className="sb-text">{labels.png}</span>}
+                  </button>
+                )}
+                {onExportJson && (
+                  <button type="button" className="sb-item" onClick={() => runAction(onExportJson)} title={exportLabel} data-tip={exportLabel}>
+                    <span className="sb-ic"><IcDownload size={16} /></span>
+                    {showText && <span className="sb-text">{exportLabel} JSON</span>}
+                  </button>
+                )}
+                {onClear && (
+                  <button type="button" className="sb-item sb-danger" onClick={() => runAction(onClear)} title={t('clear_btn')} data-tip={t('clear_btn')}>
+                    <span className="sb-ic"><IcTrash size={16} /></span>
+                    {showText && <span className="sb-text">{t('clear_btn')}</span>}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </div>
 
         {/* Footer: language + char meter + primary send */}
@@ -331,16 +399,18 @@ export default function AppSidebar({
             )
           )}
 
-          <button
-            type="button"
-            className="btn-success sb-send"
-            onClick={() => runAction(onSend)}
-            disabled={sending}
-            title={sendLabel}
-          >
-            {sending ? <Fi name="spinner" /> : <IcSend size={15} />}
-            {showText && <span>{sendLabel}</span>}
-          </button>
+          {onSend && (
+            <button
+              type="button"
+              className="btn-success sb-send"
+              onClick={() => runAction(onSend)}
+              disabled={sending}
+              title={sendLabel}
+            >
+              {sending ? <Fi name="spinner" /> : <IcSend size={15} />}
+              {showText && <span>{sendLabel}</span>}
+            </button>
+          )}
         </div>
       </aside>
     </>

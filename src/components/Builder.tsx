@@ -16,6 +16,7 @@ import PropertyEditor from './PropertyEditor';
 import ToastContainer, { addToast } from './ToastSystem';
 import WebhookManager from './WebhookManager';
 import WelcomeModal, { VERSION as APP_VERSION, SEEN_KEY } from './WelcomeModal';
+import SecurityWarningModal from './SecurityWarningModal';
 import ChangelogModal from './ChangelogModal';
 import SendHistoryModal, { recordSend } from './SendHistoryModal';
 import TemplatesModal from './TemplatesModal';
@@ -38,7 +39,7 @@ function makeDefaultV2State(): BuilderState {
     {
       _id: uid(),
       type: 10,
-      content: 'Hey, welcome to <:discord_builder:1586561501718777997> **Discord Builder**! The easiest way to design and send **Components V2** messages.\n\nExplore the sample below to see almost every component in action, or edit it from the tree on the left.',
+      content: 'Hey, welcome to <:discord_builder:1586561501718777997> **Discoder**! The easiest way to design and send **Components V2** messages.\n\nExplore the sample below to see almost every component in action, or edit it from the tree on the left.',
     },
     {
       _id: uid(),
@@ -52,13 +53,13 @@ function makeDefaultV2State(): BuilderState {
           components: [{
             _id: uid(),
             type: 10,
-            content: '### What is Discord Builder?\n**Discord Builder** is part of the [Petto](https://petto.sbs) ecosystem. Build modern messages with containers, sections, collapsibles, and galleries before sending them via **Webhook** or **Bot Token**.\n\n> Supports **bold**, *italic*, __underline__, ~~strikethrough~~, `code`, ||spoiler||, and timestamps like <t:1766784000:R>.',
+            content: '### What is Discoder?\n**Discoder** is part of the [Petto](https://petto.sbs) ecosystem. Build modern messages with containers, sections, collapsibles, and galleries before sending them via **Webhook** or **Bot Token**.\n\n> Supports **bold**, *italic*, __underline__, ~~strikethrough~~, `code`, ||spoiler||, and timestamps like <t:1766784000:R>.',
           }],
           accessory: {
             _id: uid(),
             type: 11,
             media: { url: 'https://cdn.discordapp.com/emojis/1586561501718777997.png?size=128' },
-            description: 'Discord Builder',
+            description: 'Discoder',
             spoiler: false,
           },
         },
@@ -90,7 +91,7 @@ function makeDefaultV2State(): BuilderState {
           components: [
             { _id: uid(), type: 2, style: 5, label: 'Support', url: 'https://discord.gg/GXRfVf3wpf' },
             { _id: uid(), type: 2, style: 5, label: 'Petto', url: 'https://petto.sbs' },
-            { _id: uid(), type: 2, style: 5, label: 'GitHub', url: 'https://github.com/liamt8d/Discord-Embed-Builder-V2' },
+            { _id: uid(), type: 2, style: 5, label: 'GitHub', url: 'https://github.com/PettoBot/discoder' },
           ],
         },
       ],
@@ -98,7 +99,7 @@ function makeDefaultV2State(): BuilderState {
     {
       _id: uid(),
       type: 10,
-      content: '-# Discord Builder · A Petto product',
+      content: '-# Discoder · A Petto product',
     },
   ];
   return { messages: [nodes], allowedMentions: false };
@@ -124,17 +125,23 @@ function loadState(): BuilderState {
         return { messages: [addIds(components) as RootNode[]], allowedMentions: false };
       }
     }
-    if (hash) {
-      const s = decodeState(hash) as any | null;
-      if (!s) return DEFAULT_STATE;
-      const am = s.allowedMentions ?? false;
-      // new format: messages[][]
-      if (Array.isArray(s.messages)) {
-        return { messages: s.messages.map((m: any[]) => addIds(m) as RootNode[]), allowedMentions: am };
-      }
-      // old format: nodes[]
-      if (Array.isArray(s.nodes)) {
-        return { messages: [addIds(s.nodes) as RootNode[]], allowedMentions: am };
+    const statePart = hash.startsWith('components/')
+      ? hash.slice('components/'.length)
+      : (hash && !['components', 'embed', 'tools'].includes(hash) && !hash.startsWith('embed/') && !hash.startsWith('tools/'))
+        ? hash
+        : '';
+    if (statePart) {
+      const s = decodeState(statePart) as any | null;
+      if (s) {
+        const am = s.allowedMentions ?? false;
+        // new format: messages[][]
+        if (Array.isArray(s.messages)) {
+          return { messages: s.messages.map((m: any[]) => addIds(m) as RootNode[]), allowedMentions: am };
+        }
+        // old format: nodes[]
+        if (Array.isArray(s.nodes)) {
+          return { messages: [addIds(s.nodes) as RootNode[]], allowedMentions: am };
+        }
       }
     }
     const saved = localStorage.getItem(V2_DRAFT_KEY);
@@ -304,10 +311,9 @@ function BuilderCore() {
     } catch {}
   }, []);
 
-  // sync hash
+  // persist draft cleanly without overwriting #components route hash
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    window.history.replaceState(null, '', '#' + encodeState(state));
     try { localStorage.setItem(V2_DRAFT_KEY, JSON.stringify(state)); } catch { /* ignore */ }
   }, [state]);
 
@@ -840,43 +846,15 @@ function BuilderCore() {
 
       {/* ── Security warning ── */}
       {securityWarning && (
-        <div className="modal-overlay">
-          <div className="modal" style={{ width: 420 }}>
-            <div className="modal-header" style={{ borderBottomColor: 'rgba(252,196,25,.18)' }}>
-              <div className="modal-header-icon" style={{ background: 'rgba(252,196,25,.12)', color: '#fcc419' }}>
-                <IcAlertTriangle size={22} />
-              </div>
-              <div className="modal-header-text">
-                <h2 style={{ color: '#fcc419' }}>{t('security_title')}</h2>
-                <p>{securityWarning === 'token' ? t('security_label_token') : t('security_label_webhook')}</p>
-              </div>
-            </div>
-            <div className="modal-body">
-              <div className="tutorial-step">
-                <div className="tutorial-step-desc">
-                  {securityWarning === 'token' ? t('security_desc_token') : t('security_desc_webhook')}
-                </div>
-                <div className="security-tip">
-                  <Fi name="lock" /> {t('security_local')}
-                </div>
-              </div>
-            </div>
-            <div className="modal-footer">
-              <button className="btn-secondary" style={{ fontSize: 12 }} onClick={() => {
-                if (securityWarning) warnedRef.current.delete(securityWarning);
-                setSecurityWarning(null);
-                (document.activeElement as HTMLElement)?.blur();
-              }}>
-                {t('cancel')}
-              </button>
-              <button
-                style={{ background: '#b7950b', color: '#fff', fontSize: 12, padding: '6px 16px', borderRadius: 6, border: 'none', cursor: 'pointer', fontWeight: 600 }}
-                onClick={() => setSecurityWarning(null)}>
-                {t('security_confirm')}
-              </button>
-            </div>
-          </div>
-        </div>
+        <SecurityWarningModal
+          kind={securityWarning}
+          onCancel={() => {
+            if (securityWarning) warnedRef.current.delete(securityWarning);
+            setSecurityWarning(null);
+            (document.activeElement as HTMLElement)?.blur();
+          }}
+          onConfirm={() => setSecurityWarning(null)}
+        />
       )}
 
       {/* ── Coming soon modal ── */}
@@ -915,7 +893,7 @@ function BuilderCore() {
         sending={sending}
         sendLabel={sending ? t('sending_btn') : t('send_btn')}
         onSend={handleSend}
-        onCopyLink={() => { navigator.clipboard.writeText(window.location.href); addToast(t('copy_link_ok'), 'ok'); }}
+        onCopyLink={() => { navigator.clipboard.writeText(`${window.location.origin}/app/editor#components/${encodeState(state)}`); addToast(t('copy_link_ok'), 'ok'); }}
         onSendToPetto={handleSendToPetto}
         onOpenImport={() => setImportOpen(true)}
         onOpenTemplates={() => setTemplatesOpen(true)}

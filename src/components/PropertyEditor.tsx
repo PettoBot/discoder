@@ -7,6 +7,7 @@ import FileDropzone from './FileDropzone';
 import { addToast } from './ToastSystem';
 import { Fi } from './Icons';
 import { removeAttachment } from '../lib/attachments';
+import UiSwitch from './UiSwitch';
 
 interface Props {
   node: any | null;
@@ -57,12 +58,11 @@ function DividerEditor({ node, onChange }: { node: any; onChange: (p: any) => vo
           <option value={2}>{t('pe_sp_large')}</option>
         </select>
       </Field>
-      <Field label={t('pe_divider_visible')}>
-        <select value={node.divider ? 'true' : 'false'} onChange={e => onChange({ divider: e.target.value === 'true' })}>
-          <option value="true">{t('yes')}</option>
-          <option value="false">{t('no')}</option>
-        </select>
-      </Field>
+      <UiSwitch
+        label={t('pe_divider_visible')}
+        checked={Boolean(node.divider)}
+        onChange={v => onChange({ divider: v })}
+      />
     </div>
   );
 }
@@ -86,12 +86,11 @@ function ThumbnailEditor({ node, onChange }: { node: any; onChange: (p: any) => 
       <Field label={t('pe_alt')}>
         <input value={node.description ?? ''} onChange={e => onChange({ description: e.target.value || null })} />
       </Field>
-      <Field label={t('pe_spoiler')}>
-        <select value={node.spoiler ? 'true' : 'false'} onChange={e => onChange({ spoiler: e.target.value === 'true' })}>
-          <option value="false">{t('no')}</option>
-          <option value="true">{t('yes')}</option>
-        </select>
-      </Field>
+      <UiSwitch
+        label={t('pe_spoiler')}
+        checked={Boolean(node.spoiler)}
+        onChange={v => onChange({ spoiler: v })}
+      />
     </div>
   );
 }
@@ -161,12 +160,11 @@ function GalleryEditor({ node, onChange }: { node: any; onChange: (p: any) => vo
             <Field label={t('pe_description')}>
               <input value={it.description ?? ''} onChange={e => setItem(i, { description: e.target.value || undefined })} />
             </Field>
-            <Field label={t('pe_spoiler')}>
-              <select value={it.spoiler ? 'true' : 'false'} onChange={e => setItem(i, { spoiler: e.target.value === 'true' })}>
-                <option value="false">{t('no')}</option>
-                <option value="true">{t('yes')}</option>
-              </select>
-            </Field>
+            <UiSwitch
+              label={t('pe_spoiler')}
+              checked={Boolean(it.spoiler)}
+              onChange={v => setItem(i, { spoiler: v })}
+            />
           </div>
         ))}
       </div>
@@ -257,12 +255,11 @@ function ButtonEditor({ node, onChange }: { node: any; onChange: (p: any) => voi
           Use a Unicode emoji, <code style={{ color: '#dbdee1' }}>&lt;:name:id&gt;</code>, <code style={{ color: '#dbdee1' }}>&lt;a:name:id&gt;</code>, or <code style={{ color: '#dbdee1' }}>name:id</code>
         </small>
       </Field>
-      <Field label={t('pe_btn_disabled')}>
-        <select value={node.disabled ? 'true' : 'false'} onChange={e => onChange({ disabled: e.target.value === 'true' })}>
-          <option value="false">{t('no')}</option>
-          <option value="true">{t('yes')}</option>
-        </select>
-      </Field>
+      <UiSwitch
+        label={t('pe_btn_disabled')}
+        checked={Boolean(node.disabled)}
+        onChange={v => onChange({ disabled: v })}
+      />
     </div>
   );
 }
@@ -378,12 +375,11 @@ function ContainerEditor({ node, onChange }: { node: any; onChange: (p: any) => 
           <button className="btn-secondary" style={{ fontSize: 12, padding: '3px 8px' }} onClick={() => onChange({ accent_color: null })}>{t('pe_no_color')}</button>
         </div>
       </Field>
-      <Field label={t('pe_spoiler')}>
-        <select value={node.spoiler ? 'true' : 'false'} onChange={e => onChange({ spoiler: e.target.value === 'true' })}>
-          <option value="false">{t('no')}</option>
-          <option value="true">{t('yes')}</option>
-        </select>
-      </Field>
+      <UiSwitch
+        label={t('pe_spoiler')}
+        checked={Boolean(node.spoiler)}
+        onChange={v => onChange({ spoiler: v })}
+      />
     </div>
   );
 }
@@ -412,12 +408,11 @@ function FileEditor({ node, onChange }: { node: any; onChange: (p: any) => void 
           onChange={e => onChange({ file: { url: e.target.value } })}
         />
       </Field>
-      <Field label={t('pe_spoiler')}>
-        <select value={node.spoiler ? 'true' : 'false'} onChange={e => onChange({ spoiler: e.target.value === 'true' })}>
-          <option value="false">{t('no')}</option>
-          <option value="true">{t('yes')}</option>
-        </select>
-      </Field>
+      <UiSwitch
+        label={t('pe_spoiler')}
+        checked={Boolean(node.spoiler)}
+        onChange={v => onChange({ spoiler: v })}
+      />
       <div style={{ fontSize: 11.5, color: '#9ea5ae', lineHeight: 1.4 }}>{hint}</div>
     </div>
   );
@@ -464,12 +459,11 @@ function CollapsibleEditor({ node, onChange }: { node: any; onChange: (p: any) =
             <Field label={L.desc}>
               <input value={it.description ?? ''} onChange={e => setItem(i, { description: e.target.value || undefined })} />
             </Field>
-            <Field label={L.expanded}>
-              <select value={it.expanded ? 'true' : 'false'} onChange={e => setItem(i, { expanded: e.target.value === 'true' })}>
-                <option value="true">Sí</option>
-                <option value="false">No</option>
-              </select>
-            </Field>
+            <UiSwitch
+              label={L.expanded}
+              checked={Boolean(it.expanded)}
+              onChange={v => setItem(i, { expanded: v })}
+            />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 2 }}>
               <small>{L.addChild}</small>
               <div className="row wrap" style={{ gap: 4 }}>

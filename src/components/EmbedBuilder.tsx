@@ -4,6 +4,8 @@ import WebhookManager from './WebhookManager';
 import { I18nProvider, useT } from '../lib/i18n';
 import AppSidebar from './AppSidebar';
 import ChangelogModal from './ChangelogModal';
+import WelcomeModal from './WelcomeModal';
+import SecurityWarningModal from './SecurityWarningModal';
 import FormatToolbar from './FormatToolbar';
 import SendHistoryModal, { recordSend } from './SendHistoryModal';
 import TemplatesModal from './TemplatesModal';
@@ -18,6 +20,7 @@ import SmoothCollapse from './SmoothCollapse';
 import FileDropzone from './FileDropzone';
 import { getAttachment, collectEmbedAttachments } from '../lib/attachments';
 import { Twemoji, renderTwemoji } from '../lib/twemoji';
+import UiSwitch from './UiSwitch';
 
 const resolvePreviewImg = (url?: string): string => {
   if (!url) return '';
@@ -59,25 +62,25 @@ function makeExample(): AppState {
   return {
     messages: [{
       _id: uid(),
-      content: 'Hey, welcome to <:discord_builder:1586561501718777997> **Discord Builder**! The easiest way to personalize your Discord server.\n\nBelow is an example using almost every embed feature. When you are ready, edit it on the left or create a new message.',
+      content: 'Hey, welcome to <:discord_builder:1586561501718777997> **Discoder**! The easiest way to personalize your Discord server.\n\nBelow is an example using almost every embed feature. When you are ready, edit it on the left or create a new message.',
       rows: [{
         _id: uid(),
         buttons: [
           { _id: uid(), label: 'Support Server', url: 'https://discord.gg/GXRfVf3wpf', emoji: '', disabled: false },
           { _id: uid(), label: 'Go to Petto', url: 'https://petto.sbs', emoji: '', disabled: false },
-          { _id: uid(), label: 'GitHub', url: 'https://github.com/liamt8d/Discord-Embed-Builder-V2', emoji: '', disabled: false },
+          { _id: uid(), label: 'GitHub', url: 'https://github.com/PettoBot/discoder', emoji: '', disabled: false },
         ],
       }],
       embeds: [
         {
           _id: uid(),
           color: 5793266,
-          author_name: 'Discord Builder · Petto',
+          author_name: 'Discoder · Petto',
           author_url: 'https://petto.sbs',
           author_icon: 'https://cdn.discordapp.com/emojis/1586561501718777997.png?size=64',
-          title: 'What is Discord Builder?',
+          title: 'What is Discoder?',
           url: 'https://petto.sbs',
-          description: `**Discord Builder** is a visual message designer for Discord, part of the [Petto](https://petto.sbs) ecosystem. Customize and send messages using **webhooks** or a **Bot Token**.\n\n> Supports full **markdown**: *italic*, __underline__, ~~strikethrough~~, \`code\`, ||spoiler||, [links](https://petto.sbs), and emojis like <:discord_builder:1586561501718777997>.`,
+          description: `**Discoder** is a visual message designer for Discord, part of the [Petto](https://petto.sbs) ecosystem. Customize and send messages using **webhooks** or a **Bot Token**.\n\n> Supports full **markdown**: *italic*, __underline__, ~~strikethrough~~, \`code\`, ||spoiler||, [links](https://petto.sbs), and emojis like <:discord_builder:1586561501718777997>.`,
           fields: [
             { _id: uid(), name: 'Complementary bot', value: 'For interactive buttons, role menus, and automated actions, try [Petto](https://petto.sbs).', inline: true },
             { _id: uid(), name: 'Dynamic timestamp', value: 'Relative: <t:1766784000:R>\nShort time: <t:1766784000:t>', inline: true },
@@ -101,7 +104,7 @@ function makeExample(): AppState {
           fields: [],
           image: '',
           thumbnail: '',
-          footer_text: 'Discord Builder · A Petto product',
+          footer_text: 'Discoder · A Petto product',
           footer_icon: 'https://cdn.discordapp.com/emojis/1586561501718777997.png?size=64',
           timestamp: true,
         },
@@ -581,9 +584,12 @@ function EmbedItem({embed,onChange,onRemove,onDup,onMoveUp,onMoveDown,canUp,canD
               <div key={f._id}style={{background:'#1e1f22',borderRadius:7,padding:'10px',marginBottom:7,border:'1px solid #3f4147'}}>
                 <div style={{display:'flex',alignItems:'center',gap:5,marginBottom:6}}>
                   <span style={{fontSize:10.5,color:'#9ea5ae',fontWeight:700,flex:1}}>{t('eb_field_n',fi+1)}</span>
-                  <label style={{display:'flex',alignItems:'center',gap:5,fontSize:11.5,color:'#c8ccd2',cursor:'pointer',marginRight:4}}>
-                    <input type="checkbox"checked={f.inline}onChange={e=>updField(f._id,{inline:e.target.checked})}style={{width:'auto',margin:0}}/>{t('eb_inline')}
-                  </label>
+                  <UiSwitch
+                    size="sm"
+                    label={t('eb_inline')}
+                    checked={f.inline}
+                    onChange={v => updField(f._id, { inline: v })}
+                  />
                   <button className="eb-icon-btn" onClick={()=>{const arr=[...embed.fields];arr.splice(fi,0,{...f,_id:uid()});onChange({fields:arr});}}title="Duplicate"><Fi name="copy" style={{fontSize:12}}/></button>
                   <button className="eb-icon-btn danger" onClick={()=>delField(f._id)}title="Delete"><Fi name="trash" style={{fontSize:12}}/></button>
                 </div>
@@ -628,10 +634,11 @@ function EmbedItem({embed,onChange,onRemove,onDup,onMoveUp,onMoveDown,canUp,canD
           <Collapsible label={t('eb_footer')} icon="info">
             <Inp label={t('eb_footer_text')}value={embed.footer_text}onChange={v=>onChange({footer_text:v})}placeholder={t('eb_footer_text')}maxLen={2048}/>
             <Inp label={t('eb_footer_icon')}value={embed.footer_icon}onChange={v=>onChange({footer_icon:v})}placeholder="https://..."/>
-            <label style={{display:'flex',alignItems:'center',gap:7,fontSize:12,color:'#b5bac1',cursor:'pointer',marginTop:2}}>
-              <input type="checkbox"checked={embed.timestamp}onChange={e=>onChange({timestamp:e.target.checked})}style={{width:'auto',margin:0}}/>
-              {t('eb_timestamp')}
-            </label>
+            <UiSwitch
+              label={t('eb_timestamp')}
+              checked={embed.timestamp}
+              onChange={v => onChange({ timestamp: v })}
+            />
           </Collapsible>
 
           {/* ANSI helper */}
@@ -811,8 +818,13 @@ function loadState():AppState{
       const message=template?messageFromPayload(templateToPayload(template)):null;
       if(message){openedFromPetto=true;return {messages:[message]};}
     }
-    if(h){
-      const s=decodeState(h) as any;
+    const statePart=h.startsWith('embed/')
+      ? h.slice('embed/'.length)
+      : (h && !['embed','components','tools'].includes(h) && !h.startsWith('components/') && !h.startsWith('tools/'))
+        ? h
+        : '';
+    if(statePart){
+      const s=decodeState(statePart) as any;
       if(s?.messages){
         return {messages:(s.messages as any[]).map(m=>({...m,rows:m.rows||[]}))};
       }
@@ -850,6 +862,7 @@ function EmbedBuilderCore(){
   const [progress,setProgress]=useState('');
   const [status,setStatus]=useState<{msg:string;kind:'ok'|'err'|'info'}|null>(null);
   const [changelogOpen,setChangelogOpen]=useState(false);
+  const [welcomeOpen,setWelcomeOpen]=useState(false);
   const [historyOpen,setHistoryOpen]=useState(false);
   const [templatesOpen,setTemplatesOpen]=useState(false);
   const [importOpen,setImportOpen]=useState(false);
@@ -883,7 +896,6 @@ function EmbedBuilderCore(){
 
   useEffect(()=>{
     if(typeof window!=='undefined'){
-      window.history.replaceState(null,'','#'+encodeState(state));
       try{localStorage.setItem(EMBED_DRAFT_KEY,JSON.stringify(state));}catch{}
     }
   },[state]);
@@ -1092,6 +1104,7 @@ function EmbedBuilderCore(){
     <div id="root">
       <ToastContainer/>
       {changelogOpen&&<ChangelogModal onClose={()=>setChangelogOpen(false)}/>}
+      {welcomeOpen&&<WelcomeModal mode="embed" onClose={()=>setWelcomeOpen(false)}/>}
       {historyOpen&&<SendHistoryModal onClose={()=>setHistoryOpen(false)} onLoadId={id=>setMessageId(id)}/>}
       {templatesOpen&&<TemplatesModal currentState={state} onLoad={s=>setState(s as AppState)} onClose={()=>setTemplatesOpen(false)}/>}
       {importOpen&&<ImportModal onImport={handleImport} onClose={()=>setImportOpen(false)}/>}
@@ -1100,36 +1113,15 @@ function EmbedBuilderCore(){
 
       {/* Security warning */}
       {securityWarning&&(
-        <div className="modal-overlay">
-          <div className="modal"style={{width:420}}>
-            <div className="modal-header">
-              <div className="modal-header-icon"style={{background:'rgba(252,196,25,.12)',color:'#fcc419'}}><i className="fi fi-sr-triangle-warning"/></div>
-              <div className="modal-header-text">
-                <h2 style={{color:'#fcc419'}}>{t('security_title')}</h2>
-                <p>{securityWarning==='token'?t('security_label_token'):t('security_label_webhook')}</p>
-              </div>
-            </div>
-            <div className="modal-body">
-              <div className="tutorial-step">
-                <div className="tutorial-step-desc">
-                  {securityWarning==='token'?t('security_desc_token'):t('security_desc_webhook')}
-                </div>
-                <div className="security-tip">
-                  <i className="fi fi-sr-lock"/> {t('security_local')}
-                </div>
-              </div>
-            </div>
-            <div className="modal-footer">
-              <button className="btn-secondary"style={{fontSize:12}}onClick={()=>{
-                if(securityWarning)warnedRef.current.delete(securityWarning);
-                setSecurityWarning(null);
-                (document.activeElement as HTMLElement)?.blur();
-              }}>{t('cancel')}</button>
-              <button style={{background:'#b7950b',color:'#fff',fontSize:12,padding:'6px 16px',borderRadius:6,border:'none',cursor:'pointer',fontWeight:600}}
-                onClick={()=>setSecurityWarning(null)}>{t('security_confirm')}</button>
-            </div>
-          </div>
-        </div>
+        <SecurityWarningModal
+          kind={securityWarning}
+          onCancel={()=>{
+            if(securityWarning)warnedRef.current.delete(securityWarning);
+            setSecurityWarning(null);
+            (document.activeElement as HTMLElement)?.blur();
+          }}
+          onConfirm={()=>setSecurityWarning(null)}
+        />
       )}
 
       <AppSidebar
@@ -1138,12 +1130,13 @@ function EmbedBuilderCore(){
         sending={sending}
         sendLabel={sending ? (progress || t('eb_sending')) : t('eb_send')}
         onSend={handleSend}
-        onCopyLink={() => { navigator.clipboard.writeText(window.location.href); addToast(t('copy_link_ok'), 'ok'); }}
+        onCopyLink={() => { navigator.clipboard.writeText(`${window.location.origin}/app/editor#embed/${encodeState(state)}`); addToast(t('copy_link_ok'), 'ok'); }}
         onSendToPetto={handleSendToPetto}
         onOpenImport={() => setImportOpen(true)}
         onOpenTemplates={() => setTemplatesOpen(true)}
         onOpenHistory={() => setHistoryOpen(true)}
         onOpenChangelog={() => setChangelogOpen(true)}
+        onOpenHelp={() => setWelcomeOpen(true)}
         compactAll={compactAll}
         onToggleCompact={() => setCompactAll(v => !v)}
         onExportPng={handleExportPng}
