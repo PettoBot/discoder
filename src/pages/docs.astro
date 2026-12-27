@@ -1,0 +1,23 @@
+---
+import '../styles/app.css';
+import '../styles/docs.css';
+import DocsPage from '../components/DocsPage';
+import SeoHead from '../components/SeoHead.astro';
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <SeoHead
+    title="Documentation | Discoder"
+    description="Complete documentation for Discoder: Components V2 blocks, Classic Embed Builder, Markdown/ANSI, Webhook vs Bot sending, all 11 creative tools, API routes, self-hosting, and changelog."
+    path="/docs"
+  />
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-solid-rounded/css/uicons-solid-rounded.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cousine:wght@400;700&display=swap" />
+</head>
+<body>
+  <DocsPage client:only="react" />
+</body>
+</html>
