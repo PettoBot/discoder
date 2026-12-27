@@ -103,7 +103,7 @@ Discoder is a [Petto](https://petto.sbs) product maintained by Liam and the Pett
 
 ## Local Development
 
-Requires **Node.js 18+** and **npm** (or **pnpm**).
+Requires **Node.js 22.12+** and **npm** (or **pnpm**).
 
 ```bash
 git clone https://github.com/PettoBot/discoder.git
