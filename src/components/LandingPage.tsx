@@ -190,7 +190,6 @@ function LandingCore() {
       <section className="lp-hero">
         <div className="lp-container lp-hero-grid">
           <div>
-            <div className="lp-eyebrow">{T.eyebrow}</div>
             <h1>
               {T.h1a}<span className="accent">{T.h1b}</span>{T.h1c}
             </h1>
@@ -201,11 +200,6 @@ function LandingCore() {
               </a>
               <a href="/docs" className="lp-btn-sec">{T.ctaDocs}</a>
               <a href="/app/editor#tools" className="lp-btn-sec">{T.ctaTools}</a>
-            </div>
-            <div className="lp-trust-strip">
-              {T.trust.map(item => (
-                <span key={item}><i className="lp-trust-dot" />{item}</span>
-              ))}
             </div>
           </div>
 
