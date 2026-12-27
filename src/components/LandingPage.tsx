@@ -477,6 +477,11 @@ function LandingCore() {
                 <span>{tool.desc[L]}</span>
               </a>
             ))}
+            <a href="/app/editor#tools" className="lp-tool-card lp-tool-more">
+              <span className="lp-tool-ic"><Fi name="hammer" style={{ fontSize: 16 }} /></span>
+              <strong>{L === 'es' ? 'Abrir todas las tools →' : L === 'pt' ? 'Abrir todas as tools →' : 'Open all tools →'}</strong>
+              <span>{L === 'es' ? 'Explora la suite completa dentro de /app/editor#tools.' : L === 'pt' ? 'Explore a suíte completa em /app/editor#tools.' : 'Explore the full creative suite inside /app/editor#tools.'}</span>
+            </a>
           </div>
         </div>
       </section>

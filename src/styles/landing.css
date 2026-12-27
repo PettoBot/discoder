@@ -635,7 +635,20 @@ html.lp-html body {
   justify-content: center;
 }
 .lp-tool-card strong { color: #f5f6f8; font-size: 14.5px; font-weight: 700; }
-.lp-tool-card span { color: #9ea5ae; font-size: 12.8px; line-height: 1.45; }
+.lp-tool-card > span:not(.lp-tool-ic) { color: #9ea5ae; font-size: 12.8px; line-height: 1.45; }
+
+.lp-tool-card.lp-tool-more {
+  justify-content: center;
+  align-items: flex-start;
+  background: #23252a;
+  border-style: dashed;
+  border-color: #4a4d57;
+}
+.lp-tool-card.lp-tool-more:hover {
+  background: #2b2d31;
+  border-color: #fab438;
+  border-style: solid;
+}
 
 /* Open Source / Privacy Banner */
 .lp-oss-card {
@@ -729,14 +742,15 @@ html.lp-html body {
   transform: translateY(0);
 }
 .lp-dc-react:active { transform: scale(0.94); }
+.lp-tool-card .lp-tool-ic,
+.lp-show-tab .lp-show-ic {
+  color: #ffd06b;
+  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+}
 .lp-tool-card:hover .lp-tool-ic,
 .lp-show-tab.active .lp-show-ic {
   background: #fab438;
   color: #1e1f22;
-}
-.lp-tool-ic,
-.lp-show-ic {
-  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
 }
 .lp-tool-card:hover .lp-tool-ic { transform: translateY(-1px); }
 
