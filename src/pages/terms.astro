@@ -1,0 +1,21 @@
+---
+import '../styles/app.css';
+import '../styles/landing.css';
+import LegalPage from '../components/LegalPage';
+import SeoHead from '../components/SeoHead.astro';
+---
+<!DOCTYPE html>
+<html lang="en" class="lp-html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <SeoHead
+    title="Terms of Service | Discoder"
+    description="Dedicated Terms of Service for Discoder, a free and open-source web studio for Discord Components V2, embeds, and utility tools."
+    path="/terms"
+  />
+</head>
+<body>
+  <LegalPage client:only="react" kind="terms" />
+</body>
+</html>

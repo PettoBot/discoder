@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://discoder.petto.sbs/docs
+    about: Check guides, error codes, and tool references before opening an issue.
+  - name: Security Vulnerability (Private)
+    url: https://github.com/PettoBot/discoder/security/advisories/new
+    about: Do not report security issues in public. Use a private security advisory.
+  - name: Discord Support Server
+    url: https://discord.gg/GXRfVf3wpf
+    about: Ask questions or get quick help from the community.

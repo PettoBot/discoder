@@ -29,6 +29,7 @@ export default function UiSwitch({
         aria-checked={checked}
         disabled={disabled}
         title={title}
+        aria-label={title}
         className={`ui-switch${size === 'sm' ? ' sm' : ''}${checked ? ' on' : ''}`}
         onClick={toggle}
       />

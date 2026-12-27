@@ -1,0 +1,21 @@
+---
+import '../styles/app.css';
+import '../styles/landing.css';
+import ContributorsPage from '../components/ContributorsPage';
+import SeoHead from '../components/SeoHead.astro';
+---
+<!DOCTYPE html>
+<html lang="en" class="lp-html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <SeoHead
+    title="Contributors | Discoder"
+    description="Meet the GitHub contributors helping build, fix, translate, and improve Discoder."
+    path="/contributors"
+  />
+</head>
+<body>
+  <ContributorsPage client:only="react" />
+</body>
+</html>

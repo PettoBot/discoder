@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import UiSelect from '../UiSelect';
 import {
   buildCanvasFill,
   buildFlowingCanvasFill,
@@ -871,12 +872,18 @@ export default function BadgeMakerTool() {
                   <input type="text" className="dt-input" value={words} onChange={e => setWords(e.target.value)} placeholder="DISCODER" />
                   <ColorFillPicker label="Text color" value={textFill} onChange={setTextFill} />
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: 8 }}>
-                    <select className="dt-select" value={font} onChange={e => setFont(e.target.value)}>
-                      {ROLE_FONTS.map(f => <option key={f} value={f}>{f}</option>)}
-                    </select>
-                    <select className="dt-select" value={weight} onChange={e => setWeight(Number(e.target.value))}>
-                      {FONT_WEIGHTS.map(w => <option key={w.value} value={w.value}>{w.label}</option>)}
-                    </select>
+                    <UiSelect
+                      className="dt-select"
+                      value={font}
+                      options={ROLE_FONTS.map(f => ({ value: f, label: f }))}
+                      onChange={setFont}
+                    />
+                    <UiSelect
+                      className="dt-select"
+                      value={weight}
+                      options={FONT_WEIGHTS.map(w => ({ value: w.value, label: w.label }))}
+                      onChange={v => setWeight(Number(v))}
+                    />
                   </div>
                   <DtSlider label="Size" value={fontSize} min={10} max={24} display={`${fontSize} px`} onChange={setFontSize} />
                   <DtSlider label="Letter spacing" value={letterSpacing} min={-1} max={8} step={0.5} display={letterSpacing.toFixed(1)} onChange={setLetterSpacing} />

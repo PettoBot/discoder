@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Fi } from './Icons';
 import { useT } from '../lib/i18n';
 
@@ -125,6 +125,7 @@ const CL: Record<string, Entry[]> = {
     {
       version: '2.1.0', date: '2026-12-27',
       changes: [
+        ['Página de inicio (/)', 'Nueva landing page estilo message.style con sandbox interactivo en vivo, galería de capturas reales, grid de las 11 herramientas, FAQ, sección open-source y footer legal completo (EN/ES/PT).'],
         ['Documentación completa (/docs)', 'Portal de documentación de 21 páginas en 3 columnas (estilo Docusaurus) traducidas al 100% en EN/ES/PT con capturas reales con zoom, buscador Ctrl+K, guías paso a paso, tablas, FAQ, Prev/Next e índice lateral.'],
         ['Rebrand a Discoder', 'Nuevo nombre Discoder en toda la app, gato ámbar 3D como icono principal, gato 2D blanco para el sidebar colapsado y nuevo og.png.'],
         ['Dominio discoder.petto.sbs', 'SEO compartido con canonical, Open Graph, Twitter Card, JSON-LD WebApplication, robots.txt y sitemap.xml.'],
@@ -219,6 +220,7 @@ const CL: Record<string, Entry[]> = {
     {
       version: '2.1.0', date: '2026-12-27',
       changes: [
+        ['Landing homepage (/)', 'New landing page at / featuring a live interactive embed sandbox, real screenshot showcase, 11-tool grid, FAQ, open-source privacy banner, and complete legal footer (EN/ES/PT).'],
         ['Complete docs (/docs)', '3-column documentation portal with 21 structured pages fully translated into EN/ES/PT with zoomable app screenshots, Ctrl+K search, step-by-step guides, tables, troubleshooting FAQ, Prev/Next navigation, and sticky TOC.'],
         ['Rebrand to Discoder', 'Updated app name to Discoder everywhere with the new soft 3D amber cat mascot, crisp 2D white outline icon for the collapsed sidebar, and refreshed og.png.'],
         ['discoder.petto.sbs domain', 'Shared SEO head with canonical links, Open Graph, Twitter Cards, WebApplication JSON-LD, robots.txt, and sitemap.xml.'],
@@ -313,6 +315,7 @@ const CL: Record<string, Entry[]> = {
     {
       version: '2.1.0', date: '2026-12-27',
       changes: [
+        ['Página inicial (/)', 'Nova landing page em / com sandbox interativo ao vivo, galeria com capturas reais, grade das 11 ferramentas, FAQ, banner open-source e rodapé legal completo (EN/ES/PT).'],
         ['Documentação completa (/docs)', 'Portal em 3 colunas com 21 páginas estruturadas totalmente traduzidas em EN/ES/PT com capturas reais com zoom, busca Ctrl+K, guias passo a passo, tabelas, FAQ, Anterior/Próximo e índice lateral.'],
         ['Rebrand para Discoder', 'Nome atualizado para Discoder, novo gato âmbar 3D como ícone principal, ícone 2D branco na barra recolhida e novo og.png.'],
         ['Domínio discoder.petto.sbs', 'SEO compartilhado com canonical, Open Graph, Twitter Cards, JSON-LD WebApplication, robots.txt e sitemap.xml.'],
@@ -417,12 +420,48 @@ function ReleaseBadgeIcon() {
 export default function ChangelogModal({ onClose }: Props) {
   const { lang } = useT();
   const [showHistory, setShowHistory] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const copy = LATEST_COPY[lang] ?? LATEST_COPY.en;
   const changelog = CL[lang] ?? CL.en;
 
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      prev?.focus?.();
+    };
+  }, [onClose]);
+
   return (
     <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="cl-modal" role="dialog" aria-modal="true" aria-labelledby="cl-title">
+      <div ref={dialogRef} className="cl-modal" role="dialog" aria-modal="true" aria-labelledby="cl-title">
         <div className="cl-hero">
           <div className="cl-hero-row">
             <div className="cl-hero-logo">
@@ -497,7 +536,7 @@ export default function ChangelogModal({ onClose }: Props) {
           >
             {showHistory ? copy.backBtn : copy.historyBtn}
           </button>
-          <button type="button" className="cl-btn-pri" onClick={onClose}>
+          <button ref={closeBtnRef} type="button" className="cl-btn-pri" onClick={onClose}>
             {copy.closeBtn}
           </button>
         </div>

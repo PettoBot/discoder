@@ -2921,9 +2921,9 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
 }
 
 @media print {
-  body * { visibility: hidden; }
-  #print-preview, #print-preview * { visibility: visible; }
-  #print-preview { position: fixed; left: 0; top: 0; width: 100%; background: #313338; padding: 20px; }
+  html:not(.lp-html) body * { visibility: hidden; }
+  html:not(.lp-html) #print-preview, html:not(.lp-html) #print-preview * { visibility: visible; }
+  html:not(.lp-html) #print-preview { position: fixed; left: 0; top: 0; width: 100%; background: #313338; padding: 20px; }
 }
 
 /* ── Responsive / mobile ──────────────────────────────────────────────────── */
@@ -3334,6 +3334,170 @@ select:focus {
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.28),
     0 0 0 3px rgba(250, 180, 56, 0.14);
+}
+
+/* ── Global custom select dropdown (UiSelect) ─────────────────────────────── */
+.ui-select-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 38px;
+  padding: 0 11px 0 12px;
+  border-radius: 10px;
+  background: #1e1f22;
+  border: 1px solid #3f4147;
+  color: #f2f3f5;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.24),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 130ms ease, background 130ms ease, box-shadow 130ms ease;
+}
+.ui-select-btn.sm {
+  height: 32px;
+  padding: 0 9px 0 10px;
+  font-size: 12px;
+}
+.ui-select-btn:hover:not(:disabled) {
+  background: #23252a;
+  border-color: #555862;
+}
+.ui-select-btn.open,
+.ui-select-btn:focus-visible {
+  outline: none;
+  border-color: #fab438;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.24),
+    0 0 0 3px rgba(250, 180, 56, 0.16);
+}
+.ui-select-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ui-select-val {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-select-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ea5ae;
+  flex-shrink: 0;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms ease;
+}
+.ui-select-btn.open .ui-select-chev {
+  transform: rotate(180deg);
+  color: #fab438;
+}
+
+.ui-select-menu {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+  border-radius: 12px;
+  background: #23252a;
+  border: 1px solid #3f4147;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+  animation: ui-sel-in 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+@keyframes ui-sel-in {
+  from { opacity: 0; scale: 0.985; }
+  to { opacity: 1; scale: 1; }
+}
+.ui-select-search-wrap {
+  padding: 2px 2px 6px;
+  border-bottom: 1px solid #32353d;
+  margin-bottom: 4px;
+}
+.ui-select-search {
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: #1a1b1f;
+  border: 1px solid #3f4147;
+  color: #f2f3f5;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+.ui-select-search:focus {
+  border-color: #fab438;
+}
+.ui-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.ui-select-list::-webkit-scrollbar { display: none; }
+.ui-select-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #dbdee1;
+  font-family: inherit;
+  font-size: 12.8px;
+  font-weight: 600;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  transition: background 90ms ease, color 90ms ease;
+}
+.ui-select-opt.hi,
+.ui-select-opt:hover {
+  background: #2f3239;
+  color: #ffffff;
+}
+.ui-select-opt.selected {
+  background: rgba(250, 180, 56, 0.14);
+  color: #ffd06b;
+}
+.ui-select-opt.selected.hi {
+  background: rgba(250, 180, 56, 0.2);
+}
+.ui-select-opt-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.ui-select-opt-label small {
+  font-size: 11px;
+  color: #8f96a0;
+  font-weight: 500;
+}
+.ui-select-check {
+  display: inline-flex;
+  color: #fab438;
+  flex-shrink: 0;
+}
+.ui-select-empty {
+  padding: 12px 10px;
+  text-align: center;
+  font-size: 12px;
+  color: #8f96a0;
 }
 
 .mode-btn,

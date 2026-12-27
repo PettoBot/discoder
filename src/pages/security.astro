@@ -1,0 +1,21 @@
+---
+import '../styles/app.css';
+import '../styles/landing.css';
+import LegalPage from '../components/LegalPage';
+import SeoHead from '../components/SeoHead.astro';
+---
+<!DOCTYPE html>
+<html lang="en" class="lp-html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <SeoHead
+    title="Security Policy | Discoder"
+    description="Security Policy for Discoder: private vulnerability reporting, repository branch protection, Secret Scanning, and credential hygiene."
+    path="/security"
+  />
+</head>
+<body>
+  <LegalPage client:only="react" kind="security" />
+</body>
+</html>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import UiSelect from '../UiSelect';
 import {
   buildCanvasFill,
   buildFlowingCanvasFill,
@@ -508,12 +509,18 @@ export default function ServerKitTool() {
                     <span className="dt-sec-title">Banner text (drag on banner to move)</span>
                     <input type="text" className="dt-input" value={serverName} onChange={e => setServerName(e.target.value)} placeholder="Server name" />
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: 8 }}>
-                      <select className="dt-select" value={font} onChange={e => setFont(e.target.value)}>
-                        {ROLE_FONTS.map(f => <option key={f} value={f}>{f}</option>)}
-                      </select>
-                      <select className="dt-select" value={weight} onChange={e => setWeight(Number(e.target.value))}>
-                        {FONT_WEIGHTS.map(w => <option key={w.value} value={w.value}>{w.label}</option>)}
-                      </select>
+                      <UiSelect
+                        className="dt-select"
+                        value={font}
+                        options={ROLE_FONTS.map(f => ({ value: f, label: f }))}
+                        onChange={setFont}
+                      />
+                      <UiSelect
+                        className="dt-select"
+                        value={weight}
+                        options={FONT_WEIGHTS.map(w => ({ value: w.value, label: w.label }))}
+                        onChange={v => setWeight(Number(v))}
+                      />
                     </div>
                     <ColorFillPicker label="Title color" value={titleColor} onChange={setTitleColor} />
                     <DtSlider label="Title size" value={titleSize} min={28} max={84} display={`${titleSize}px`} onChange={setTitleSize} />

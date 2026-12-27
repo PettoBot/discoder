@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Fi } from '../Icons';
 import { addToast } from '../ToastSystem';
 import { useT } from '../../lib/i18n';
+import UiSelect from '../UiSelect';
 
 function getTimezones(): string[] {
   try {
@@ -210,12 +211,13 @@ export default function TimestampTool() {
           </div>
           <div className="field">
             <label>&nbsp;</label>
-            <select value={tz} onChange={e => applyDateTime(date, time, e.target.value)}>
-              {!filteredZones.includes(tz) && <option value={tz}>{tz}</option>}
-              {filteredZones.slice(0, 120).map(z => (
-                <option key={z} value={z}>{z}</option>
-              ))}
-            </select>
+            <UiSelect
+              value={tz}
+              searchable
+              searchPlaceholder="Filter timezone..."
+              options={(!filteredZones.includes(tz) ? [tz, ...filteredZones] : filteredZones).map(z => ({ value: z, label: z }))}
+              onChange={v => applyDateTime(date, time, v)}
+            />
           </div>
         </div>
       </div>

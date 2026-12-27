@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { loadIconLibrary, type IconLibraryData } from '../../lib/iconLibrary';
 import { Fi } from '../Icons';
+import UiSelect from '../UiSelect';
 
 interface Props {
   selectedId: string;
@@ -48,11 +49,12 @@ export default function IconPickerModal({ selectedId, onSelect, onClose }: Props
               placeholder={lib ? `Search ${lib.icons.length.toLocaleString()} icons` : 'Loading icons...'}
             />
           </div>
-          <select className="dt-select" value={cat} onChange={e => setCat(e.target.value)}>
-            {(lib?.cats ?? ['All']).map(c => (
-              <option key={c} value={c}>{c === 'All' ? 'All categories' : c}</option>
-            ))}
-          </select>
+          <UiSelect
+            className="dt-select"
+            value={cat}
+            options={(lib?.cats ?? ['All']).map(c => ({ value: c, label: c === 'All' ? 'All categories' : c }))}
+            onChange={setCat}
+          />
         </div>
         <div className="dt-modal-grid">
           {!lib && <div className="dt-empty-note">Loading icon library...</div>}

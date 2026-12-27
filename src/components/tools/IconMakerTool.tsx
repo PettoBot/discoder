@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import UiSelect from '../UiSelect';
 import {
   BATCH_PALETTES,
   buildCanvasFill,
@@ -757,11 +758,12 @@ export default function IconMakerTool() {
                       placeholder={lib ? `Search ${lib.icons.length.toLocaleString()} icons` : 'Search icons...'}
                     />
                   </div>
-                  <select className="dt-select" value={cat} onChange={e => setCat(e.target.value)}>
-                    {(lib?.cats ?? ['All']).map(c => (
-                      <option key={c} value={c}>{c === 'All' ? 'All categories' : c}</option>
-                    ))}
-                  </select>
+                  <UiSelect
+                    className="dt-select"
+                    value={cat}
+                    options={(lib?.cats ?? ['All']).map(c => ({ value: c, label: c === 'All' ? 'All categories' : c }))}
+                    onChange={setCat}
+                  />
                 </div>
 
                 <div className="dt-pill-grid">
@@ -922,12 +924,18 @@ export default function IconMakerTool() {
                           placeholder="Text..."
                         />
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 112px', gap: 8 }}>
-                          <select className="dt-select" value={activeLayer.font ?? 'Unbounded'} onChange={e => updateLayer(activeLayer.id, { font: e.target.value })}>
-                            {ROLE_FONTS.map(f => <option key={f} value={f}>{f}</option>)}
-                          </select>
-                          <select className="dt-select" value={activeLayer.weight ?? 800} onChange={e => updateLayer(activeLayer.id, { weight: Number(e.target.value) })}>
-                            {FONT_WEIGHTS.map(w => <option key={w.value} value={w.value}>{w.label}</option>)}
-                          </select>
+                          <UiSelect
+                            className="dt-select"
+                            value={activeLayer.font ?? 'Unbounded'}
+                            options={ROLE_FONTS.map(f => ({ value: f, label: f }))}
+                            onChange={v => updateLayer(activeLayer.id, { font: v })}
+                          />
+                          <UiSelect
+                            className="dt-select"
+                            value={activeLayer.weight ?? 800}
+                            options={FONT_WEIGHTS.map(w => ({ value: w.value, label: w.label }))}
+                            onChange={v => updateLayer(activeLayer.id, { weight: Number(v) })}
+                          />
                         </div>
                       </>
                     )}
@@ -1117,11 +1125,13 @@ export default function IconMakerTool() {
                                         placeholder="Search icons"
                                       />
                                     </div>
-                                    <select className="dt-select" style={{ height: 32, lineHeight: '32px', fontSize: 12 }} value={rsCat} onChange={e => setRsCat(e.target.value)}>
-                                      {(lib?.cats ?? ['All']).map(c => (
-                                        <option key={c} value={c}>{c === 'All' ? 'All categories' : c}</option>
-                                      ))}
-                                    </select>
+                                    <UiSelect
+                                      className="dt-select"
+                                      size="sm"
+                                      value={rsCat}
+                                      options={(lib?.cats ?? ['All']).map(c => ({ value: c, label: c === 'All' ? 'All categories' : c }))}
+                                      onChange={setRsCat}
+                                    />
                                   </div>
                                   <div className="dt-rs-icon-grid">
                                     {rsFilteredIcons.map(ic => (

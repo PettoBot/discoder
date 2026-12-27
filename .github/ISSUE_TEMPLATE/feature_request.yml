@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest a new feature, tool, or improvement for Discoder
+labels: [enhancement, needs-triage]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature summary
+      description: What would you like to add or improve?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Components V2 Editor
+        - Classic Embed Builder
+        - Utility Tools / Photo Studio
+        - Documentation / Translations
+        - UI / Accessibility
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Why is this useful?
+      description: Explain the use case or problem it solves.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Proposed behavior / references
+      description: Optional mockups, Discord API links, or examples.

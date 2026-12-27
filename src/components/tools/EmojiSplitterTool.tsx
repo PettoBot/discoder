@@ -5,6 +5,7 @@ import { addToast } from '../ToastSystem';
 import { Fi } from '../Icons';
 import ColorFillPicker from './ColorFillPicker';
 import DtSlider from './DtSlider';
+import UiSelect from '../UiSelect';
 
 type EsTab = 'grid' | 'style' | 'text';
 type FitMode = 'cover' | 'contain';
@@ -290,9 +291,12 @@ export default function EmojiSplitterTool() {
                 <div className="dt-sec">
                   <span className="dt-sec-title">Text overlay across grid</span>
                   <input type="text" className="dt-input" value={wmText} onChange={e => setWmText(e.target.value)} placeholder="Optional label (e.g. GG)" />
-                  <select className="dt-select" value={wmFont} onChange={e => setWmFont(e.target.value)}>
-                    {ROLE_FONTS.map(f => <option key={f} value={f}>{f}</option>)}
-                  </select>
+                  <UiSelect
+                    className="dt-select"
+                    value={wmFont}
+                    options={ROLE_FONTS.map(f => ({ value: f, label: f }))}
+                    onChange={setWmFont}
+                  />
                   <ColorFillPicker label="Text color" value={wmColor} allowGradient={false} allowAlpha={false} onChange={setWmColor} />
                   <DtSlider label="Text size" value={wmSize} min={12} max={96} display={`${wmSize}px`} onChange={setWmSize} />
                 </div>
