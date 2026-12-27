@@ -32,7 +32,79 @@ import {
 
 // ── defaults ──────────────────────────────────────────────────────────────────
 
-const DEFAULT_STATE: BuilderState = { messages: [[]], allowedMentions: false };
+function makeDefaultV2State(): BuilderState {
+  const esc = '\x1b';
+  const nodes: RootNode[] = [
+    {
+      _id: uid(),
+      type: 10,
+      content: 'Hey, welcome to <:discord_builder:1586561501718777997> **Discord Builder**! The easiest way to design and send **Components V2** messages.\n\nExplore the sample below to see almost every component in action, or edit it from the tree on the left.',
+    },
+    {
+      _id: uid(),
+      type: 17,
+      accent_color: 5793266,
+      spoiler: false,
+      components: [
+        {
+          _id: uid(),
+          type: 9,
+          components: [{
+            _id: uid(),
+            type: 10,
+            content: '### What is Discord Builder?\n**Discord Builder** is part of the [Petto](https://petto.sbs) ecosystem. Build modern messages with containers, sections, collapsibles, and galleries before sending them via **Webhook** or **Bot Token**.\n\n> Supports **bold**, *italic*, __underline__, ~~strikethrough~~, `code`, ||spoiler||, and timestamps like <t:1766784000:R>.',
+          }],
+          accessory: {
+            _id: uid(),
+            type: 11,
+            media: { url: 'https://cdn.discordapp.com/emojis/1586561501718777997.png?size=128' },
+            description: 'Discord Builder',
+            spoiler: false,
+          },
+        },
+        { _id: uid(), type: 14, divider: true, spacing: 1 },
+        {
+          _id: uid(),
+          type: 10,
+          content: '### Get started\n- Choose **Webhook** or **Bot Token** at the top of the left panel.\n- Add blocks from **Add to root** or use the `+` button in the tree.\n  - Drag local images or files straight from your device into **Gallery**, **Thumbnail**, or **File**.\n- Interactive buttons, selects, and Overflow Menus require a bot like [Petto](https://petto.sbs).',
+        },
+        {
+          _id: uid(),
+          type: 24,
+          items: [{
+            _id: uid(),
+            label: 'Features & ANSI colors',
+            description: 'Click to view the ANSI block and limits',
+            expanded: false,
+            components: [{
+              _id: uid(),
+              type: 10,
+              content: `\`\`\`ansi\n${esc}[1;32mGreen${esc}[0m  ${esc}[1;34mBlue${esc}[0m  ${esc}[1;33mYellow${esc}[0m\n${esc}[1;31mRed${esc}[0m    ${esc}[4;33mUnderline${esc}[0m  ${esc}[1;45m${esc}[1;37m purple ${esc}[0m\n\`\`\`\n-# Limits: up to 4000 text characters per V2 message.`,
+            }],
+          }],
+        },
+        { _id: uid(), type: 14, divider: true, spacing: 1 },
+        {
+          _id: uid(),
+          type: 1,
+          components: [
+            { _id: uid(), type: 2, style: 5, label: 'Support', url: 'https://discord.gg/GXRfVf3wpf' },
+            { _id: uid(), type: 2, style: 5, label: 'Petto', url: 'https://petto.sbs' },
+            { _id: uid(), type: 2, style: 5, label: 'GitHub', url: 'https://github.com/liamt8d/Discord-Embed-Builder-V2' },
+          ],
+        },
+      ],
+    },
+    {
+      _id: uid(),
+      type: 10,
+      content: '-# Discord Builder · A Petto product',
+    },
+  ];
+  return { messages: [nodes], allowedMentions: false };
+}
+
+const DEFAULT_STATE: BuilderState = makeDefaultV2State();
 
 type SendMode = 'bot' | 'webhook';
 
@@ -138,11 +210,11 @@ function validateNodes(nodes: any[], t: TFn): string[] {
       });
     }
     if (node.type === 13 && !node.file?.url?.trim()) {
-      errors.push('File: falta attachment://archivo.ext');
+      errors.push('File: missing attachment://filename.ext');
     }
     if (node.type === 24) {
       (node.items ?? []).forEach((item: any, idx: number) => {
-        if (!item.label?.trim()) errors.push(`Collapsible #${idx + 1}: falta el título`);
+        if (!item.label?.trim()) errors.push(`Collapsible #${idx + 1}: missing title`);
         if (Array.isArray(item.components)) item.components.forEach(check);
       });
     }
@@ -479,7 +551,7 @@ function BuilderCore() {
       setStatus({ msg: `✓ ${t('toast_restored')}`, kind: 'ok' });
       addToast(t('toast_restored'), 'ok');
     } catch (e: any) {
-      const msg = `Error al restaurar: ${e.message ?? e}`;
+      const msg = `Restore failed: ${e.message ?? e}`;
       setStatus({ msg, kind: 'err' }); addToast(msg, 'err');
     } finally { setSending(false); }
   };
@@ -541,9 +613,7 @@ function BuilderCore() {
       if (!n || typeof n !== 'object') return false;
       if (n.type === 2 && n.style !== 5) return true;
       if ([3, 5, 6, 7, 8].includes(n.type)) return true;
-      if (n.type === 25 && Array.isArray(n.groups)) {
-        if (n.groups.some((g: any) => (g.components ?? []).some((c: any) => Boolean(c.custom_id)))) return true;
-      }
+      if (n.type === 25) return true;
       if (Array.isArray(n.components) && n.components.some(scan)) return true;
       if (n.type === 24 && Array.isArray(n.items)) {
         if (n.items.some((it: any) => Array.isArray(it.components) && it.components.some(scan))) return true;
@@ -573,7 +643,7 @@ function BuilderCore() {
 
   const handleSend = async () => {
     const enabledIdxs = state.messages.map((_, i) => i).filter(i => !disabledMsgs.has(i));
-    if (!enabledIdxs.length) { addToast('No hay mensajes seleccionados para enviar', 'err'); return; }
+    if (!enabledIdxs.length) { addToast('No messages selected to send.', 'err'); return; }
     // validate enabled messages
     for (const i of enabledIdxs) {
       const nodes = state.messages[i];
@@ -616,7 +686,7 @@ function BuilderCore() {
       for (let n = 0; n < enabledIdxs.length; n++) {
         const i = enabledIdxs[n];
         const nodes = state.messages[i];
-        setStatus({ msg: `Enviando${total > 1 ? ` Msg ${i + 1}/${state.messages.length}` : ''}…`, kind: 'info' });
+        setStatus({ msg: `Sending${total > 1 ? ` Msg ${i + 1}/${state.messages.length}` : ''}…`, kind: 'info' });
         let res: Response;
 
         const atts = collectAttachments(nodes as any[]);
@@ -1071,7 +1141,7 @@ function BuilderCore() {
 
       {/* Status bar */}
       <div className="status-bar">
-        <span className={`msg ${status?.kind ?? ''}`}>{status?.msg ?? t('status_ready')}</span>
+        <span className={`msg ${status?.kind ?? ''}`} title={status?.msg ?? ''}>{status?.msg ?? t('status_ready')}</span>
         <small style={{ background: sendMode === 'webhook' ? 'rgba(88,101,242,.15)' : 'transparent', padding: '1px 6px', borderRadius: 4 }}>
           {sendMode === 'bot' ? <><Fi name="robot" style={{ marginRight: 4 }} /> Bot</> : <><Fi name="link" style={{ marginRight: 4 }} /> Webhook</>}
         </small>

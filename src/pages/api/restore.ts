@@ -4,7 +4,7 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     const { token, channelId, messageId } = await request.json() as any;
     if (!token || !channelId || !messageId) {
-      return new Response(JSON.stringify({ error: 'Faltan parámetros.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ error: 'Missing required parameters.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
     const res = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages/${messageId}`, {
       headers: { 'Authorization': `Bot ${token}` },

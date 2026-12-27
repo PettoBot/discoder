@@ -7,7 +7,7 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     const contentType = request.headers.get('content-type') || '';
     let body: {
-      content?: string; embeds: unknown[];
+      content?: string; embeds: unknown[]; components?: unknown[];
       channelId: string; token: string;
       messageId?: string; threadId?: string; replyId?: string;
       username?: string; avatar_url?: string;
@@ -19,20 +19,21 @@ export const POST: APIRoute = async ({ request }) => {
       incomingForm = await request.formData();
       const raw = incomingForm.get('payload');
       if (typeof raw !== 'string') {
-        return json({ error: 'Falta payload en multipart/form-data.' }, 400);
+        return json({ error: 'Missing payload in multipart/form-data.' }, 400);
       }
       body = JSON.parse(raw);
     } else {
       body = await request.json();
     }
-    const { content, embeds, channelId, token, messageId, threadId, replyId, username, avatar_url, attachments } = body;
+    const { content, embeds, components, channelId, token, messageId, threadId, replyId, username, avatar_url, attachments } = body;
 
     if (!token?.trim() || !channelId?.trim()) {
-      return json({ error: 'Faltan: token o channelId.' }, 400);
+      return json({ error: 'Missing required fields: token or channelId.' }, 400);
     }
 
     const payload: Record<string, unknown> = { embeds };
     if (content?.trim()) payload.content = content;
+    if (Array.isArray(components) && components.length > 0) payload.components = components;
     if (username?.trim()) payload.username = username;
     if (avatar_url?.trim()) payload.avatar_url = avatar_url;
     if (replyId?.trim() && !messageId) payload.message_reference = { message_id: replyId.trim(), fail_if_not_exists: false };
@@ -83,10 +84,10 @@ export const POST: APIRoute = async ({ request }) => {
 
     const data = await res.json() as Record<string, unknown>;
     if (!res.ok) {
-      return json({ error: String(data.message ?? 'Error de Discord'), code: data.code, errors: data.errors }, res.status);
+      return json({ error: String(data.message ?? 'Discord error'), code: data.code, errors: data.errors }, res.status);
     }
     return json({ ok: true, id: data.id });
   } catch (e) {
-    return json({ error: `Error interno: ${e}` }, 500);
+    return json({ error: `Internal error: ${e}` }, 500);
   }
 };

@@ -9,13 +9,13 @@ export const POST: APIRoute = async ({ request }) => {
       typeof webhookUrl !== 'string' ||
       !webhookUrl.match(/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/.+/)
     ) {
-      return new Response(JSON.stringify({ error: 'URL de webhook inválida.' }), {
+      return new Response(JSON.stringify({ error: 'Invalid webhook URL.' }), {
         status: 400, headers: { 'Content-Type': 'application/json' },
       });
     }
 
     if (!components || !Array.isArray(components) || components.length === 0) {
-      return new Response(JSON.stringify({ error: 'No hay componentes para enviar.' }), {
+      return new Response(JSON.stringify({ error: 'No components to send.' }), {
         status: 400, headers: { 'Content-Type': 'application/json' },
       });
     }

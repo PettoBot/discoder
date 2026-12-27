@@ -19,7 +19,7 @@ export const POST: APIRoute = async ({ request }) => {
       incomingForm = await request.formData();
       const raw = incomingForm.get('payload');
       if (typeof raw !== 'string') {
-        return new Response(JSON.stringify({ error: 'Falta payload en multipart/form-data.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+        return new Response(JSON.stringify({ error: 'Missing payload in multipart/form-data.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
       }
       body = JSON.parse(raw);
     } else {
@@ -28,7 +28,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     const { components, channelId, token, allowedMentions, replyId, attachments } = body;
     if (!token?.trim() || !channelId?.trim() || !components?.length) {
-      return new Response(JSON.stringify({ error: 'Faltan: token, channelId o components.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ error: 'Missing required fields: token, channelId, or components.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
 
     const payload: Record<string, unknown> = { flags: 1 << 15, components };
@@ -68,11 +68,11 @@ export const POST: APIRoute = async ({ request }) => {
 
     const data = await res.json() as Record<string, unknown>;
     if (!res.ok) {
-      return new Response(JSON.stringify({ error: String(data.message || 'Error de Discord'), code: data.code, errors: data.errors, details: data.errors }), { status: res.status, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ error: String(data.message || 'Discord error'), code: data.code, errors: data.errors, details: data.errors }), { status: res.status, headers: { 'Content-Type': 'application/json' } });
     }
 
     return ct({ ok: true, id: data.id });
   } catch (e) {
-    return new Response(JSON.stringify({ error: `Error interno: ${e}` }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify({ error: `Internal error: ${e}` }), { status: 500, headers: { 'Content-Type': 'application/json' } });
   }
 };

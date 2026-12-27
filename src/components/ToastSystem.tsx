@@ -26,7 +26,8 @@ export default function ToastContainer() {
   useEffect(() => {
     const handler = (t: ToastItem) => {
       setToasts(prev => [...prev, t]);
-      setTimeout(() => setToasts(prev => prev.filter(x => x.id !== t.id)), 3500);
+      const ttl = t.kind === 'err' ? 5600 : 3500;
+      setTimeout(() => setToasts(prev => prev.filter(x => x.id !== t.id)), ttl);
     };
     _listeners.push(handler);
     return () => {
@@ -42,7 +43,15 @@ export default function ToastContainer() {
       {toasts.map(t => (
         <div key={t.id} className={`toast toast-${t.kind}`}>
           <span className="toast-icon">{ICON[t.kind]}</span>
-          {t.msg}
+          <span className="toast-text">{t.msg}</span>
+          <button
+            type="button"
+            className="toast-close"
+            onClick={() => setToasts(prev => prev.filter(x => x.id !== t.id))}
+            aria-label="Close"
+          >
+            <IcX size={13} />
+          </button>
         </div>
       ))}
     </div>

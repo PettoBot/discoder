@@ -16,7 +16,7 @@ const Ctx = createContext<{ sel: string | null; pick: (id: string) => void }>({ 
 const M_S  = { color: '#c9cdfb', background: 'rgba(88,101,242,.3)', borderRadius: 3, padding: '0 3px', cursor: 'default' } as const;
 const ME_S = { color: '#f8a8c8', background: 'rgba(255,105,180,.18)', borderRadius: 3, padding: '0 3px', cursor: 'default' } as const;
 const CO_S = { background: '#1e1f22', color: '#b9bec7', borderRadius: 3, padding: '0 5px', fontFamily: 'Consolas,"Courier New",monospace', fontSize: '0.875em' } as const;
-const CB_S = { background: '#1e1f22', color: '#b9bec7', borderRadius: 4, padding: '10px 14px', fontFamily: 'Consolas,"Courier New",monospace', fontSize: 13, margin: '4px 0', whiteSpace: 'pre-wrap', wordBreak: 'break-all', display: 'block', overflowX: 'auto' } as const;
+const CB_S = { background: '#1e1f22', color: '#b9bec7', borderRadius: 4, padding: '10px 14px', fontFamily: 'Consolas,"Courier New",monospace', fontSize: 13, margin: '4px 0', whiteSpace: 'pre-wrap', wordBreak: 'break-word', display: 'block', overflowX: 'auto' } as const;
 const ANSI_CB_S = { ...CB_S, background: '#111214', color: '#dcddde' } as const;
 
 // ── ANSI color renderer ───────────────────────────────────────────────────────
@@ -186,21 +186,21 @@ function fmtTimestamp(ts: string, fmt?: string): string {
   const diff = Date.now() - Number(ts) * 1000;
   const abs = Math.abs(diff); const past = diff > 0;
   const rel = () => {
-    if (abs < 45000)      return past ? 'hace unos segundos' : 'en unos segundos';
-    if (abs < 2700000)    return (past ? 'hace ' : 'en ') + Math.round(abs/60000) + ' min';
-    if (abs < 79200000)   return (past ? 'hace ' : 'en ') + Math.round(abs/3600000) + ' h';
-    if (abs < 2592000000) return (past ? 'hace ' : 'en ') + Math.round(abs/86400000) + ' días';
-    return (past ? 'hace ' : 'en ') + Math.round(abs/2592000000) + ' meses';
+    if (abs < 45000)      return past ? 'just now' : 'in a few seconds';
+    if (abs < 2700000)    return past ? `${Math.round(abs/60000)} min ago` : `in ${Math.round(abs/60000)} min`;
+    if (abs < 79200000)   return past ? `${Math.round(abs/3600000)} h ago` : `in ${Math.round(abs/3600000)} h`;
+    if (abs < 2592000000) return past ? `${Math.round(abs/86400000)} days ago` : `in ${Math.round(abs/86400000)} days`;
+    return past ? `${Math.round(abs/2592000000)} months ago` : `in ${Math.round(abs/2592000000)} months`;
   };
   switch (fmt) {
-    case 't': return d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
-    case 'T': return d.toLocaleTimeString('es');
-    case 'd': return d.toLocaleDateString('es');
-    case 'D': return d.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
-    case 'f': return d.toLocaleString('es', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    case 'F': return d.toLocaleString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    case 't': return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    case 'T': return d.toLocaleTimeString('en-US');
+    case 'd': return d.toLocaleDateString('en-US');
+    case 'D': return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+    case 'f': return d.toLocaleString('en-US', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    case 'F': return d.toLocaleString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     case 'R': return rel();
-    default:  return d.toLocaleString('es', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    default:  return d.toLocaleString('en-US', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   }
 }
 
@@ -209,7 +209,7 @@ function SpoilerSpan({ text }: { text: string }) {
   return (
     <span
       onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
-      title={open ? undefined : 'Haz clic para revelar'}
+      title={open ? undefined : 'Click to reveal'}
       style={{
         background: open ? 'rgba(255,255,255,.1)' : '#1e1f22',
         color: open ? 'inherit' : 'transparent',
@@ -358,13 +358,15 @@ function renderMarkdown(raw: string): React.ReactNode {
         </div>
       );
       continue;
-    // bullet list
-    } else if (/^( {0,3})[-*] /.test(line)) {
-      const text = line.replace(/^( {0,3})[-*] /, '');
+    // bullet list (supports nested sub-bullets with 2+ leading spaces)
+    } else if (/^( *)[-*] /.test(line)) {
+      const m = line.match(/^( *)[-*] (.*)$/)!;
+      const indent = m[1].length;
+      const nested = indent >= 2;
       blocks.push(
-        <div key={_k++} style={{ display: 'flex', gap: 6, lineHeight: 1.375, paddingLeft: 4, fontFamily: EMO_FONT }}>
-          <span style={{ color: '#b5bac1', flexShrink: 0 }}>•</span>
-          <span>{renderInline(text)}</span>
+        <div key={_k++} style={{ display: 'flex', gap: 6, lineHeight: 1.375, paddingLeft: nested ? Math.min(48, 4 + indent * 9) : 4, fontFamily: EMO_FONT }}>
+          <span style={{ color: '#b5bac1', flexShrink: 0 }}>{nested ? '◦' : '•'}</span>
+          <span>{renderInline(m[2])}</span>
         </div>
       );
     // numbered list

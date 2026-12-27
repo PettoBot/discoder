@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { uid, newText, newDivider, newSection, newGallery, newFile, newActionRow } from '../lib/utils';
+import { uid, newText, newDivider, newSection, newGallery, newFile, newActionRow, parseEmojiInput, formatEmojiInput } from '../lib/utils';
 import { useT } from '../lib/i18n';
 import FormatToolbar from './FormatToolbar';
 import AutoTextarea from './AutoTextarea';
@@ -252,7 +252,10 @@ function ButtonEditor({ node, onChange }: { node: any; onChange: (p: any) => voi
         )
       }
       <Field label={t('pe_btn_emoji')}>
-        <input value={node.emoji?.name ?? ''} placeholder="nombre_emoji o emoji" onChange={e => onChange({ emoji: e.target.value ? { name: e.target.value } : undefined })} />
+        <input value={formatEmojiInput(node.emoji)} placeholder="😀, <:name:id> or name:id" onChange={e => onChange({ emoji: parseEmojiInput(e.target.value) })} />
+        <small style={{ color: '#8b919c', fontSize: 10.5, marginTop: 2, lineHeight: 1.4 }}>
+          Use a Unicode emoji, <code style={{ color: '#dbdee1' }}>&lt;:name:id&gt;</code>, <code style={{ color: '#dbdee1' }}>&lt;a:name:id&gt;</code>, or <code style={{ color: '#dbdee1' }}>name:id</code>
+        </small>
       </Field>
       <Field label={t('pe_btn_disabled')}>
         <select value={node.disabled ? 'true' : 'false'} onChange={e => onChange({ disabled: e.target.value === 'true' })}>
@@ -530,7 +533,7 @@ function OverflowMenuEditor({ node, onChange }: { node: any; onChange: (p: any) 
                   </div>
                   <Field label={L.label}><input value={it.label ?? ''} onChange={e => upd({ label: e.target.value })} /></Field>
                   <Field label={L.desc}><input value={it.description ?? ''} onChange={e => upd({ description: e.target.value || undefined })} /></Field>
-                  <Field label="Emoji (opcional)"><input value={it.emoji?.name ?? ''} placeholder="nombre_emoji o emoji" onChange={e => upd({ emoji: e.target.value ? { name: e.target.value } : undefined })} /></Field>
+                  <Field label="Emoji (optional)"><input value={formatEmojiInput(it.emoji)} placeholder="😀, <:name:id> or name:id" onChange={e => upd({ emoji: parseEmojiInput(e.target.value) })} /></Field>
                   <Field label={L.url}>
                     <input value={it.url ?? ''} placeholder="https://..." onChange={e => upd(e.target.value.trim() ? { url: e.target.value, custom_id: undefined } : { url: undefined, custom_id: it.custom_id || `ovf_${uid()}` })} />
                   </Field>

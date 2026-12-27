@@ -31,7 +31,10 @@ function nodeIcon(type: number): React.ReactNode {
 
 function getLabel(node: any): string {
   const base = TYPE_LABEL[node.type] ?? `Type ${node.type}`;
-  if (node.type === 10 && node.content) return `${node.content.slice(0, 24)}${node.content.length > 24 ? '…' : ''}`;
+  if (node.type === 10 && node.content) {
+    const clean = node.content.replace(/\x1b\[[0-9;]*m/g, '');
+    return `${clean.slice(0, 24)}${clean.length > 24 ? '…' : ''}`;
+  }
   if (node.type === 2  && node.label)   return node.label;
   if (node.type === 11) return 'Thumbnail';
   if (node.type === 13) return (node.file?.url ?? '').replace(/^attachment:\/\//i, '') || 'sin archivo';

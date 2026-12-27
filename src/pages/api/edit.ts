@@ -4,7 +4,7 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     const { token, channelId, messageId, components, allowedMentions } = await request.json() as any;
     if (!token || !channelId || !messageId) {
-      return new Response(JSON.stringify({ error: 'Faltan parámetros.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ error: 'Missing required parameters.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
     // The message may have been sent with text or embeds. A components message cannot have them, so they are cleared (Discord answers 50035 otherwise).
     const body: any = { flags: 1 << 15, content: null, embeds: [], components };

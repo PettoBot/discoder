@@ -9,7 +9,7 @@ import SendHistoryModal, { recordSend } from './SendHistoryModal';
 import TemplatesModal from './TemplatesModal';
 import ImportModal, { type ImportedPayload } from './ImportModal';
 import { decodePettoCode, templateToPayload, payloadToTemplate, pettoImportLink } from '../lib/petto';
-import { formatDiscordError } from '../lib/utils';
+import { formatDiscordError, parseEmojiInput, formatEmojiInput } from '../lib/utils';
 import DiffModal from './DiffModal';
 import WebhookAppearanceModal from './WebhookAppearanceModal';
 import { Fi, DiscordAvatar } from './Icons';
@@ -55,19 +55,59 @@ const newMessage = (): DiscordMessage => ({ _id: uid(), content: '', embeds: [],
 
 const ESC = '';
 function makeExample(): AppState {
-  return { messages: [{ _id: uid(), content: '', rows: [], embeds: [{
-    _id: uid(), color: 5814783,
-    author_name: 'Embed Builder', author_url: '', author_icon: '',
-    title: '¡Bienvenido al Embed Builder! 👋', url: '',
-    description: `Editá los campos del panel izquierdo - el preview se actualiza en tiempo real.\n\n> Soporta **markdown** completo: *italic*, \`código\`, [links](https://discord.com), :sparkles: emojis, @menciones y más.\n\n\`\`\`ansi\n${ESC}[1;32mVerde${ESC}[0m  ${ESC}[1;33mAmarillo${ESC}[0m  ${ESC}[1;31mRojo${ESC}[0m  ${ESC}[1;34mAzul${ESC}[0m  ${ESC}[1;35mMagenta${ESC}[0m  ${ESC}[1;36mCian${ESC}[0m\n${ESC}[2;37mTexto tenue${ESC}[0m  ${ESC}[4;33mSubrayado amarillo${ESC}[0m  ${ESC}[1;45m${ESC}[1;37m fondo morado ${ESC}[0m\n\`\`\``,
-    fields: [
-      { _id: uid(), name: 'Campos inline', value: 'Aparecen en columnas', inline: true },
-      { _id: uid(), name: 'Markdown', value: '**bold** *italic* `code`', inline: true },
-      { _id: uid(), name: 'Límites', value: 'Título: 256 chars · Descripción: 4096 · Campos: 25 · Embeds: 10', inline: false },
-    ],
-    image: '', thumbnail: '',
-    footer_text: 'Embed Builder by Liam', footer_icon: '', timestamp: true,
-  }] }] };
+  const esc = '\x1b';
+  return {
+    messages: [{
+      _id: uid(),
+      content: 'Hey, welcome to <:discord_builder:1586561501718777997> **Discord Builder**! The easiest way to personalize your Discord server.\n\nBelow is an example using almost every embed feature. When you are ready, edit it on the left or create a new message.',
+      rows: [{
+        _id: uid(),
+        buttons: [
+          { _id: uid(), label: 'Support Server', url: 'https://discord.gg/GXRfVf3wpf', emoji: '', disabled: false },
+          { _id: uid(), label: 'Go to Petto', url: 'https://petto.sbs', emoji: '', disabled: false },
+          { _id: uid(), label: 'GitHub', url: 'https://github.com/liamt8d/Discord-Embed-Builder-V2', emoji: '', disabled: false },
+        ],
+      }],
+      embeds: [
+        {
+          _id: uid(),
+          color: 5793266,
+          author_name: 'Discord Builder · Petto',
+          author_url: 'https://petto.sbs',
+          author_icon: 'https://cdn.discordapp.com/emojis/1586561501718777997.png?size=64',
+          title: 'What is Discord Builder?',
+          url: 'https://petto.sbs',
+          description: `**Discord Builder** is a visual message designer for Discord, part of the [Petto](https://petto.sbs) ecosystem. Customize and send messages using **webhooks** or a **Bot Token**.\n\n> Supports full **markdown**: *italic*, __underline__, ~~strikethrough~~, \`code\`, ||spoiler||, [links](https://petto.sbs), and emojis like <:discord_builder:1586561501718777997>.`,
+          fields: [
+            { _id: uid(), name: 'Complementary bot', value: 'For interactive buttons, role menus, and automated actions, try [Petto](https://petto.sbs).', inline: true },
+            { _id: uid(), name: 'Dynamic timestamp', value: 'Relative: <t:1766784000:R>\nShort time: <t:1766784000:t>', inline: true },
+            { _id: uid(), name: 'ANSI colors', value: `\`\`\`ansi\n${esc}[1;32mGreen${esc}[0m  ${esc}[1;34mBlue${esc}[0m  ${esc}[1;33mYellow${esc}[0m  ${esc}[1;31mRed${esc}[0m  ${esc}[1;35mMagenta${esc}[0m\n${esc}[2;37mDim text${esc}[0m  ${esc}[4;33mUnderline${esc}[0m  ${esc}[1;45m${esc}[1;37m purple bg ${esc}[0m\n\`\`\``, inline: false },
+          ],
+          image: '',
+          thumbnail: 'https://cdn.discordapp.com/emojis/1586561501718777997.png?size=128',
+          footer_text: '',
+          footer_icon: '',
+          timestamp: false,
+        },
+        {
+          _id: uid(),
+          color: 5814783,
+          author_name: '',
+          author_url: '',
+          author_icon: '',
+          title: 'Get started',
+          url: '',
+          description: `- To send your first message, pick **Webhook** or **Bot Token** at the top left.\n- In **Webhook** mode, paste the webhook URL for the channel you want to post in.\n  - You can also customize its **name** and **avatar** from the appearance button.\n- To attach **local images**, expand **Images** and drag a file straight into the editor.\n  - Switching to **Components V2** in the sidebar keeps your draft saved automatically.\n- When you are ready, click **Send** at the bottom left.`,
+          fields: [],
+          image: '',
+          thumbnail: '',
+          footer_text: 'Discord Builder · A Petto product',
+          footer_icon: 'https://cdn.discordapp.com/emojis/1586561501718777997.png?size=64',
+          timestamp: true,
+        },
+      ],
+    }],
+  };
 }
 
 function encodeState(s: unknown) {
@@ -103,7 +143,7 @@ function serializeMessage(m: DiscordMessage, whName='', whAvatar='') {
     components: r.buttons.filter(b=>b.label.trim()&&b.url.trim()).map(b=>({
       type:2, style:5, label:b.label.trim(),
       url:b.url.trim(),
-      ...(b.emoji.trim()?{emoji:{name:b.emoji.trim()}}:{}),
+      ...(parseEmojiInput(b.emoji)?{emoji:parseEmojiInput(b.emoji)}:{}),
       ...(b.disabled?{disabled:true}:{}),
     }))
   }));
@@ -161,7 +201,7 @@ function renderAnsi(text: string): React.ReactNode {
 const M_S  = {color:'#c9cdfb',background:'rgba(88,101,242,.3)',borderRadius:3,padding:'0 3px',cursor:'default'} as const;
 const ME_S = {color:'#f8a8c8',background:'rgba(255,105,180,.18)',borderRadius:3,padding:'0 3px',cursor:'default'} as const;
 const CO_S = {background:'#1e1f22',color:'#b9bec7',borderRadius:3,padding:'0 5px',fontFamily:'Consolas,"Courier New",monospace',fontSize:'0.875em'} as const;
-const CB_S:React.CSSProperties = {background:'#1e1f22',color:'#b9bec7',borderRadius:4,padding:'10px 14px',fontFamily:'Consolas,"Courier New",monospace',fontSize:13,margin:'4px 0',whiteSpace:'pre-wrap',wordBreak:'break-all',display:'block'};
+const CB_S:React.CSSProperties = {background:'#1e1f22',color:'#b9bec7',borderRadius:4,padding:'10px 14px',fontFamily:'Consolas,"Courier New",monospace',fontSize:13,margin:'4px 0',whiteSpace:'pre-wrap',wordBreak:'break-word',overflowX:'auto',display:'block'};
 const ANSI_CB:React.CSSProperties = {...CB_S, background:'#111214', color:'#dcddde'};
 const EM_S = {height:'1.3em',verticalAlign:'text-bottom',display:'inline-block'} as const;
 const EMO  = "'gg sans','Noto Sans','Apple Color Emoji','Segoe UI Emoji',sans-serif";
@@ -182,7 +222,9 @@ const EMOJIS:Record<string,string>={
 const _eCache=new Map<string,string|null>();
 function EmojiImg({name,id,animated}:{name:string;id:string;animated?:boolean}){
   const key=`${id}:${animated?'a':'s'}`;
-  const URLS=animated?[`https://cdn.discordapp.com/emojis/${id}.gif?size=64&quality=lossless`,`https://cdn.discordapp.com/emojis/${id}.png`]:[`https://cdn.discordapp.com/emojis/${id}.png`];
+  const URLS=animated
+    ?[`https://cdn.discordapp.com/emojis/${id}.gif?size=64&quality=lossless`,`https://cdn.discordapp.com/emojis/${id}.webp?animated=true&size=64`,`https://cdn.discordapp.com/emojis/${id}.png`]
+    :[`https://cdn.discordapp.com/emojis/${id}.png`,`https://cdn.discordapp.com/emojis/${id}.webp?size=64`];
   const [idx,setIdx]=useState<number>(()=>{const c=_eCache.get(key);if(c===null)return URLS.length;if(c){const i=URLS.indexOf(c);return i>=0?i:0;}return 0;});
   if(idx>=URLS.length)return<span style={{background:'#2b2d31',borderRadius:3,padding:'0 3px',fontSize:'.85em',color:'#b5bac1'}}>:{name}:</span>;
   return<img key={key+idx}src={URLS[idx]}style={EM_S}alt={`:${name}:`}onLoad={()=>_eCache.set(key,URLS[idx])}onError={()=>{const n=idx+1;if(n>=URLS.length)_eCache.set(key,null);setIdx(n);}}/>;
@@ -202,7 +244,7 @@ function SpoilerSpan({ text }: { text: string }) {
   return (
     <span
       onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
-      title={open ? undefined : 'Haz clic para revelar'}
+      title={open ? undefined : 'Click to reveal'}
       style={{
         background: open ? 'rgba(255,255,255,.1)' : '#1e1f22',
         color: open ? 'inherit' : 'transparent',
@@ -221,21 +263,21 @@ function fmtTimestamp(ts: string, fmt?: string): string {
   const diff = Date.now() - Number(ts) * 1000;
   const abs = Math.abs(diff); const past = diff > 0;
   const rel = () => {
-    if (abs < 45000)      return past ? 'hace unos segundos' : 'en unos segundos';
-    if (abs < 2700000)    return (past ? 'hace ' : 'en ') + Math.round(abs / 60000) + ' min';
-    if (abs < 79200000)   return (past ? 'hace ' : 'en ') + Math.round(abs / 3600000) + ' h';
-    if (abs < 2592000000) return (past ? 'hace ' : 'en ') + Math.round(abs / 86400000) + ' días';
-    return (past ? 'hace ' : 'en ') + Math.round(abs / 2592000000) + ' meses';
+    if (abs < 45000)      return past ? 'just now' : 'in a few seconds';
+    if (abs < 2700000)    return past ? `${Math.round(abs / 60000)} min ago` : `in ${Math.round(abs / 60000)} min`;
+    if (abs < 79200000)   return past ? `${Math.round(abs / 3600000)} h ago` : `in ${Math.round(abs / 3600000)} h`;
+    if (abs < 2592000000) return past ? `${Math.round(abs / 86400000)} days ago` : `in ${Math.round(abs / 86400000)} days`;
+    return past ? `${Math.round(abs / 2592000000)} months ago` : `in ${Math.round(abs / 2592000000)} months`;
   };
   switch (fmt) {
-    case 't': return d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
-    case 'T': return d.toLocaleTimeString('es');
-    case 'd': return d.toLocaleDateString('es');
-    case 'D': return d.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
-    case 'f': return d.toLocaleString('es', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    case 'F': return d.toLocaleString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    case 't': return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    case 'T': return d.toLocaleTimeString('en-US');
+    case 'd': return d.toLocaleDateString('en-US');
+    case 'D': return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+    case 'f': return d.toLocaleString('en-US', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    case 'F': return d.toLocaleString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     case 'R': return rel();
-    default:  return d.toLocaleString('es', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    default:  return d.toLocaleString('en-US', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   }
 }
 
@@ -306,8 +348,11 @@ function renderMd(raw:string):React.ReactNode{
       while(i<lines.length&&lines[i].startsWith('> ')){ql.push(lines[i].slice(2));i++;}
       blocks.push(<div key={_k++}style={{display:'flex',margin:'4px 0'}}><div style={{width:4,background:'#4e5058',borderRadius:4,flexShrink:0,marginRight:12}}/><div style={{flex:1,minWidth:0}}>{renderMd(ql.join('\n'))}</div></div>);
       continue;
-    }else if(/^( {0,3})[-*] /.test(line)){
-      blocks.push(<div key={_k++}style={{display:'flex',gap:6,lineHeight:1.375,paddingLeft:4,fontFamily:EMO}}><span style={{color:'#b5bac1',flexShrink:0}}>•</span><span>{ri(line.replace(/^( {0,3})[-*] /,''))}</span></div>);
+    }else if(/^( *)[-*] /.test(line)){
+      const bm=line.match(/^( *)[-*] (.*)$/)!;
+      const indent=bm[1].length;
+      const nested=indent>=2;
+      blocks.push(<div key={_k++}style={{display:'flex',gap:6,lineHeight:1.375,paddingLeft:nested?Math.min(48,4+indent*9):4,fontFamily:EMO}}><span style={{color:'#b5bac1',flexShrink:0}}>{nested?'◦':'•'}</span><span>{ri(bm[2])}</span></div>);
     }else if(/^\d+\. /.test(line)){
       const dot=line.indexOf('. ');const num=line.slice(0,dot);
       blocks.push(<div key={_k++}style={{display:'flex',gap:6,lineHeight:1.375,paddingLeft:4,fontFamily:EMO}}><span style={{color:'#b5bac1',flexShrink:0,minWidth:16,textAlign:'right'}}>{num}.</span><span>{ri(line.slice(dot+2))}</span></div>);
@@ -397,7 +442,7 @@ function MessagePreview({msg,idx,whName,whAvatar,fetchedInfo}:{msg:DiscordMessag
                 onMouseEnter={e=>{if(!btn.disabled)e.currentTarget.style.background='#43464e';}}
                 onMouseLeave={e=>{e.currentTarget.style.background='#383a40';}}
                 onClick={e=>{if(!btn.url||btn.disabled)e.preventDefault();}}>
-                {btn.emoji&&<Twemoji emoji={btn.emoji} size={16}/>}
+                {btn.emoji&&(()=>{const em=parseEmojiInput(btn.emoji);return em?.id?<EmojiImg name={em.name} id={em.id} animated={em.animated}/>:em?.name?<Twemoji emoji={em.name} size={16}/>:null;})()}
                 <span>{btn.label||'Button'}</span>
                 <Fi name="share-square" style={{fontSize:13,opacity:0.75,marginLeft:1}}/>
               </a>
@@ -487,10 +532,10 @@ function EmbedItem({embed,onChange,onRemove,onDup,onMoveUp,onMoveDown,canUp,canD
         </div>
         <div style={{display:'flex',alignItems:'center',gap:2,flexShrink:0}}onClick={e=>e.stopPropagation()}>
           <span style={{fontSize:10.5,fontWeight:700,color:DTOT>6000?'#f38588':DTOT>5000?'#fcc419':'#9ea5ae',background:'#1e1f22',border:'1px solid #3f4147',borderRadius:99,padding:'1px 6px',marginRight:4,fontVariantNumeric:'tabular-nums'}}>{DTOT}</span>
-          <button className="eb-icon-btn" onClick={onMoveUp}disabled={!canUp}title="Subir"><Fi name="arrow-up" style={{fontSize:13}}/></button>
-          <button className="eb-icon-btn" onClick={onMoveDown}disabled={!canDown}title="Bajar"><Fi name="arrow-down" style={{fontSize:13}}/></button>
-          <button className="eb-icon-btn" onClick={onDup}title="Duplicar"><Fi name="copy" style={{fontSize:13}}/></button>
-          <button className="eb-icon-btn danger" onClick={()=>{if(confirm(t('eb_confirm_embed')))onRemove();}}title="Eliminar"><Fi name="trash" style={{fontSize:13}}/></button>
+          <button className="eb-icon-btn" onClick={onMoveUp}disabled={!canUp}title="Move up"><Fi name="arrow-up" style={{fontSize:13}}/></button>
+          <button className="eb-icon-btn" onClick={onMoveDown}disabled={!canDown}title="Move down"><Fi name="arrow-down" style={{fontSize:13}}/></button>
+          <button className="eb-icon-btn" onClick={onDup}title="Duplicate"><Fi name="copy" style={{fontSize:13}}/></button>
+          <button className="eb-icon-btn danger" onClick={()=>{if(confirm(t('eb_confirm_embed')))onRemove();}}title="Delete"><Fi name="trash" style={{fontSize:13}}/></button>
         </div>
       </div>
 
@@ -539,8 +584,8 @@ function EmbedItem({embed,onChange,onRemove,onDup,onMoveUp,onMoveDown,canUp,canD
                   <label style={{display:'flex',alignItems:'center',gap:5,fontSize:11.5,color:'#c8ccd2',cursor:'pointer',marginRight:4}}>
                     <input type="checkbox"checked={f.inline}onChange={e=>updField(f._id,{inline:e.target.checked})}style={{width:'auto',margin:0}}/>{t('eb_inline')}
                   </label>
-                  <button className="eb-icon-btn" onClick={()=>{const arr=[...embed.fields];arr.splice(fi,0,{...f,_id:uid()});onChange({fields:arr});}}title="Duplicar"><Fi name="copy" style={{fontSize:12}}/></button>
-                  <button className="eb-icon-btn danger" onClick={()=>delField(f._id)}title="Eliminar"><Fi name="trash" style={{fontSize:12}}/></button>
+                  <button className="eb-icon-btn" onClick={()=>{const arr=[...embed.fields];arr.splice(fi,0,{...f,_id:uid()});onChange({fields:arr});}}title="Duplicate"><Fi name="copy" style={{fontSize:12}}/></button>
+                  <button className="eb-icon-btn danger" onClick={()=>delField(f._id)}title="Delete"><Fi name="trash" style={{fontSize:12}}/></button>
                 </div>
                 <Inp value={f.name}onChange={v=>updField(f._id,{name:v})}placeholder={t('eb_field_name_ph')}maxLen={256}/>
                 <Tex value={f.value}onChange={v=>updField(f._id,{value:v})}placeholder={t('eb_field_value_ph')}rows={4}maxLen={1024}toolbar/>
@@ -555,24 +600,24 @@ function EmbedItem({embed,onChange,onRemove,onDup,onMoveUp,onMoveDown,canUp,canD
           <Collapsible label={t('eb_images')} icon="picture">
             <div style={{display:'flex',flexDirection:'column',gap:10}}>
               <div>
-                <Inp label={t('eb_image')}value={embed.image}onChange={v=>onChange({image:v})}placeholder="https://... o attachment://imagen.png"/>
+                <Inp label={t('eb_image')}value={embed.image}onChange={v=>onChange({image:v})}placeholder="https://... or attachment://image.png"/>
                 <FileDropzone
                   value={embed.image}
                   onChange={url=>onChange({image:url})}
                   accept="image/*"
-                  label="Arrastra una imagen o haz clic"
-                  hint="PNG, JPG, GIF o WebP · Máx. 10 MB"
+                  label="Drag an image or click"
+                  hint="PNG, JPG, GIF, or WebP · Max 10 MB"
                   onError={msg=>addToast(msg,'err')}
                 />
               </div>
               <div>
-                <Inp label={t('eb_thumbnail')}value={embed.thumbnail}onChange={v=>onChange({thumbnail:v})}placeholder="https://... o attachment://thumb.png"/>
+                <Inp label={t('eb_thumbnail')}value={embed.thumbnail}onChange={v=>onChange({thumbnail:v})}placeholder="https://... or attachment://thumb.png"/>
                 <FileDropzone
                   value={embed.thumbnail}
                   onChange={url=>onChange({thumbnail:url})}
                   accept="image/*"
-                  label="Arrastra un thumbnail o haz clic"
-                  hint="PNG, JPG, GIF o WebP · Máx. 10 MB"
+                  label="Drag a thumbnail or click"
+                  hint="PNG, JPG, GIF, or WebP · Max 10 MB"
                   onError={msg=>addToast(msg,'err')}
                 />
               </div>
@@ -593,10 +638,10 @@ function EmbedItem({embed,onChange,onRemove,onDup,onMoveUp,onMoveDown,canUp,canD
           <Collapsible label={t('eb_ansi')} icon="palette">
             <div style={{fontSize:11,color:'#9ea5ae',lineHeight:1.6}}>
               {t('eb_ansi_tip')} <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>{`\`\`\`ansi`}</code><br/>
-              Códigos de color: <span style={{color:'#dc322f'}}>31</span> <span style={{color:'#859900'}}>32</span> <span style={{color:'#b58900'}}>33</span> <span style={{color:'#268bd2'}}>34</span> <span style={{color:'#d33682'}}>35</span> <span style={{color:'#2aa198'}}>36</span> <span style={{color:'#dcddde'}}>37</span><br/>
-              Modificadores: <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>1</code>=bold <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>2</code>=tenue <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>4</code>=subrayado <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>0</code>=reset
+              Color codes: <span style={{color:'#dc322f'}}>31</span> <span style={{color:'#859900'}}>32</span> <span style={{color:'#b58900'}}>33</span> <span style={{color:'#268bd2'}}>34</span> <span style={{color:'#d33682'}}>35</span> <span style={{color:'#2aa198'}}>36</span> <span style={{color:'#dcddde'}}>37</span><br/>
+              Modifiers: <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>1</code>=bold <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>2</code>=dim <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>4</code>=underline <code style={{background:'#1e1f22',border:'1px solid #3f4147',color:'#dbdee1',padding:'1px 5px',borderRadius:3,fontSize:10}}>0</code>=reset
             </div>
-            <pre style={{...ANSI_CB,fontSize:11,marginTop:6}}>{renderAnsi(`${ESC}[1;32mVerde bold${ESC}[0m  ${ESC}[2;33mAmarillo tenue${ESC}[0m  ${ESC}[4;34mAzul subrayado${ESC}[0m\n${ESC}[1;45m${ESC}[1;37m fondo morado ${ESC}[0m  ${ESC}[2;31mRojo dim${ESC}[0m`)}</pre>
+            <pre style={{...ANSI_CB,fontSize:11,marginTop:6}}>{renderAnsi(`\x1b[1;32mGreen bold\x1b[0m  \x1b[2;33mYellow dim\x1b[0m  \x1b[4;34mBlue underline\x1b[0m\n\x1b[1;45m\x1b[1;37m purple bg \x1b[0m  \x1b[2;31mRed dim\x1b[0m`)}</pre>
           </Collapsible>
         </div>
       </SmoothCollapse>
@@ -646,12 +691,12 @@ function MessageSection({msg,onChange,onRemove,onDup,index,total,forceCollapse,d
         </div>
         <div style={{display:'flex',alignItems:'center',gap:2}}onClick={e=>e.stopPropagation()}>
           {total>1&&onToggleDisabled&&(
-            <button className="eb-icon-btn" style={{color:disabled?'#f38588':'#57f287'}}onClick={onToggleDisabled}title={disabled?'Incluir en envío':'Excluir del envío'}>
+            <button className="eb-icon-btn" style={{color:disabled?'#f38588':'#57f287'}}onClick={onToggleDisabled}title={disabled?'Include in send':'Exclude from send'}>
               <Fi name={disabled?'cross':'check'} style={{fontSize:13}}/>
             </button>
           )}
-          <button className="eb-icon-btn" onClick={onDup}title="Duplicar mensaje"><Fi name="copy" style={{fontSize:13}}/></button>
-          {total>1&&<button className="eb-icon-btn danger" onClick={()=>{if(confirm(t('eb_confirm_msg')))onRemove();}}title="Eliminar mensaje"><Fi name="trash" style={{fontSize:13}}/></button>}
+          <button className="eb-icon-btn" onClick={onDup}title="Duplicate message"><Fi name="copy" style={{fontSize:13}}/></button>
+          {total>1&&<button className="eb-icon-btn danger" onClick={()=>{if(confirm(t('eb_confirm_msg')))onRemove();}}title="Delete message"><Fi name="trash" style={{fontSize:13}}/></button>}
         </div>
       </div>
 
@@ -688,27 +733,34 @@ function MessageSection({msg,onChange,onRemove,onDup,index,total,forceCollapse,d
 
           {/* Link button rows */}
           <div style={{marginTop:10,borderTop:'1px solid #35373e',paddingTop:10}}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:rows.length?8:0}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:rows.length?6:0}}>
               <span style={{...LS,marginBottom:0}}>{t('eb_link_btns',rows.length,5)}</span>
               <button className="btn-secondary" onClick={addRow}disabled={rows.length>=5}style={{color:rows.length>=5?'#6d7179':'#57f287',fontSize:11,fontWeight:700,padding:'4px 9px',minHeight:0}}>
                 {t('eb_add_row')}
               </button>
             </div>
+            {rows.length>0&&(
+              <div style={{fontSize:10.5,color:'#8b919c',marginBottom:8,lineHeight:1.4}}>
+                Link buttons only (URL required). Emoji: <code style={{background:'#1e1f22',border:'1px solid #3f4147',borderRadius:3,padding:'0 4px',color:'#dbdee1'}}>😀</code>, <code style={{background:'#1e1f22',border:'1px solid #3f4147',borderRadius:3,padding:'0 4px',color:'#dbdee1'}}>&lt;:name:id&gt;</code>, or <code style={{background:'#1e1f22',border:'1px solid #3f4147',borderRadius:3,padding:'0 4px',color:'#dbdee1'}}>name:id</code>
+              </div>
+            )}
             {rows.map((row,ri)=>(
               <div key={row._id} style={{background:'#23252a',borderRadius:7,padding:'10px',marginBottom:7,border:'1px solid #3f4147'}}>
                 <div style={{display:'flex',alignItems:'center',gap:5,marginBottom:7}}>
                   <span style={{fontSize:10.5,color:'#9ea5ae',fontWeight:700,flex:1}}>{t('eb_btn_row_n',ri+1)}</span>
                   <button className="btn-secondary" onClick={()=>addBtn(row._id)}disabled={row.buttons.length>=5}style={{fontSize:11,fontWeight:600,padding:'3px 8px',minHeight:0}}>{t('eb_add_link_btn')}</button>
-                  <button className="eb-icon-btn danger" onClick={()=>delRow(row._id)}title="Eliminar fila"><Fi name="trash" style={{fontSize:12}}/></button>
+                  <button className="eb-icon-btn danger" onClick={()=>delRow(row._id)}title="Delete row"><Fi name="trash" style={{fontSize:12}}/></button>
                 </div>
                 {row.buttons.map((btn,bi)=>(
                   <div key={btn._id} style={{display:'flex',gap:5,alignItems:'flex-start',marginBottom:6}}>
-                    <div style={{flex:2,display:'flex',flexDirection:'column',gap:4}}>
-                      <input value={btn.label}onChange={e=>updBtn(row._id,btn._id,{label:e.target.value})}placeholder={t('eb_btn_label_ph')}style={{...IS,padding:'6px 9px',fontSize:12}}/>
+                    <div style={{flex:1,display:'flex',flexDirection:'column',gap:4,minWidth:0}}>
+                      <div style={{display:'flex',gap:5}}>
+                        <input value={btn.label}onChange={e=>updBtn(row._id,btn._id,{label:e.target.value})}placeholder={t('eb_btn_label_ph')}style={{...IS,flex:1,padding:'6px 9px',fontSize:12}}/>
+                        <input value={btn.emoji}onChange={e=>updBtn(row._id,btn._id,{emoji:e.target.value})}placeholder={t('eb_btn_emoji_ph')}title="Unicode emoji, <:name:id>, <a:name:id>, or name:id"style={{...IS,width:138,padding:'6px 9px',fontSize:12}}/>
+                      </div>
                       <input value={btn.url}onChange={e=>updBtn(row._id,btn._id,{url:e.target.value})}placeholder={t('eb_btn_url_ph')}style={{...IS,padding:'6px 9px',fontSize:12}}/>
                     </div>
-                    <input value={btn.emoji}onChange={e=>updBtn(row._id,btn._id,{emoji:e.target.value})}placeholder={t('eb_btn_emoji_ph')}style={{...IS,width:84,padding:'6px 9px',fontSize:12}}/>
-                    <button className="eb-icon-btn danger" style={{marginTop:2}} onClick={()=>delBtn(row._id,btn._id)}title="Eliminar botón"><Fi name="trash" style={{fontSize:12}}/></button>
+                    <button className="eb-icon-btn danger" style={{marginTop:2}} onClick={()=>delBtn(row._id,btn._id)}title="Delete button"><Fi name="trash" style={{fontSize:12}}/></button>
                   </div>
                 ))}
               </div>
@@ -733,7 +785,7 @@ function messageFromPayload(payload:ImportedPayload):DiscordMessage|null{
       rows:(payload.components||[]).filter((c:any)=>c.type===1&&Array.isArray(c.components)).map((row:any)=>({
         _id:uid(),
         buttons:row.components.filter((b:any)=>b.style===5).map((b:any)=>({
-          _id:uid(),label:b.label||'',url:b.url||'',emoji:b.emoji?.name||'',disabled:!!b.disabled,
+          _id:uid(),label:b.label||'',url:b.url||'',emoji:formatEmojiInput(b.emoji),disabled:!!b.disabled,
         }))
       })),
       embeds:(payload.embeds||[]).map((e:any)=>({
@@ -937,16 +989,19 @@ function EmbedBuilderCore(){
 
   const toggleDisabledMsg=(id:string)=>setDisabledMsgs(prev=>{const next=new Set(prev);next.has(id)?next.delete(id):next.add(id);return next;});
 
+  const parseMsgId=(v:string)=>{const m=v.match(/\/(\d+)$/);return m?m[1]:v.trim();};
+
   const handleSend=async()=>{
     const enabledMsgs=state.messages.filter(m=>!disabledMsgs.has(m._id));
-    if(!enabledMsgs.length){addToast('No hay mensajes seleccionados para enviar','err');return;}
+    if(!enabledMsgs.length){addToast('No messages selected to send.','err');return;}
     const msgs=enabledMsgs.map(m=>serializeMessage(m,whName,whAvatar));
-    if(msgs.every(m=>!m.content&&(!m.embeds||!m.embeds.length))){addToast(t('eb_no_content'),'err');return;}
-    if(messageId&&msgs.length>1){addToast(t('eb_only_one_edit'),'warn');return;}
+    if(msgs.every(m=>!m.content&&(!m.embeds||!m.embeds.length)&&(!m.components||!m.components.length))){addToast(t('eb_no_content'),'err');return;}
+    const targetMsgId=parseMsgId(messageId);
+    if(targetMsgId&&msgs.length>1){addToast(t('eb_only_one_edit'),'warn');return;}
     setSending(true);setStatus({msg:'…',kind:'info'});let ok=0;
     for(let i=0;i<msgs.length;i++){
       const payload=msgs[i];
-      if(!payload.content&&(!payload.embeds||!payload.embeds.length))continue;
+      if(!payload.content&&(!payload.embeds||!payload.embeds.length)&&(!payload.components||!payload.components.length))continue;
       const atts=collectEmbedAttachments(enabledMsgs[i].embeds);
       const attachMeta=atts.map((a,idx)=>({id:idx,filename:a.name}));
       setProgress(msgs.length>1?`Msg ${i+1}/${msgs.length}…`:'');
@@ -954,30 +1009,43 @@ function EmbedBuilderCore(){
         let res:Response;
         if(mode==='webhook'){
           if(!webhookUrl){addToast(t('eb_err_webhook'),'err');setMobileTab('setup');setSending(false);return;}
+          let u:URL;
           try{
-            const u=new URL(webhookUrl);u.searchParams.set('wait','true');
-            if(threadId.trim())u.searchParams.set('thread_id',threadId.trim());
-            if(messageId){
-              u.pathname=u.pathname+`/messages/${messageId}`;
-              // A message that uses components V2 cannot be changed into a normal one: it is told before Discord answers a bare 400.
-              const current=await fetch(u.toString()).then(r=>r.ok?r.json():null).catch(()=>null) as any;
-              if(current&&typeof current.flags==='number'&&(current.flags&(1<<15))){const m=t('eb_v2_message');setStatus({msg:m,kind:'err'});addToast(m,'err');setSending(false);return;}
-            }
-            const whBody:any={...payload};
-            if(replyId.trim()&&!messageId)whBody.message_reference={message_id:replyId.trim(),fail_if_not_exists:false};
-            if(atts.length>0){
-              whBody.attachments=attachMeta;
-              const fd=new FormData();
-              fd.append('payload_json',JSON.stringify(whBody));
-              atts.forEach((a,idx)=>fd.append(`files[${idx}]`,a.file,a.name));
-              res=await fetch(u.toString(),{method:messageId?'PATCH':'POST',body:fd});
-            }else{
-              res=await fetch(u.toString(),{method:messageId?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(whBody)});
-            }
-          }catch{addToast(t('eb_err_webhook_invalid'),'err');setSending(false);return;}
+            u=new URL(webhookUrl);
+          }catch{
+            setStatus({msg:t('eb_err_webhook_invalid'),kind:'err'});
+            addToast(t('eb_err_webhook_invalid'),'err');
+            setSending(false);
+            return;
+          }
+          if(u.pathname.startsWith('/api/webhooks/')){
+            u.pathname='/api/v10/webhooks/'+u.pathname.slice('/api/webhooks/'.length);
+          }
+          u.searchParams.set('wait','true');
+          if(Array.isArray(payload.components)&&payload.components.length>0){
+            u.searchParams.set('with_components','true');
+          }
+          if(threadId.trim())u.searchParams.set('thread_id',threadId.trim());
+          if(targetMsgId){
+            u.pathname=u.pathname+`/messages/${targetMsgId}`;
+            // A message that uses components V2 cannot be changed into a normal one: it is told before Discord answers a bare 400.
+            const current=await fetch(u.toString()).then(r=>r.ok?r.json():null).catch(()=>null) as any;
+            if(current&&typeof current.flags==='number'&&(current.flags&(1<<15))){const m=t('eb_v2_message');setStatus({msg:m,kind:'err'});addToast(m,'err');setSending(false);return;}
+          }
+          const whBody:any={...payload};
+          if(replyId.trim()&&!targetMsgId)whBody.message_reference={message_id:replyId.trim(),fail_if_not_exists:false};
+          if(atts.length>0){
+            whBody.attachments=attachMeta;
+            const fd=new FormData();
+            fd.append('payload_json',JSON.stringify(whBody));
+            atts.forEach((a,idx)=>fd.append(`files[${idx}]`,a.file,a.name));
+            res=await fetch(u.toString(),{method:targetMsgId?'PATCH':'POST',body:fd});
+          }else{
+            res=await fetch(u.toString(),{method:targetMsgId?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(whBody)});
+          }
         }else{
           if(!token||!channelId){addToast(t('eb_err_creds'),'err');setMobileTab('setup');setSending(false);return;}
-          const apiBody={...payload,token,channelId,threadId:threadId||undefined,messageId:messageId||undefined,replyId:replyId.trim()||undefined};
+          const apiBody={...payload,token,channelId,threadId:threadId||undefined,messageId:targetMsgId||undefined,replyId:replyId.trim()||undefined};
           if(atts.length>0){
             const fd=new FormData();
             fd.append('payload',JSON.stringify({...apiBody,attachments:attachMeta}));
@@ -992,7 +1060,7 @@ function EmbedBuilderCore(){
         if(!res.ok){const msg=getErr({...data,status:res.status});setStatus({msg,kind:'err'});addToast(msg,'err');setSending(false);return;}
         ok++;if(msgs.length===1)setStatus({msg:`✓ ${t('eb_sent',data.id)}`,kind:'ok'});
         if(data.id)recordSend({id:data.id+Date.now(),msgId:data.id,mode});
-      }catch(e){const msg=`Error de red: ${e}`;setStatus({msg,kind:'err'});addToast(msg,'err');setSending(false);return;}
+      }catch(e){const msg=`Network error: ${e}`;setStatus({msg,kind:'err'});addToast(msg,'err');setSending(false);return;}
     }
     if(ok>1){const m=`✓ ${t('eb_sent_multi',ok)}`;setStatus({msg:m,kind:'ok'});addToast(m,'ok');}
     setProgress('');setSending(false);
@@ -1186,7 +1254,7 @@ function EmbedBuilderCore(){
 
       {/* Status bar */}
       <div className="status-bar">
-        <span className={`msg${status?' '+status.kind:''}`}>{status?.msg??t('eb_ready')}</span>
+        <span className={`msg${status?' '+status.kind:''}`} title={status?.msg ?? ''}>{status?.msg??t('eb_ready')}</span>
         <small>{state.messages.length!==1?t('eb_sb_msgs',state.messages.length):t('eb_sb_msg',state.messages.length)}</small>
         <span className="sb-sep" style={{color:'#6d7179'}}>·</span>
         <small>{totalEmbeds!==1?t('eb_sb_embeds',totalEmbeds):t('eb_sb_embed',totalEmbeds)}</small>

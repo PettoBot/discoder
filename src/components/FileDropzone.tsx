@@ -17,8 +17,8 @@ export default function FileDropzone({
   value,
   onChange,
   accept,
-  label = 'Arrastra un archivo aquí o haz clic',
-  hint = 'Máx. 10 MB',
+  label = 'Drag a file here or click',
+  hint = 'Max 10 MB',
   onError,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -30,11 +30,11 @@ export default function FileDropzone({
   const handleFile = (file: File | undefined) => {
     if (!file) return;
     if (file.size > MAX_SIZE_BYTES) {
-      onError?.(`El archivo supera 10 MB (${formatBytes(file.size)})`);
+      onError?.(`File exceeds 10 MB (${formatBytes(file.size)})`);
       return;
     }
     if (accept && accept.startsWith('image/') && !file.type.startsWith('image/')) {
-      onError?.('Selecciona un archivo de imagen válido.');
+      onError?.('Please select a valid image file.');
       return;
     }
     const entry = registerAttachment(file);
@@ -81,8 +81,8 @@ export default function FileDropzone({
             type="button"
             className="dropzone-clear"
             onClick={handleRemove}
-            title="Quitar archivo"
-            aria-label="Quitar archivo"
+            title="Remove file"
+            aria-label="Remove file"
           >
             <Fi name="trash" style={{ fontSize: 13 }} />
           </button>
