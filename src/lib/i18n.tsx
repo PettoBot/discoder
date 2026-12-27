@@ -62,7 +62,7 @@ const T = {
     security_desc_token: 'Estás a punto de ingresar el token de tu bot. Esta credencial permite controlar el bot completamente. Nunca compartas tu token con nadie.',
     security_desc_webhook: 'Estás a punto de ingresar una URL de webhook. Esta URL permite publicar mensajes en el canal vinculado sin autenticación adicional.',
     security_local: 'Tu credencial se guarda localmente en tu navegador (localStorage) y se envía directamente a Discord - nunca a servidores externos. Esta app corre en local.',
-    security_confirm: 'Sí, continuar →',
+    security_confirm: 'Sí, continuar',
 
     // Coming soon modal
     cs_title: 'Próximamente', cs_sub: 'Embeds normales de Discord',
@@ -322,7 +322,7 @@ const T = {
     security_desc_token: 'You are about to enter your bot token. This credential allows full control of your bot. Never share your token with anyone.',
     security_desc_webhook: 'You are about to enter a webhook URL. This URL allows posting messages in the linked channel without additional authentication.',
     security_local: 'Your credentials are stored locally in your browser (localStorage) and sent directly to Discord - never to external servers. This app runs locally.',
-    security_confirm: 'Yes, continue →',
+    security_confirm: 'Yes, continue',
 
     cs_title: 'Coming Soon', cs_sub: 'Normal Discord Embeds',
     cs_desc: 'Support for normal embeds (type 0, with fields, image, footer, author…) is in development.',
@@ -549,7 +549,7 @@ const T = {
     security_desc_token: 'Você está prestes a inserir o token do seu bot. Essa credencial permite controle total do bot. Nunca compartilhe seu token com ninguém.',
     security_desc_webhook: 'Você está prestes a inserir uma URL de webhook. Essa URL permite publicar mensagens no canal vinculado sem autenticação adicional.',
     security_local: 'Suas credenciais são armazenadas localmente no seu navegador (localStorage) e enviadas diretamente ao Discord - nunca a servidores externos. Este app roda localmente.',
-    security_confirm: 'Sim, continuar →',
+    security_confirm: 'Sim, continuar',
 
     cs_title: 'Em breve', cs_sub: 'Embeds normais do Discord',
     cs_desc: 'O suporte para embeds normais (tipo 0, com campos, imagem, footer, author…) está em desenvolvimento.',
