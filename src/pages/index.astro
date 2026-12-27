@@ -1,3 +1,22 @@
 ---
-return Astro.redirect('/app/editor#components', 302);
+import '../styles/app.css';
+import '../styles/landing.css';
+import LandingPage from '../components/LandingPage';
+import SeoHead from '../components/SeoHead.astro';
 ---
+<!DOCTYPE html>
+<html lang="en" class="lp-html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <SeoHead
+    title="Discoder | Visual Studio for Discord Messages, Icons & Graphics"
+    description="Free, open-source Discord visual studio by Petto. Build Components V2, classic embeds, role icons, animated badges, profile kits, and multi-layer graphics right in your browser."
+    path="/"
+  />
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-solid-rounded/css/uicons-solid-rounded.css" />
+</head>
+<body>
+  <LandingPage client:only="react" />
+</body>
+</html>
