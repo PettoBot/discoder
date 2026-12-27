@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",
-    "@astrojs/react": "^5.0.7",
+    "@astrojs/react": "^6.0.6",
     "astro": "^6.4.6",
     "gifenc": "^1.0.3",
     "html2canvas": "^1.4.1",
