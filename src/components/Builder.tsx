@@ -584,8 +584,13 @@ function BuilderCore() {
         editUrl.searchParams.set('with_components', 'true');
         if (threadId) editUrl.searchParams.set('thread_id', threadId);
         // The message may have been sent with text or embeds. A components message cannot have them, so they are cleared (Discord answers 50035 otherwise).
-        const body: any = { flags: 1 << 15, content: null, embeds: [], components: serialize(activeNodes) };
-        if (!state.allowedMentions) body.allowed_mentions = { parse: [] };
+        const body: any = {
+          flags: 1 << 15,
+          content: null,
+          embeds: [],
+          components: serialize(activeNodes),
+          allowed_mentions: state.allowedMentions ? { parse: ['everyone', 'roles', 'users'] } : { parse: [] },
+        };
         res = await fetch(editUrl.toString(), {
           method: 'PATCH', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
@@ -701,7 +706,9 @@ function BuilderCore() {
           const discordBody: any = { flags: 1 << 15, components: serialize(nodes) };
           if (whName.trim()) discordBody.username = whName.trim();
           if (whAvatar.trim()) discordBody.avatar_url = whAvatar.trim();
-          if (!state.allowedMentions) discordBody.allowed_mentions = { parse: [] };
+          discordBody.allowed_mentions = state.allowedMentions
+            ? { parse: ['everyone', 'roles', 'users'] }
+            : { parse: [] };
           if (replyId.trim()) discordBody.message_reference = { message_id: replyId.trim(), fail_if_not_exists: false };
           if (atts.length > 0) {
             const fd = new FormData();
