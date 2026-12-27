@@ -490,7 +490,7 @@ function LandingCore() {
               <p>{T.ossSub}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 <a href="https://github.com/PettoBot/discoder" target="_blank" rel="noreferrer" className="lp-btn-pri">{T.ossGit} ↗</a>
-                <a href="https://github.com/PettoBot/discoder/blob/master/SECURITY.md" target="_blank" rel="noreferrer" className="lp-btn-sec">{T.ossSec}</a>
+                <a href="/security" className="lp-btn-sec">{T.ossSec}</a>
               </div>
             </div>
             <ul className="lp-oss-list">
@@ -573,7 +573,7 @@ function LandingCore() {
               <a href="/docs#markdown">Markdown &amp; ANSI</a>
               <a href="/docs#troubleshooting">Troubleshooting</a>
               <a href="/docs#api-self-host">API &amp; Self-Hosting</a>
-              <a href="https://github.com/PettoBot/discoder/blob/master/SECURITY.md" target="_blank" rel="noreferrer">Security Policy</a>
+              <a href="/security">Security Policy</a>
             </div>
 
             <div className="lp-foot-col">
@@ -581,8 +581,9 @@ function LandingCore() {
               <a href="https://petto.sbs" target="_blank" rel="noreferrer">Petto</a>
               <a href="https://discord.gg/GXRfVf3wpf" target="_blank" rel="noreferrer">Support Server</a>
               <a href="https://github.com/PettoBot/discoder" target="_blank" rel="noreferrer">GitHub</a>
-              <a href="https://petto.sbs/terms" target="_blank" rel="noreferrer">Terms of Service</a>
-              <a href="https://petto.sbs/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>
+              <a href="/terms">Terms of Service</a>
+              <a href="/privacy">Privacy Policy</a>
+              <a href="/security">Security Policy</a>
               <a href="https://github.com/PettoBot/discoder/blob/master/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
             </div>
           </div>
@@ -590,9 +591,9 @@ function LandingCore() {
           <div className="lp-foot-bottom">
             <span>{T.copy}</span>
             <div className="lp-foot-legal">
-              <a href="https://petto.sbs/terms" target="_blank" rel="noreferrer">Terms</a>
-              <a href="https://petto.sbs/privacy" target="_blank" rel="noreferrer">Privacy</a>
-              <a href="/docs#privacy">Data Handling</a>
+              <a href="/terms">Terms</a>
+              <a href="/privacy">Privacy</a>
+              <a href="/security">Security</a>
             </div>
           </div>
         </div>

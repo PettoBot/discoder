@@ -47,8 +47,9 @@ Legacy URLs (`/`, `/embed`, `/tools`, `/tools#welcome-card`, `#import=...`, `#st
 
 Discoder is a [Petto](https://petto.sbs) product maintained by Liam and the Petto Team. It is a web tool, not a bot: you do not invite it to a server and it has no slash commands.
 
-- [Terms of Service](https://petto.sbs/terms)
-- [Privacy Policy](https://petto.sbs/privacy)
+- [Terms of Service](https://discoder.petto.sbs/terms)
+- [Privacy Policy](https://discoder.petto.sbs/privacy)
+- [Security Policy](https://discoder.petto.sbs/security)
 
 ### Privacy & credentials
 
