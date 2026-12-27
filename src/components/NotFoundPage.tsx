@@ -48,7 +48,7 @@ function NotFoundCore() {
   const [missingPath, setMissingPath] = useState('');
 
   useEffect(() => {
-    setMissingPath(window.location.pathname + window.location.search);
+    setMissingPath(window.location.pathname);
   }, []);
 
   const T = L === 'es'

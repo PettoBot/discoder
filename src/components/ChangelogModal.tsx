@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Fi } from './Icons';
 import { useT } from '../lib/i18n';
 
@@ -420,12 +420,48 @@ function ReleaseBadgeIcon() {
 export default function ChangelogModal({ onClose }: Props) {
   const { lang } = useT();
   const [showHistory, setShowHistory] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const copy = LATEST_COPY[lang] ?? LATEST_COPY.en;
   const changelog = CL[lang] ?? CL.en;
 
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      prev?.focus?.();
+    };
+  }, [onClose]);
+
   return (
     <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="cl-modal" role="dialog" aria-modal="true" aria-labelledby="cl-title">
+      <div ref={dialogRef} className="cl-modal" role="dialog" aria-modal="true" aria-labelledby="cl-title">
         <div className="cl-hero">
           <div className="cl-hero-row">
             <div className="cl-hero-logo">
@@ -500,7 +536,7 @@ export default function ChangelogModal({ onClose }: Props) {
           >
             {showHistory ? copy.backBtn : copy.historyBtn}
           </button>
-          <button type="button" className="cl-btn-pri" onClick={onClose}>
+          <button ref={closeBtnRef} type="button" className="cl-btn-pri" onClick={onClose}>
             {copy.closeBtn}
           </button>
         </div>

@@ -358,13 +358,13 @@ function LandingCore() {
                     )}
                     <div className="lp-dc-footer">
                       <span>Discoder · Petto</span>
-                      {showTs && <span>• Today at 15:20</span>}
+                      {showTs && <span>• {L === 'es' ? 'Hoy a las 15:20' : L === 'pt' ? 'Hoje às 15:20' : 'Today at 15:20'}</span>}
                     </div>
                   </div>
                 </div>
                 {showBtns && (
                   <div className="lp-dc-btns">
-                    <a href="/app/editor#components" className="lp-dc-btn primary">Open Editor</a>
+                    <a href="/app/editor#components" className="lp-dc-btn primary">{T.openApp}</a>
                     <a href="/docs" className="lp-dc-btn">Docs</a>
                     <a href="https://petto.sbs" target="_blank" rel="noreferrer" className="lp-dc-btn">Petto</a>
                   </div>
@@ -557,8 +557,8 @@ function LandingCore() {
               <h4>{T.footProd}</h4>
               <a href="/app/editor#components">Components V2</a>
               <a href="/app/editor#embed">Embed Builder</a>
-              <a href="/app/editor#tools">Utility Tools</a>
-              <a href="/docs">Documentation</a>
+              <a href="/app/editor#tools">{L === 'es' ? 'Utilidades' : L === 'pt' ? 'Utilitários' : 'Utility Tools'}</a>
+              <a href="/docs">{L === 'es' ? 'Documentación' : L === 'pt' ? 'Documentação' : 'Documentation'}</a>
               <button type="button" onClick={() => setChangelogOpen(true)}>Changelog</button>
             </div>
 
@@ -574,24 +574,24 @@ function LandingCore() {
 
             <div className="lp-foot-col">
               <h4>{T.footRes}</h4>
-              <a href="/docs#getting-started">Getting Started</a>
+              <a href="/docs#getting-started">{L === 'es' ? 'Primeros pasos' : L === 'pt' ? 'Primeiros passos' : 'Getting Started'}</a>
               <a href="/docs#markdown">Markdown &amp; ANSI</a>
-              <a href="/docs#troubleshooting">Troubleshooting</a>
-              <a href="/docs#api-self-host">API &amp; Self-Hosting</a>
-              <a href="/security">Security Policy</a>
+              <a href="/docs#troubleshooting">{L === 'es' ? 'Solución de problemas' : L === 'pt' ? 'Solução de problemas' : 'Troubleshooting'}</a>
+              <a href="/docs#api-self-host">{L === 'es' ? 'API y autohospedaje' : L === 'pt' ? 'API e auto-hospedagem' : 'API & Self-Hosting'}</a>
+              <a href="/security">{L === 'es' ? 'Política de seguridad' : L === 'pt' ? 'Política de segurança' : 'Security Policy'}</a>
             </div>
 
             <div className="lp-foot-col">
               <h4>{T.footLeg}</h4>
               <a href="/contributors">Contributors</a>
-              <a href="/report">Report Bug</a>
+              <a href="/report">{L === 'es' ? 'Reportar un bug' : L === 'pt' ? 'Reportar bug' : 'Report Bug'}</a>
               <a href="https://petto.sbs" target="_blank" rel="noreferrer">Petto</a>
-              <a href="https://discord.gg/GXRfVf3wpf" target="_blank" rel="noreferrer">Support Server</a>
+              <a href="https://discord.gg/GXRfVf3wpf" target="_blank" rel="noreferrer">{L === 'es' ? 'Servidor de soporte' : L === 'pt' ? 'Servidor de suporte' : 'Support Server'}</a>
               <a href="https://github.com/PettoBot/discoder" target="_blank" rel="noreferrer">GitHub</a>
-              <a href="/terms">Terms of Service</a>
-              <a href="/privacy">Privacy Policy</a>
-              <a href="/security">Security Policy</a>
-              <a href="https://github.com/PettoBot/discoder/blob/master/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
+              <a href="/terms">{L === 'es' ? 'Términos de servicio' : L === 'pt' ? 'Termos de serviço' : 'Terms of Service'}</a>
+              <a href="/privacy">{L === 'es' ? 'Política de privacidad' : L === 'pt' ? 'Política de privacidade' : 'Privacy Policy'}</a>
+              <a href="/security">{L === 'es' ? 'Política de seguridad' : L === 'pt' ? 'Política de segurança' : 'Security Policy'}</a>
+              <a href="https://github.com/PettoBot/discoder/blob/master/LICENSE" target="_blank" rel="noreferrer">{L === 'es' ? 'Licencia MIT' : L === 'pt' ? 'Licença MIT' : 'MIT License'}</a>
             </div>
           </div>
 
@@ -599,10 +599,10 @@ function LandingCore() {
             <span>{T.copy}</span>
             <div className="lp-foot-legal">
               <a href="/contributors">Contributors</a>
-              <a href="/report">Report Bug</a>
-              <a href="/terms">Terms</a>
-              <a href="/privacy">Privacy</a>
-              <a href="/security">Security</a>
+              <a href="/report">{L === 'es' ? 'Reportar bug' : L === 'pt' ? 'Reportar bug' : 'Report Bug'}</a>
+              <a href="/terms">{L === 'es' ? 'Términos' : L === 'pt' ? 'Termos' : 'Terms'}</a>
+              <a href="/privacy">{L === 'es' ? 'Privacidad' : L === 'pt' ? 'Privacidade' : 'Privacy'}</a>
+              <a href="/security">{L === 'es' ? 'Seguridad' : L === 'pt' ? 'Segurança' : 'Security'}</a>
             </div>
           </div>
         </div>

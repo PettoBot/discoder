@@ -76,7 +76,7 @@ export const LEGAL_DOCS: Record<LegalKind, Record<LegalLang, LegalDoc>> = {
           h: '5. User Credentials & Security Responsibility',
           list: [
             '5.1 You retain full responsibility for any Webhook URL or Bot Token entered in your browser.',
-            '5.2 Discoder stores Credentials solely inside your browser localStorage and forwards them only to Discord API v10 when you click Send, Restore, Edit, or Inspect.',
+            '5.2 Discoder stores Credentials solely inside your browser localStorage and forwards them only to Discord API v10 when you click Send, Restore, Edit, or Inspect, or during automatic preview lookups (/api/bot-info, /api/webhook-info) shortly after loading saved credentials in the editor.',
             '5.3 Whenever interactive buttons, replies, or select menus are not needed, we strongly recommend using a channel-scoped Webhook instead of a Bot Token.',
             '5.4 If you suspect a Credential has been exposed, immediately delete the Webhook or click Reset Token in the Discord Developer Portal.',
           ],
@@ -176,7 +176,7 @@ export const LEGAL_DOCS: Record<LegalKind, Record<LegalLang, LegalDoc>> = {
           h: '5. Credenciales del Usuario y Seguridad',
           list: [
             '5.1 Mantienes la responsabilidad total sobre cualquier URL de Webhook o Bot Token introducido en tu navegador.',
-            '5.2 Discoder almacena las Credenciales únicamente en el localStorage de tu navegador y solo las reenvía a Discord API v10 cuando pulsas Enviar, Restaurar, Editar o Inspeccionar.',
+            '5.2 Discoder almacena las Credenciales únicamente en el localStorage de tu navegador y solo las reenvía a Discord API v10 cuando pulsas Enviar, Restaurar, Editar o Inspeccionar, o durante las consultas automáticas de vista previa (/api/bot-info, /api/webhook-info) poco después de cargar credenciales guardadas en el editor.',
             '5.3 Cuando no necesites botones interactivos, respuestas ni select menus, recomendamos encarecidamente utilizar un Webhook limitado a un canal en lugar de un Bot Token.',
             '5.4 Si sospechas que una Credencial se filtró, elimina el Webhook o pulsa Reset Token en el Discord Developer Portal de inmediato.',
           ],
@@ -274,7 +274,7 @@ export const LEGAL_DOCS: Record<LegalKind, Record<LegalLang, LegalDoc>> = {
           h: '5. Credenciais e Responsabilidade',
           list: [
             '5.1 Você é totalmente responsável pelas credenciais inseridas no navegador.',
-            '5.2 O Discoder salva credenciais apenas no localStorage e envia à Discord API v10 somente sob sua ação.',
+            '5.2 O Discoder salva credenciais apenas no localStorage e envia à Discord API v10 somente sob sua ação ou nas consultas automáticas de prévia (/api/bot-info, /api/webhook-info) ao carregar credenciais salvas no editor.',
             '5.3 Prefira Webhooks restritos a um canal sempre que não precisar de interações.',
             '5.4 Em caso de vazamento, exclua o Webhook ou redefina o Bot Token imediatamente.',
           ],
@@ -333,7 +333,7 @@ export const LEGAL_DOCS: Record<LegalKind, Record<LegalLang, LegalDoc>> = {
         {
           id: 'storage',
           h: '2. Data Stored Locally in Your Browser',
-          p: ['2.1 The following keys are written exclusively to your browser localStorage and never uploaded unless you explicitly click Send, Restore, Edit, or Inspect:'],
+          p: ['2.1 The following keys are written exclusively to your browser localStorage. Saved credentials may trigger automatic preview lookups (/api/bot-info, /api/webhook-info) when opening the editor, and message payloads are sent only when you click Send, Restore, Edit, or Inspect:'],
           table: {
             headers: ['Key / Category', 'Purpose', 'Retention'],
             rows: [
@@ -370,6 +370,7 @@ export const LEGAL_DOCS: Record<LegalKind, Record<LegalLang, LegalDoc>> = {
             '5.2 Discord API (discord.com / cdn.discordapp.com): receiving your messages, attachments, and webhook/bot lookups.',
             '5.3 Google Fonts & jsDelivr CDN: serving optional typography and Twemoji vector assets.',
             '5.4 Optional Petto Handoff (petto.sbs): triggered only when you click Petto; the message travels in the URL fragment (#import=), which browsers do not transmit to servers.',
+            '5.5 GitHub API & Avatars (api.github.com / avatars.githubusercontent.com): visiting /contributors automatically fetches public contributor profiles and avatars directly from your browser.',
           ],
         },
         {
@@ -422,7 +423,7 @@ export const LEGAL_DOCS: Record<LegalKind, Record<LegalLang, LegalDoc>> = {
         {
           id: 'storage',
           h: '2. Datos Almacenados Localmente en tu Navegador',
-          p: ['2.1 Las siguientes claves se guardan únicamente en el localStorage de tu navegador y nunca se suben salvo cuando pulsas Enviar, Restaurar, Editar o Inspeccionar:'],
+          p: ['2.1 Las siguientes claves se guardan únicamente en el localStorage de tu navegador. Al abrir el editor con credenciales guardadas pueden ejecutarse consultas automáticas de vista previa (/api/bot-info, /api/webhook-info), y los mensajes solo se envían cuando pulsas Enviar, Restaurar, Editar o Inspeccionar:'],
           table: {
             headers: ['Clave / Categoría', 'Finalidad', 'Retención'],
             rows: [
@@ -459,6 +460,7 @@ export const LEGAL_DOCS: Record<LegalKind, Record<LegalLang, LegalDoc>> = {
             '5.2 Discord API (discord.com / cdn.discordapp.com): recepción de tus mensajes, adjuntos y consultas de bot/webhook.',
             '5.3 Google Fonts y jsDelivr CDN: carga de fuentes tipográficas y vectores Twemoji.',
             '5.4 Integración opcional con Petto (petto.sbs): solo ocurre si pulsas Petto; el mensaje viaja en el fragmento (#import=), que los navegadores no envían a servidores.',
+            '5.5 GitHub API y Avatares (api.github.com / avatars.githubusercontent.com): al visitar /contributors tu navegador consulta automáticamente perfiles y avatares públicos de colaboradores.',
           ],
         },
         {
@@ -537,6 +539,7 @@ export const LEGAL_DOCS: Record<LegalKind, Record<LegalLang, LegalDoc>> = {
             '5.2 Discord API (envio e inspeção de mensagens/webhooks).',
             '5.3 Google Fonts e jsDelivr CDN (fontes e Twemoji).',
             '5.4 Petto (somente ao clicar no botão Petto, via fragmento #import=).',
+            '5.5 GitHub API e Avatares (api.github.com / avatars.githubusercontent.com): ao abrir /contributors seu navegador busca automaticamente perfis e avatares públicos de colaboradores.',
           ],
         },
         {

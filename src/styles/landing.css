@@ -1284,3 +1284,20 @@ html.lp-html body {
   .lp-oss-card { padding: 24px; }
   .lp-footer-grid { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 480px) {
+  .lp-container { padding: 0 14px; }
+  .lp-nav-inner {
+    height: auto;
+    min-height: 60px;
+    padding: 8px 0;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 10px;
+  }
+  .lp-spacer { display: none; }
+  .lp-nav-inner > .lp-btn-pri.sm {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+}

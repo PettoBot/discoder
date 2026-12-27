@@ -6,7 +6,7 @@ By participating in this project, you agree to follow our [Code of Conduct](CODE
 
 ## Requirements
 
-- **Node.js** `>= 22.12.0`
+- **Node.js** `>= 22.19.0`
 - **npm** (or **pnpm** 10+)
 - **Git**
 

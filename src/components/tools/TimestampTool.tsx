@@ -215,7 +215,7 @@ export default function TimestampTool() {
               value={tz}
               searchable
               searchPlaceholder="Filter timezone..."
-              options={(!filteredZones.includes(tz) ? [tz, ...filteredZones.slice(0, 120)] : filteredZones.slice(0, 120)).map(z => ({ value: z, label: z }))}
+              options={(!filteredZones.includes(tz) ? [tz, ...filteredZones] : filteredZones).map(z => ({ value: z, label: z }))}
               onChange={v => applyDateTime(date, time, v)}
             />
           </div>

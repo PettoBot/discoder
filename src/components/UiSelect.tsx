@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Fi } from './Icons';
 
@@ -38,6 +38,8 @@ export default function UiSelect({
   disabled = false,
   ariaLabel,
 }: UiSelectProps) {
+  const reactId = useId();
+  const menuId = `${id || reactId}-listbox`;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [hiIdx, setHiIdx] = useState(-1);
@@ -65,6 +67,8 @@ export default function UiSelect({
     if (!searchable || !q) return options;
     return options.filter(o => o.label.toLowerCase().includes(q) || String(o.value).toLowerCase().includes(q));
   }, [options, query, searchable]);
+
+  const activeOptId = open && hiIdx >= 0 && filtered[hiIdx] ? `${menuId}-opt-${hiIdx}` : undefined;
 
   const computePosition = () => {
     const el = btnRef.current;
@@ -131,13 +135,15 @@ export default function UiSelect({
 
   const choose = (opt: UiSelectOption) => {
     if (opt.disabled) return;
-    onChange(String(opt.value));
+    if (String(opt.value) !== strVal) {
+      onChange(String(opt.value));
+    }
     setOpen(false);
     setQuery('');
     btnRef.current?.focus();
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent, source: 'button' | 'search' | 'option', optIdx?: number) => {
     if (disabled) return;
     if (!open) {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -160,16 +166,23 @@ export default function UiSelect({
       setHiIdx(Math.max(0, filtered.length - 1));
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (filtered[hiIdx]) choose(filtered[hiIdx]);
+      const target = source === 'option' && optIdx !== undefined ? filtered[optIdx] : filtered[hiIdx];
+      if (target) choose(target);
+    } else if (e.key === ' ' && source !== 'search') {
+      e.preventDefault();
+      const target = source === 'option' && optIdx !== undefined ? filtered[optIdx] : filtered[hiIdx];
+      if (target) choose(target);
     }
   };
 
   const menu = open && typeof document !== 'undefined'
     ? createPortal(
       <div
+        id={menuId}
         ref={menuRef}
         className={`ui-select-menu${coords.up ? ' up' : ''}`}
         role="listbox"
+        aria-label={ariaLabel}
         style={{
           top: coords.top,
           left: coords.left,
@@ -178,18 +191,21 @@ export default function UiSelect({
           maxHeight: coords.maxHeight,
           transform: coords.up ? 'translateY(-100%)' : undefined,
         }}
-        onKeyDown={handleKeyDown}
       >
         {searchable && (
           <div className="ui-select-search-wrap">
             <input
               ref={searchRef}
               type="text"
+              role="searchbox"
               className="ui-select-search"
               value={query}
               onChange={e => { setQuery(e.target.value); setHiIdx(0); }}
+              onKeyDown={e => handleKeyDown(e, 'search')}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
+              aria-controls={menuId}
+              aria-activedescendant={activeOptId}
             />
           </div>
         )}
@@ -203,12 +219,15 @@ export default function UiSelect({
             return (
               <button
                 key={`${opt.value}-${idx}`}
+                id={`${menuId}-opt-${idx}`}
                 type="button"
                 role="option"
                 aria-selected={isSel}
                 disabled={opt.disabled}
                 className={`ui-select-opt${isSel ? ' selected' : ''}${isHi ? ' hi' : ''}`}
                 onMouseEnter={() => setHiIdx(idx)}
+                onFocus={() => setHiIdx(idx)}
+                onKeyDown={e => handleKeyDown(e, 'option', idx)}
                 onClick={() => choose(opt)}
               >
                 <span className="ui-select-opt-label">
@@ -238,12 +257,14 @@ export default function UiSelect({
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        aria-activedescendant={!searchable ? activeOptId : undefined}
         aria-label={ariaLabel}
         disabled={disabled}
         className={`ui-select-btn${size === 'sm' ? ' sm' : ''}${open ? ' open' : ''}${className ? ` ${className}` : ''}`}
         style={style}
         onClick={() => { if (!disabled) { setQuery(''); setOpen(v => !v); } }}
-        onKeyDown={handleKeyDown}
+        onKeyDown={e => handleKeyDown(e, 'button')}
       >
         <span className="ui-select-val">
           {selected ? selected.label : placeholder}

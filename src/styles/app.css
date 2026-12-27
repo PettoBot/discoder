@@ -2921,9 +2921,9 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
 }
 
 @media print {
-  body * { visibility: hidden; }
-  #print-preview, #print-preview * { visibility: visible; }
-  #print-preview { position: fixed; left: 0; top: 0; width: 100%; background: #313338; padding: 20px; }
+  html:not(.lp-html) body * { visibility: hidden; }
+  html:not(.lp-html) #print-preview, html:not(.lp-html) #print-preview * { visibility: visible; }
+  html:not(.lp-html) #print-preview { position: fixed; left: 0; top: 0; width: 100%; background: #313338; padding: 20px; }
 }
 
 /* ── Responsive / mobile ──────────────────────────────────────────────────── */

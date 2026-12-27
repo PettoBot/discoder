@@ -57,9 +57,9 @@ function detectBrowserSummary(): string {
 
   let os = 'Unknown OS';
   if (/Windows NT 10\.0/.test(ua)) os = 'Windows 10/11';
+  else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS';
   else if (/Mac OS X/.test(ua)) os = 'macOS';
   else if (/Android/.test(ua)) os = 'Android';
-  else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS';
   else if (/Linux/.test(ua)) os = 'Linux';
 
   return `${browser} on ${os} (${window.innerWidth}x${window.innerHeight})`;
@@ -119,10 +119,12 @@ function ReportCore() {
 
   // Docs issue fields
   const [docLang, setDocLang] = useState(DOC_LANGS[1]);
+  const docLangTouched = useRef(false);
   const [docPage, setDocPage] = useState('/docs');
 
   const [errorMsg, setErrorMsg] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copyFallback, setCopyFallback] = useState('');
 
   useEffect(() => {
     setBrowserInfo(detectBrowserSummary());
@@ -133,13 +135,15 @@ function ReportCore() {
     const pathParam = params.get('path');
     if (areaParam === 'other') setRoute('Other');
     if (pathParam) {
-      setTitle(`Broken link / 404: ${pathParam}`);
-      setDescription(`I reached a 404 page while visiting ${pathParam}.`);
-      setSteps(`1. Open ${pathParam}\n2. See the 404 page instead of expected content.`);
+      const cleanPath = pathParam.split('?')[0].split('#')[0];
+      setTitle(`Broken link / 404: ${cleanPath}`);
+      setDescription(`I reached a 404 page while visiting ${cleanPath}.`);
+      setSteps(`1. Open ${cleanPath}\n2. See the 404 page instead of expected content.`);
     }
   }, []);
 
   useEffect(() => {
+    if (docLangTouched.current) return;
     if (L === 'es') setDocLang('Spanish (es)');
     else if (L === 'pt') setDocLang('Portuguese (pt-BR)');
     else setDocLang('English (en)');
@@ -185,6 +189,7 @@ function ReportCore() {
         submitGh: 'Abrir en GitHub Issues',
         copyBtn: 'Copiar reporte',
         copiedBtn: 'Copiado',
+        copyErr: 'No se pudo copiar automáticamente. Selecciona y copia el reporte debajo:',
         reqErr: 'Completa los campos obligatorios marcados con * antes de abrir el issue.',
         helpPre: '¿No tienes cuenta de GitHub o prefieres soporte rápido? Escríbenos en el ',
         helpLink: 'servidor de Discord de Petto',
@@ -231,6 +236,7 @@ function ReportCore() {
           submitGh: 'Abrir no GitHub Issues',
           copyBtn: 'Copiar relato',
           copiedBtn: 'Copiado',
+          copyErr: 'Não foi possível copiar automaticamente. Selecione e copie o relato abaixo:',
           reqErr: 'Preencha os campos obrigatórios marcados com * antes de continuar.',
           helpPre: 'Sem conta no GitHub ou prefere ajuda rápida? Entre no ',
           helpLink: 'servidor Discord do Petto',
@@ -276,6 +282,7 @@ function ReportCore() {
           submitGh: 'Open on GitHub Issues',
           copyBtn: 'Copy report',
           copiedBtn: 'Copied',
+          copyErr: 'Could not copy automatically. Select and copy the report below:',
           reqErr: 'Please fill in all required fields marked with * before continuing.',
           helpPre: 'No GitHub account or need quick help? Reach out in the ',
           helpLink: 'Petto Discord server',
@@ -360,15 +367,20 @@ function ReportCore() {
   async function handleCopy() {
     if (!validate()) {
       setErrorMsg(T.reqErr);
+      setCopied(false);
       return;
     }
     setErrorMsg('');
+    const md = buildMarkdown();
     try {
-      await navigator.clipboard.writeText(buildMarkdown());
+      await navigator.clipboard.writeText(md);
+      setCopyFallback('');
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* ignore clipboard denial */
+      setCopied(false);
+      setCopyFallback(md);
+      setErrorMsg(T.copyErr);
     }
   }
 
@@ -517,7 +529,7 @@ function ReportCore() {
                   <div className="lp-rep-env-box">
                     <div className="lp-rep-env-head">
                       <span>{T.fEnv}</span>
-                      <UiSwitch size="sm" checked={includeEnv} onChange={setIncludeEnv} />
+                      <UiSwitch size="sm" title={T.fEnv} checked={includeEnv} onChange={setIncludeEnv} />
                     </div>
                     {includeEnv && (
                       <input
@@ -590,7 +602,7 @@ function ReportCore() {
                         id="rep-dlang"
                         value={docLang}
                         options={DOC_LANGS.map(dl => ({ value: dl, label: dl }))}
-                        onChange={setDocLang}
+                        onChange={v => { docLangTouched.current = true; setDocLang(v); }}
                         ariaLabel={T.fDocLang}
                       />
                     </div>
@@ -620,8 +632,20 @@ function ReportCore() {
               )}
             </div>
 
-            {errorMsg && <div className="lp-rep-err">{errorMsg}</div>}
-            {copied && <div className="lp-rep-ok">✓ {T.copiedBtn}</div>}
+            {errorMsg && <div className="lp-rep-err" role="alert">{errorMsg}</div>}
+            {copyFallback && (
+              <textarea
+                readOnly
+                className="lp-rep-textarea"
+                style={{ marginTop: 8, fontFamily: 'ui-monospace, monospace', fontSize: 12 }}
+                value={copyFallback}
+                onFocus={e => e.currentTarget.select()}
+                aria-label={T.copyBtn}
+              />
+            )}
+            <div className="lp-rep-ok" role="status" aria-live="polite" style={{ minHeight: copied ? undefined : 0, marginTop: copied ? 10 : 0 }}>
+              {copied ? `✓ ${T.copiedBtn}` : ''}
+            </div>
 
             <div className="lp-rep-actions">
               <button type="submit" className="lp-btn-pri">
