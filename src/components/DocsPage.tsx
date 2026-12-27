@@ -227,7 +227,7 @@ function DocsCore() {
           <Fi name="list" style={{ fontSize: 17 }} />
         </button>
 
-        <a href="/docs#getting-started" className="dnav-brand" onClick={e => { e.preventDefault(); selectPage('getting-started'); }}>
+        <a href="/" className="dnav-brand" title="Discoder">
           <span className="dnav-logo">
             <img src="/discoder-icon.png" alt="Discoder" />
           </span>
