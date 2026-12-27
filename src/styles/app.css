@@ -2408,18 +2408,27 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
   position: relative;
   height: 162px;
   flex-shrink: 0;
-  background: url('/changelog-banner.jpg') center / 118% no-repeat;
+  background: #141720;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  animation: cl-bg-drift 14s ease-in-out infinite alternate;
 }
 .cl-hero::before {
   content: '';
   position: absolute;
+  inset: -14%;
+  background: url('/changelog-banner.jpg') center / cover no-repeat;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  animation: cl-bg-drift 16s ease-in-out infinite alternate;
+}
+.cl-hero::after {
+  content: '';
+  position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgba(10, 18, 42, 0.14) 0%, rgba(16, 18, 24, 0.34) 100%);
+  pointer-events: none;
 }
 .cl-hero-row {
   position: relative;
@@ -2434,7 +2443,8 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.38));
+  will-change: transform;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.32));
   animation: cl-logo-in 360ms var(--ease), cl-float 4.2s ease-in-out 360ms infinite;
 }
 .cl-hero-logo img {
@@ -2467,7 +2477,8 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
   align-items: center;
   justify-content: center;
   color: rgba(255, 255, 255, 0.86);
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.28));
+  will-change: transform, opacity;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.24));
   animation: cl-badge-in 380ms var(--ease) 80ms both, cl-badge-glow 3.4s ease-in-out 500ms infinite;
 }
 .cl-body {
@@ -2531,8 +2542,8 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes cl-bg-drift {
-  from { background-position: 35% 40%; }
-  to   { background-position: 65% 60%; }
+  from { transform: translate3d(-3%, -2%, 0) scale(1.04); }
+  to   { transform: translate3d(3%, 2%, 0) scale(1.08); }
 }
 @keyframes cl-logo-in {
   from { opacity: 0; transform: translateX(-10px) scale(0.88); }
