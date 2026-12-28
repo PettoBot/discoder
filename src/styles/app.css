@@ -775,12 +775,15 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 }
 
 .tree-branches {
+  --branch-mid: 16px;
+  --branch-color: #4d515c;
   position: relative;
   margin-left: 15px;
   padding-left: 14px;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 3px;
+  margin-top: 2px;
 }
 
 .tree-branch {
@@ -789,34 +792,54 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   flex-direction: column;
 }
 
-/* Vertical trunk line along children */
+/* Continuous vertical trunk line along children (no 1px sibling breaks) */
 .tree-branch::before {
   content: '';
   position: absolute;
   left: -14px;
-  top: 0;
-  bottom: 0;
+  top: -3px;
+  bottom: -3px;
   width: 1px;
-  background: #444750;
+  background: var(--branch-color);
+  pointer-events: none;
 }
-/* Stop vertical trunk cleanly at the last child's midpoint (└─) */
+.tree-branch:first-child::before {
+  top: -5px;
+}
+/* Clean rounded L-corner stopping at the last child's exact midpoint */
 .tree-branch:last-child::before {
   bottom: auto;
-  height: 17px;
+  height: calc(var(--branch-mid) + 4px);
+  width: 14px;
+  background: transparent;
+  border-left: 1px solid var(--branch-color);
+  border-bottom: 1px solid var(--branch-color);
+  border-bottom-left-radius: 6px;
+}
+.tree-branch:first-child:last-child::before {
+  height: calc(var(--branch-mid) + 6px);
+}
+.tree-branch:has(> .tree-group-row) {
+  --branch-mid: 14px;
 }
 
-/* Horizontal elbow connector into each child row (├─ / └─) */
+/* Horizontal elbow connector reaching flush into each child row */
 .tree-branch::after {
   content: '';
   position: absolute;
   left: -14px;
-  top: 17px;
-  width: 12px;
+  top: var(--branch-mid);
+  width: 14px;
   height: 1px;
-  background: #444750;
+  background: var(--branch-color);
+  pointer-events: none;
+}
+.tree-branch:last-child::after {
+  display: none;
 }
 
 .tree-node {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -827,11 +850,31 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   font-size: 12.5px;
   font-weight: 500;
   color: var(--text2);
-  transition: background 90ms ease, color 90ms ease;
+  transition: background 90ms ease, color 90ms ease, border-color 90ms ease;
   min-height: 32px;
-  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.014);
+  border: 1px solid rgba(255, 255, 255, 0.045);
 }
-.tree-node:hover { background: #26282e; color: #f2f3f5; }
+/* Tiny anchor pip where the branch connector meets the row */
+.tree-branch > .tree-node::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: calc(var(--branch-mid) - 2.5px);
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #616674;
+  transition: background 100ms ease, transform 100ms ease;
+  pointer-events: none;
+}
+.tree-branch > .tree-node:hover::before {
+  background: #9aa2b4;
+}
+.tree-branch > .tree-node.selected::before {
+  background: #8e9aff;
+}
+.tree-node:hover { background: #26282e; color: #f2f3f5; border-color: rgba(255, 255, 255, 0.09); }
 .tree-node.selected {
   background: rgba(88, 101, 242, 0.12);
   color: #f2f3f5;
@@ -1417,46 +1460,50 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
 .toast-container {
   position: fixed;
   bottom: 48px;
-  right: 20px;
+  right: 18px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   z-index: 9999;
   pointer-events: none;
 }
 .toast {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 11px 12px 11px 14px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px 8px 12px;
   border-radius: 10px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 1.45;
-  min-width: 230px;
-  max-width: min(440px, calc(100vw - 32px));
-  max-height: 180px;
+  line-height: 1.38;
+  min-width: 190px;
+  max-width: min(360px, calc(100vw - 24px));
+  max-height: 120px;
   overflow-y: auto;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  animation: toast-in 220ms var(--ease), toast-out 240ms var(--ease) 3.2s forwards;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+  animation: toast-in 180ms var(--ease), toast-out 220ms var(--ease) var(--toast-delay, 1960ms) forwards;
   pointer-events: auto;
 }
-.toast-ok   { background: #13251a; border: 1px solid rgba(35, 165, 89, 0.55); color: #67f09a; }
-.toast-err  { background: #291315; border: 1px solid rgba(218, 55, 60, 0.55); color: #f69396; animation: toast-in 220ms var(--ease), toast-out 240ms var(--ease) 5.3s forwards; }
-.toast-warn { background: #292112; border: 1px solid rgba(240, 178, 50, 0.55); color: #f7c95c; }
-.toast-info { background: #191d2e; border: 1px solid rgba(88, 101, 242, 0.5); color: #dce0e8; }
-.toast-icon { display: flex; align-items: center; flex-shrink: 0; margin-top: 2px; }
+.toast-ok   { background: #13251a; border: 1px solid rgba(35, 165, 89, 0.5); color: #67f09a; }
+.toast-err  { background: #291315; border: 1px solid rgba(218, 55, 60, 0.5); color: #f69396; }
+.toast-warn { background: #292112; border: 1px solid rgba(240, 178, 50, 0.5); color: #f7c95c; }
+.toast-info { background: #191d2e; border: 1px solid rgba(88, 101, 242, 0.45); color: #dce0e8; }
+.toast-icon { display: flex; align-items: center; flex-shrink: 0; }
 .toast-text { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
 .toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: none;
   color: inherit;
-  opacity: 0.6;
-  padding: 2px;
+  opacity: 0.65;
+  width: 22px;
+  height: 22px;
+  padding: 0;
   min-height: 0;
-  border-radius: 4px;
+  border-radius: 5px;
   flex-shrink: 0;
-  margin-top: 1px;
 }
 .toast-close:hover { opacity: 1; background: rgba(255, 255, 255, 0.08); }
 
@@ -1476,6 +1523,14 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
 @keyframes toast-out {
   from { opacity: 1; transform: translateX(0); }
   to   { opacity: 0; transform: translateX(12px); }
+}
+@keyframes toast-in-top {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes toast-out-top {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-10px); }
 }
 @keyframes overlay-in {
   from { opacity: 0; }
@@ -3136,7 +3191,7 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
 
   input, textarea, select { font-size: 16px; padding: 10px 11px; }
   input[type="color"] { height: 40px; width: 48px; }
-  html:not(.lp-html) button:not(.ui-switch):not(.dt-switch):not(.spot-dot):not(.spot-x):not(.spot-btn-sec):not(.spot-btn-pri):not(.modal-page-dot):not(.swatch):not(.eb-swatch):not(.sb-lang-btn):not(.sb-lang-compact):not(.ui-select-opt):not(.tree-twist) { min-height: 38px; }
+  html:not(.lp-html) button:not(.ui-switch):not(.dt-switch):not(.spot-dot):not(.spot-x):not(.spot-btn-sec):not(.spot-btn-pri):not(.modal-page-dot):not(.swatch):not(.eb-swatch):not(.sb-lang-btn):not(.sb-lang-compact):not(.ui-select-opt):not(.tree-twist):not(.toast-close) { min-height: 38px; }
   .tree-twist { width: 22px; height: 22px; min-height: 0; padding: 0; }
   .lp-swatch { width: 22px; height: 22px; min-height: 0; padding: 0; }
   .lp-dc-react { min-height: 0; }
@@ -3150,6 +3205,7 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
   .spot-hole { transition: none; }
   .toolbar button, .config-bar button { padding: 8px 12px; }
   .mode-btn { padding: 9px 10px; }
+  .tree-branches { --branch-mid: 21px; gap: 4px; }
   .tree-node { min-height: 42px; padding: 6px 9px; }
   .tree-add-opt { padding: 9px 12px; font-size: 13px; }
   .config-bar { padding: 12px; }
@@ -3165,8 +3221,21 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
   .status-bar .msg { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .status-bar small:not(:first-of-type), .status-bar .sb-sep { display: none; }
 
-  .toast-container { left: 12px; right: 12px; bottom: 96px; align-items: stretch; }
-  .toast { min-width: 0; max-width: none; }
+  .toast-container {
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    left: 12px;
+    right: 12px;
+    align-items: center;
+  }
+  .toast {
+    width: 100%;
+    max-width: 340px;
+    min-width: 0;
+    padding: 7px 8px 7px 11px;
+    font-size: 12px;
+    animation: toast-in-top 180ms var(--ease), toast-out-top 220ms var(--ease) var(--toast-delay, 1960ms) forwards;
+  }
 
   .modal-overlay { align-items: flex-end; padding: 0; }
   .modal {
