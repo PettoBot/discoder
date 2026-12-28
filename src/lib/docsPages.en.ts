@@ -670,6 +670,7 @@ npm run build`,
         type: 'table',
         headers: ['Version', 'Date', 'Highlights'],
         rows: [
+          ['v2.1.1', '2026-12-27', 'Security & API hardening (strict webhook URL & Snowflake validation, optional allowed_mentions for embeds, updated User-Agent), Petto emoji ID fix, smart weighted /docs search w/ zero overflow, compact deduplicated toasts, global custom confirm modal, continuous rounded Component Tree connectors, 2x2 mobile footer w/ 20px margins, 703 KB unused SVGs removed, and zero tsc errors.'],
           ['v2.1.0', '2026-12-27', 'Rebrand to Discoder, new 3D amber cat & 2D outline icons, discoder.petto.sbs SEO + og.png, unified /app/editor#components|embed|tools router, soft 3D donut switches, cloudy 3D polish, #tools/studio rename, and this complete 21-page /docs portal translated into EN/ES/PT with screenshots.'],
           ['v2.0.0', '2026-12-27', 'Discoder Photo Studio w/ working Undo/Redo, 553-icon library (Phosphor + 81 color brands + 140 Twemoji), Role Icon & Emoji Maker, Animated Badge Maker, Profile Kit, Server Kit, Emoji Splitter, ANSI editor, Timestamp/Snowflake/Webhook/Embed Links tools, collapsible sidebar, File/Collapsible/Overflow blocks, and spotlight tour.'],
           ['v1.6.0', '2026-10-29', 'Components V2 support in Petto dashboard button & #import= links; V2 edit cleanup and clearer notices.'],

@@ -668,6 +668,7 @@ npm run build`,
         type: 'table',
         headers: ['Versão', 'Data', 'Destaques'],
         rows: [
+          ['v2.1.1', '2026-12-27', 'Segurança e APIs reforçadas (URLs de webhook e Snowflakes estritos, allowed_mentions opcional em embeds, User-Agent atualizado), fix de emoji.id no Petto, busca inteligente na /docs sem overflow, toasts compactos deduplicados, modal próprio de confirmação, conectores contínuos arredondados na árvore, rodapé 2x2 com margens de 20px, 703 KB a menos em SVGs e zero erros no tsc.'],
           ['v2.1.0', '2026-12-27', 'Rebrand para Discoder, ícones 3D âmbar e 2D branco, SEO discoder.petto.sbs + og.png, router /app/editor#components|embed|tools, switches 3D estilo rosquinha, polimento 3D suave, #tools/studio e este portal /docs de 21 páginas em EN/ES/PT com capturas reais.'],
           ['v2.0.0', '2026-12-27', 'Discoder Photo Studio com Undo/Redo, 553 ícones (Phosphor + 81 marcas + 140 Twemoji), Role Icon & Emoji Maker, Animated Badge Maker, Profile Kit, Server Kit, Emoji Splitter, editor ANSI, utilitários, sidebar recolhível, File/Collapsible/Overflow e tour guiado.'],
           ['v1.6.0', '2026-10-29', 'Suporte a Components V2 no botão Petto e links #import=; limpeza ao editar para V2 e avisos mais claros.'],

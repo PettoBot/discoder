@@ -20,101 +20,101 @@ const LATEST_COPY: Record<string, {
   features: FeatureItem[];
 }> = {
   en: {
-    title: 'Discoder v2.1',
+    title: 'Discoder v2.1.1',
     date: '2026-12-27',
-    subtitle: 'New Discoder identity, unified /app/editor workspace, soft 3D donut switches, and full SEO.',
-    eyebrow: 'Highlights',
+    subtitle: 'Maintenance & polish release: security hardening, smart docs search, custom dialogs, and mobile fixes.',
+    eyebrow: 'What changed',
     historyBtn: 'Full changelog',
     backBtn: 'Back',
     closeBtn: 'Got it',
     historyTitle: 'Complete changelog',
-    historySub: 'Every update from v1.0.0 through Discoder v2.1.',
+    historySub: 'Every update from v1.0.0 through Discoder v2.1.1.',
     features: [
       {
-        icon: 'star',
-        title: 'Rebrand to Discoder',
-        desc: 'New soft 3D amber cat mascot, crisp 2D collapsed rail icon, fresh og.png preview card, and discoder.petto.sbs domain.',
+        icon: 'shield',
+        title: 'API hardening & Petto emoji fix',
+        desc: 'Strict webhook URL and Snowflake validation across all routes, optional allowed_mentions for embeds, and preserved custom emoji IDs when exporting to Petto.',
       },
       {
-        icon: 'link',
-        title: 'Unified /app/editor URLs',
-        desc: 'Switch instantly between #components, #embed, #tools, and #tools/studio with zero full-page reloads.',
+        icon: 'search',
+        title: 'Smart /docs search',
+        desc: 'Weighted, accent-insensitive search across all content with section jumps, highlighted snippets, typo tolerance, and zero card overflow.',
       },
       {
-        icon: 'settings',
-        title: 'Soft 3D donut switches & UI polish',
-        desc: 'Chunky ring-style toggles keeping each editor accent color, pillowy buttons, and rounded inputs across all views.',
+        icon: 'check-circle',
+        title: 'Non-invasive toasts & custom confirms',
+        desc: 'Compact deduplicated toasts pinned to the top on mobile, plus a styled global confirmation modal replacing native browser dialogs.',
       },
       {
-        icon: 'palette',
-        title: 'Full Creative & Utility Suite',
-        desc: '553 curated icons, full-color brands and Twemoji, GIF/PNG Badge & Profile Kits, Server Kit, Splitter, and Photo Studio.',
+        icon: 'layers',
+        title: 'Mobile & tree polish',
+        desc: 'Balanced 2x2 mobile footer with aligned 20px margins, continuous rounded Component Tree connectors with anchor pips, and 703 KB trimmed assets.',
       },
     ],
   },
   es: {
-    title: 'Discoder v2.1',
+    title: 'Discoder v2.1.1',
     date: '2026-12-27',
-    subtitle: 'Nueva identidad Discoder, URL unificada /app/editor, interruptores dona 3D suaves y SEO completo.',
-    eyebrow: 'Lo más nuevo',
+    subtitle: 'Actualización de pulido y seguridad: APIs blindadas, búsqueda inteligente en /docs, modales propios y mejoras móviles.',
+    eyebrow: 'Novedades',
     historyBtn: 'Changelog completo',
     backBtn: 'Volver',
     closeBtn: 'Entendido',
     historyTitle: 'Changelog completo',
-    historySub: 'Todas las actualizaciones desde v1.0.0 hasta Discoder v2.1.',
+    historySub: 'Todas las actualizaciones desde v1.0.0 hasta Discoder v2.1.1.',
     features: [
       {
-        icon: 'star',
-        title: 'Rebrand a Discoder',
-        desc: 'Nuevo gato ámbar 3D nuboso, icono 2D blanco al colapsar el sidebar, nueva portada og.png y dominio discoder.petto.sbs.',
+        icon: 'shield',
+        title: 'APIs blindadas y fix de emojis Petto',
+        desc: 'Validación estricta de webhooks y Snowflakes en todas las rutas, allowed_mentions opcional en embeds y conservación de emoji.id al exportar a Petto.',
       },
       {
-        icon: 'link',
-        title: 'Rutas unificadas en /app/editor',
-        desc: 'Cambia al instante entre #components, #embed, #tools y #tools/studio sin recargar la página.',
+        icon: 'search',
+        title: 'Búsqueda inteligente en /docs',
+        desc: 'Búsqueda ponderada sin tildes en todo el contenido con extractos resaltados, salto a sección, tolerancia a typos y cero desbordes.',
       },
       {
-        icon: 'settings',
-        title: 'Interruptores dona 3D y UI suave',
-        desc: 'Toggles tipo dona respetando el color de cada editor, botones acolchados e inputs con profundidad suave.',
+        icon: 'check-circle',
+        title: 'Toasts compactos y confirmaciones propias',
+        desc: 'Toasts deduplicados arriba en móvil sin tapar controles, más modal de confirmación global en lugar de popups nativos del navegador.',
       },
       {
-        icon: 'palette',
-        title: 'Suite creativa y de utilidades',
-        desc: '553 iconos curados, marcas y Twemoji a color, Badges, Profile Kit, Server Kit, Splitter y Photo Studio con capas.',
+        icon: 'layers',
+        title: 'Pulido móvil y del árbol',
+        desc: 'Footer 2x2 equilibrado con márgenes de 20px, líneas continuas redondeadas con puntos conectores en el árbol y 703 KB menos en assets.',
       },
     ],
   },
   pt: {
-    title: 'Discoder v2.1',
+    title: 'Discoder v2.1.1',
     date: '2026-12-27',
-    subtitle: 'Nova identidade Discoder, URL unificada /app/editor, switches 3D suaves e SEO completo.',
-    eyebrow: 'Destaques',
+    subtitle: 'Atualização de segurança e polimento: APIs reforçadas, busca inteligente na /docs, modais próprios e melhorias mobile.',
+    eyebrow: 'Novidades',
     historyBtn: 'Changelog completo',
     backBtn: 'Voltar',
     closeBtn: 'Entendi',
     historyTitle: 'Changelog completo',
-    historySub: 'Todas as atualizações da v1.0.0 até a Discoder v2.1.',
+    historySub: 'Todas as atualizações da v1.0.0 até a Discoder v2.1.1.',
     features: [
       {
-        icon: 'star',
-        title: 'Rebrand para Discoder',
-        desc: 'Novo mascote gato âmbar 3D, ícone 2D branco na barra recolhida, novo og.png e domínio discoder.petto.sbs.',
+        icon: 'shield',
+        title: 'APIs reforçadas e fix de emojis Petto',
+        desc: 'Validação estrita de webhooks e Snowflakes, allowed_mentions opcional em embeds e preservação de emoji.id ao exportar para o Petto.',
       },
       {
-        icon: 'link',
-        title: 'Rotas unificadas em /app/editor',
-        desc: 'Troque instantaneamente entre #components, #embed, #tools e #tools/studio sem recarregar a página.',
+        icon: 'search',
+        title: 'Busca inteligente em /docs',
+        desc: 'Busca ponderada sem acentos em todo o conteúdo com trechos destacados, salto para seção e zero overflow.',
       },
       {
-        icon: 'settings',
-        title: 'Switches 3D estilo rosquinha',
-        desc: 'Interruptores suaves mantendo a cor de cada editor, botões macios e campos arredondados.',
+        icon: 'check-circle',
+        title: 'Toasts compactos e confirmações próprias',
+        desc: 'Toasts deduplicados no topo no celular e modal de confirmação global no lugar dos diálogos nativos do navegador.',
       },
       {
-        icon: 'palette',
-        title: 'Suíte criativa e utilitários',
-        desc: '553 ícones curados, marcas e Twemoji coloridos, Badges, Profile Kit, Server Kit, Splitter e Photo Studio.',
+        icon: 'layers',
+        title: 'Polimento mobile e da árvore',
+        desc: 'Rodapé 2x2 equilibrado com margens de 20px, conectores contínuos arredondados na árvore e 703 KB a menos em assets.',
       },
     ],
   },
@@ -122,6 +122,17 @@ const LATEST_COPY: Record<string, {
 
 const CL: Record<string, Entry[]> = {
   es: [
+    {
+      version: '2.1.1', date: '2026-12-27',
+      changes: [
+        ['Seguridad y APIs', 'Validación estricta de URLs de webhook (sin doble ? con thread_id) y Snowflakes en todas las rutas, soporte opcional de allowed_mentions en Embed Builder y User-Agent actualizado a Discoder.'],
+        ['Fix de emojis en Petto', 'stripIds() en petto.ts conserva emoji.id y default_values[].id al exportar mensajes con emojis personalizados.'],
+        ['Búsqueda inteligente en /docs', 'Puntaje ponderado sin tildes en todo el contenido, extractos resaltados, salto a sección, filtro de ruido de dominio y ajuste limpio sin desbordes.'],
+        ['Toasts y confirmaciones propias', 'Toasts deduplicados y compactos arriba en móvil, y reemplazo de todos los window.confirm() nativos por un modal global con soporte de teclado.'],
+        ['Pulido móvil y árbol', 'Scroll del árbol en móvil, sin destello azul táctil, conectores continuos con esquinas redondeadas y puntos de anclaje, footer 2x2 equilibrado con márgenes de 20px y 703 KB menos en assets.'],
+        ['TypeScript limpio', 'Cero errores en tsc --noEmit (AutoTextarea, DocsPage y declaraciones de gifenc).'],
+      ],
+    },
     {
       version: '2.1.0', date: '2026-12-27',
       changes: [
@@ -218,6 +229,17 @@ const CL: Record<string, Entry[]> = {
   ],
   en: [
     {
+      version: '2.1.1', date: '2026-12-27',
+      changes: [
+        ['Security & API hardening', 'Strict webhook URL and Snowflake validation across all routes (no broken double ? with thread_id), optional allowed_mentions for classic embeds, and updated Discoder User-Agent.'],
+        ['Petto emoji ID fix', 'stripIds() in petto.ts now preserves emoji.id and default_values[].id when exporting custom emojis to Petto.'],
+        ['Smart /docs search', 'Weighted accent-insensitive search with highlighted snippets, section jumps, domain-noise filtering, typo tolerance, and zero overflow.'],
+        ['Toasts & custom confirm modal', 'Compact deduplicated toasts positioned at the top on mobile, plus a global accessible modal replacing native window.confirm() dialogs.'],
+        ['Mobile & tree polish', 'Scrollable mobile Component Tree, no blue tap highlight, continuous rounded tree connectors with anchor pips, balanced 2x2 mobile footer with 20px padding, and 703 KB unused SVGs removed.'],
+        ['Clean TypeScript', 'Zero tsc --noEmit errors across AutoTextarea, DocsPage, and gifenc type declarations.'],
+      ],
+    },
+    {
       version: '2.1.0', date: '2026-12-27',
       changes: [
         ['Landing homepage (/)', 'New landing page at / featuring a live interactive embed sandbox, real screenshot showcase, 11-tool grid, FAQ, open-source privacy banner, and complete legal footer (EN/ES/PT).'],
@@ -312,6 +334,17 @@ const CL: Record<string, Entry[]> = {
     },
   ],
   pt: [
+    {
+      version: '2.1.1', date: '2026-12-27',
+      changes: [
+        ['Segurança e APIs', 'Validação estrita de URLs de webhook (sem duplo ? com thread_id) e Snowflakes em todas as rotas, allowed_mentions opcional em embeds e User-Agent atualizado para Discoder.'],
+        ['Fix de emojis no Petto', 'stripIds() em petto.ts agora preserva emoji.id e default_values[].id ao exportar emojis customizados.'],
+        ['Busca inteligente em /docs', 'Busca ponderada sem acentos com trechos destacados, salto para seção, filtro de ruído de domínio e zero overflow.'],
+        ['Toasts e confirmações próprias', 'Toasts compactos deduplicados no topo no celular e modal global no lugar de todos os window.confirm() nativos.'],
+        ['Polimento mobile e da árvore', 'Árvore rolável no celular, sem flash azul ao tocar, conectores contínuos arredondados com pontos de ancoragem, rodapé 2x2 com margens de 20px e 703 KB a menos em assets.'],
+        ['TypeScript limpo', 'Zero erros no tsc --noEmit (AutoTextarea, DocsPage e declarações do gifenc).'],
+      ],
+    },
     {
       version: '2.1.0', date: '2026-12-27',
       changes: [
