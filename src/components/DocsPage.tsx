@@ -30,17 +30,251 @@ function CodeCard({ title, code, copiedLabel, copyLabel }: { title: string; code
   );
 }
 
-function pageSearchText(p: DocPageDef): string {
-  const parts = [p.id, p.title, p.summary];
-  p.blocks.forEach(b => {
-    if (b.type === 'h2' || b.type === 'h3' || b.type === 'p') parts.push(b.text);
-    if (b.type === 'list' || b.type === 'steps') parts.push(...b.items);
-    if (b.type === 'callout') parts.push(b.title, b.body);
-    if (b.type === 'table') parts.push(...b.headers, ...b.rows.flat());
-    if (b.type === 'code') parts.push(b.title, b.code);
-    if (b.type === 'image') parts.push(b.alt, b.caption ?? '');
+interface SearchSection {
+  text: string;
+  anchorId?: string;
+  anchorLabel?: string;
+  weight: number;
+  kind: 'title' | 'summary' | 'heading' | 'body' | 'code';
+}
+
+interface SearchHit {
+  page: DocPageDef;
+  groupLabel: string;
+  score: number;
+  snippet: string;
+  anchorId?: string;
+  anchorLabel?: string;
+  matchKind: SearchSection['kind'];
+}
+
+function normText(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function cleanDomainNoise(s: string, keepDomain: boolean): string {
+  if (keepDomain) return s;
+  return s
+    .replace(/https?:\/\/discoder\.petto\.sbs/gi, 'discoder')
+    .replace(/\bdiscoder\.petto\.sbs\b/gi, 'discoder')
+    .replace(/github\.com\/pettobot\/discoder/gi, 'github.com/discoder');
+}
+
+function editDistanceAtMostOne(a: string, b: string): boolean {
+  if (a === b) return true;
+  const la = a.length;
+  const lb = b.length;
+  if (Math.abs(la - lb) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let diffs = 0;
+  while (i < la && j < lb) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+    } else {
+      diffs++;
+      if (diffs > 1) return false;
+      if (la > lb) i++;
+      else if (lb > la) j++;
+      else {
+        i++;
+        j++;
+      }
+    }
+  }
+  if (i < la || j < lb) diffs++;
+  return diffs <= 1;
+}
+
+function tokenMatchScore(haystack: string, token: string): { matched: boolean; exactWord: boolean; fuzzy: boolean; pos: number } {
+  const pos = haystack.indexOf(token);
+  if (pos >= 0) {
+    const before = pos === 0 ? ' ' : haystack[pos - 1];
+    const after = pos + token.length >= haystack.length ? ' ' : haystack[pos + token.length];
+    const exactWord = !/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after);
+    return { matched: true, exactWord, fuzzy: false, pos };
+  }
+  if (token.length >= 5) {
+    const words = haystack.split(/[^a-z0-9]+/);
+    for (let wi = 0; wi < words.length; wi++) {
+      const w = words[wi];
+      if (w.length >= 4 && Math.abs(w.length - token.length) <= 1 && editDistanceAtMostOne(w, token)) {
+        const wpos = haystack.indexOf(w);
+        return { matched: true, exactWord: false, fuzzy: true, pos: wpos >= 0 ? wpos : -1 };
+      }
+    }
+  }
+  return { matched: false, exactWord: false, fuzzy: false, pos: -1 };
+}
+
+function buildSnippet(raw: string, tokens: string[]): string {
+  const clean = raw.replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  if (clean.length <= 155) return clean;
+  const nClean = normText(clean);
+  let bestPos = -1;
+  for (const tok of tokens) {
+    const p = nClean.indexOf(tok);
+    if (p >= 0 && (bestPos === -1 || p < bestPos)) bestPos = p;
+  }
+  if (bestPos < 0) return `${clean.slice(0, 152)}...`;
+  const start = Math.max(0, bestPos - 48);
+  const end = Math.min(clean.length, start + 152);
+  let s = clean.slice(start, end).trim();
+  if (start > 0) s = `...${s}`;
+  if (end < clean.length) s = `${s}...`;
+  return s;
+}
+
+function highlightText(text: string, tokens: string[]): React.ReactNode {
+  if (!text || tokens.length === 0) return text;
+  const norm = normText(text);
+  const ranges: Array<[number, number]> = [];
+  for (const tok of tokens) {
+    if (!tok) continue;
+    let from = 0;
+    while (from < norm.length) {
+      const idx = norm.indexOf(tok, from);
+      if (idx < 0) break;
+      ranges.push([idx, idx + tok.length]);
+      from = idx + tok.length;
+    }
+  }
+  if (ranges.length === 0) return text;
+  ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const merged: Array<[number, number]> = [];
+  for (const [s, e] of ranges) {
+    const last = merged[merged.length - 1];
+    if (last && s <= last[1]) last[1] = Math.max(last[1], e);
+    else merged.push([s, e]);
+  }
+  // Map normalized indices back to original safely (works accurately for latin/diacritic chars)
+  const nodes: React.ReactNode[] = [];
+  let cursor = 0;
+  merged.forEach(([s, e], i) => {
+    if (s > cursor) nodes.push(text.slice(cursor, s));
+    nodes.push(<mark key={i}>{text.slice(s, e)}</mark>);
+    cursor = e;
   });
-  return parts.join(' ').toLowerCase();
+  if (cursor < text.length) nodes.push(text.slice(cursor));
+  return nodes;
+}
+
+function pageSections(p: DocPageDef): SearchSection[] {
+  const sections: SearchSection[] = [
+    { text: p.title, weight: 28, kind: 'title' },
+    { text: p.summary, weight: 16, kind: 'summary' },
+    { text: p.id.replace(/-/g, ' '), weight: 10, kind: 'heading' },
+  ];
+  let curAnchorId: string | undefined;
+  let curAnchorLabel: string | undefined;
+  p.blocks.forEach(b => {
+    if (b.type === 'h2') {
+      curAnchorId = b.id;
+      curAnchorLabel = b.text;
+      sections.push({ text: b.text, anchorId: curAnchorId, anchorLabel: curAnchorLabel, weight: 18, kind: 'heading' });
+    } else if (b.type === 'h3') {
+      sections.push({ text: b.text, anchorId: curAnchorId, anchorLabel: curAnchorLabel, weight: 12, kind: 'heading' });
+    } else if (b.type === 'p') {
+      sections.push({ text: b.text, anchorId: curAnchorId, anchorLabel: curAnchorLabel, weight: 6, kind: 'body' });
+    } else if (b.type === 'list' || b.type === 'steps') {
+      b.items.forEach(it => sections.push({ text: it, anchorId: curAnchorId, anchorLabel: curAnchorLabel, weight: 5, kind: 'body' }));
+    } else if (b.type === 'callout') {
+      sections.push({ text: `${b.title}: ${b.body}`, anchorId: curAnchorId, anchorLabel: curAnchorLabel, weight: 9, kind: 'body' });
+    } else if (b.type === 'table') {
+      b.rows.forEach(r => sections.push({ text: r.join(' · '), anchorId: curAnchorId, anchorLabel: curAnchorLabel, weight: 5, kind: 'body' }));
+    } else if (b.type === 'code') {
+      sections.push({ text: b.title, anchorId: curAnchorId, anchorLabel: curAnchorLabel, weight: 8, kind: 'heading' });
+      sections.push({ text: b.code, anchorId: curAnchorId, anchorLabel: curAnchorLabel, weight: 3, kind: 'code' });
+    } else if (b.type === 'image') {
+      if (b.alt) sections.push({ text: b.alt, anchorId: curAnchorId, anchorLabel: curAnchorLabel, weight: 4, kind: 'body' });
+      if (b.caption) sections.push({ text: b.caption, anchorId: curAnchorId, anchorLabel: curAnchorLabel, weight: 4, kind: 'body' });
+    }
+  });
+  return sections;
+}
+
+function searchDocPages(pages: DocPageDef[], rawQuery: string, lang: DocLang): SearchHit[] {
+  const trimmed = rawQuery.trim();
+  if (!trimmed) return [];
+  const keepDomain = trimmed.includes('.') || trimmed.toLowerCase().includes('http');
+  const normQuery = normText(trimmed);
+  const tokens = Array.from(new Set(normQuery.split(/\s+/).filter(t => t.length > 0)));
+  if (tokens.length === 0) return [];
+
+  const hits: SearchHit[] = [];
+
+  for (const page of pages) {
+    const groupLabel = DOC_GROUPS.find(g => g.id === page.group)?.label[lang] ?? '';
+    const sections = pageSections(page);
+    const matchedTokens = new Set<string>();
+    let totalScore = 0;
+    let bestSnippetSec: SearchSection | null = null;
+    let bestSnippetScore = -1;
+
+    const normTitle = normText(page.title);
+    if (normTitle === normQuery) totalScore += 120;
+    else if (normTitle.includes(normQuery)) totalScore += 52;
+
+    const normGroup = normText(groupLabel);
+    if (tokens.some(t => normGroup.includes(t))) totalScore += 6;
+
+    for (const sec of sections) {
+      const cleaned = cleanDomainNoise(sec.text, keepDomain);
+      const hay = normText(cleaned);
+      let secScore = 0;
+      let secHits = 0;
+      for (const tok of tokens) {
+        const res = tokenMatchScore(hay, tok);
+        if (!res.matched) continue;
+        matchedTokens.add(tok);
+        secHits++;
+        const mult = res.exactWord ? 1.45 : res.fuzzy ? 0.55 : 1;
+        secScore += sec.weight * mult;
+      }
+      if (secHits > 0) {
+        if (tokens.length > 1 && secHits === tokens.length) secScore *= 1.35;
+        totalScore += secScore;
+        const snippetPref = sec.kind === 'body' ? 1.15 : sec.kind === 'heading' ? 1.05 : sec.kind === 'summary' ? 1.0 : sec.kind === 'code' ? 0.65 : 0.7;
+        const rank = secScore * snippetPref;
+        if (rank > bestSnippetScore) {
+          bestSnippetScore = rank;
+          bestSnippetSec = { ...sec, text: cleaned };
+        }
+      }
+    }
+
+    if (matchedTokens.size === 0) continue;
+    // Require all tokens to match for multi-word queries (unless it's 3+ words and most matched)
+    if (tokens.length === 2 && matchedTokens.size < 2) continue;
+    if (tokens.length >= 3 && matchedTokens.size < Math.ceil(tokens.length * 0.66)) continue;
+
+    // Bonus for hitting every query term
+    if (matchedTokens.size === tokens.length) totalScore *= 1.25;
+
+    const rawSnippet =
+      bestSnippetSec && bestSnippetSec.kind !== 'title' && bestSnippetSec.kind !== 'summary'
+        ? bestSnippetSec.text
+        : page.summary;
+    const snippet = buildSnippet(rawSnippet, tokens);
+
+    hits.push({
+      page,
+      groupLabel,
+      score: totalScore,
+      snippet,
+      anchorId: bestSnippetSec?.anchorId,
+      anchorLabel: bestSnippetSec?.anchorLabel,
+      matchKind: bestSnippetSec?.kind ?? 'summary',
+    });
+  }
+
+  hits.sort((a, b) => b.score - a.score);
+  return hits;
 }
 
 function DocsCore() {
@@ -95,18 +329,28 @@ function DocsCore() {
     if (mainRef.current) mainRef.current.scrollTop = 0;
   }, [current, headings]);
 
-  const selectPage = (id: string) => {
+  const selectPage = (id: string, anchorId?: string) => {
     setPageId(id);
     setQuery('');
     setDrawerOpen(false);
     window.history.replaceState(null, '', `/docs#${id}`);
+    if (anchorId) {
+      window.setTimeout(() => {
+        setActiveAnchor(anchorId);
+        document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
   };
 
+  const searchTokens = useMemo(
+    () => Array.from(new Set(normText(query.trim()).split(/\s+/).filter(Boolean))),
+    [query],
+  );
+
   const searchHits = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return null;
-    return pages.filter(p => pageSearchText(p).includes(q));
-  }, [query, pages]);
+    if (!query.trim()) return null;
+    return searchDocPages(pages, query, L);
+  }, [query, pages, L]);
 
   const UI = L === 'es'
     ? {
@@ -306,13 +550,19 @@ function DocsCore() {
                   <div className="dsearch-results">
                     {searchHits.map(hit => (
                       <button
-                        key={hit.id}
+                        key={hit.page.id}
                         type="button"
                         className="dsearch-hit"
-                        onClick={() => selectPage(hit.id)}
+                        onClick={() => selectPage(hit.page.id, hit.anchorId)}
                       >
-                        <strong>{hit.title}</strong>
-                        <span>{hit.summary}</span>
+                        <span className="dsearch-hit-meta">
+                          <span className="dsearch-badge">{hit.groupLabel}</span>
+                          {hit.anchorLabel && (
+                            <span className="dsearch-section"># {hit.anchorLabel}</span>
+                          )}
+                        </span>
+                        <strong>{highlightText(hit.page.title, searchTokens)}</strong>
+                        <p className="dsearch-snippet">{highlightText(hit.snippet, searchTokens)}</p>
                       </button>
                     ))}
                   </div>

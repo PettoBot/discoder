@@ -4,7 +4,7 @@ export interface AutoTextareaProps extends Omit<React.TextareaHTMLAttributes<HTM
   value: string;
   onChange: (value: string) => void;
   minLines?: number;
-  inputRef?: React.RefObject<HTMLTextAreaElement | null>;
+  inputRef?: React.RefObject<HTMLTextAreaElement>;
 }
 
 export default function AutoTextarea({

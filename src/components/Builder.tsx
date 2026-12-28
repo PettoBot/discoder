@@ -14,6 +14,7 @@ import ComponentTree from './ComponentTree';
 import Preview, { type BotInfo } from './Preview';
 import PropertyEditor from './PropertyEditor';
 import ToastContainer, { addToast } from './ToastSystem';
+import { confirmDialog } from './ConfirmDialog';
 import WebhookManager from './WebhookManager';
 import WelcomeModal, { VERSION as APP_VERSION, SEEN_KEY } from './WelcomeModal';
 import SecurityWarningModal from './SecurityWarningModal';
@@ -399,9 +400,9 @@ function BuilderCore() {
     addToast(t('toast_msg_added'), 'info');
   };
 
-  const removeMessage = (idx: number) => {
+  const removeMessage = async (idx: number) => {
     if (state.messages.length <= 1) { addToast(t('err_min_msg'), 'warn'); return; }
-    if (!window.confirm(t('confirm_del_msg', idx + 1))) return;
+    if (!(await confirmDialog(t('confirm_del_msg', idx + 1), { danger: true }))) return;
     setState(s => {
       const msgs = s.messages.filter((_, i) => i !== idx);
       return { ...s, messages: msgs };
@@ -777,9 +778,9 @@ function BuilderCore() {
 
   // ── misc ────────────────────────────────────────────────────────────────────
 
-  const handleClear = () => {
+  const handleClear = async () => {
     const label = state.messages.length > 1 ? t('confirm_clear_msg', safeMsgIdx + 1) : t('confirm_clear_one');
-    if (!window.confirm(label)) return;
+    if (!(await confirmDialog(label, { danger: true }))) return;
     updateNodes([]); setSelected(null);
     addToast(t('toast_cleared'), 'warn');
   };

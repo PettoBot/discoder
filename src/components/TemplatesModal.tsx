@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useT } from '../lib/i18n';
 import { addToast } from './ToastSystem';
+import { confirmDialog } from './ConfirmDialog';
 
 export interface Template {
   id: string;
@@ -45,15 +46,15 @@ export default function TemplatesModal({ currentState, onLoad, onClose }: Props)
     addToast(t('tmpl_saved'), 'ok');
   };
 
-  const handleLoad = (tmpl: Template) => {
-    if (!confirm(t('tmpl_confirm_load'))) return;
+  const handleLoad = async (tmpl: Template) => {
+    if (!(await confirmDialog(t('tmpl_confirm_load')))) return;
     onLoad(tmpl.state);
     addToast(t('tmpl_loaded'), 'ok');
     onClose();
   };
 
-  const handleDelete = (id: string) => {
-    if (!confirm(t('tmpl_confirm_delete'))) return;
+  const handleDelete = async (id: string) => {
+    if (!(await confirmDialog(t('tmpl_confirm_delete'), { danger: true }))) return;
     const next = list.filter(t => t.id !== id);
     setList(next); saveTemplates(next);
     addToast(t('tmpl_deleted'), 'warn');

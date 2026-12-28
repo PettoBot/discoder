@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { DISCORD_USER_AGENT, isSnowflake } from '../../lib/discordApi';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
@@ -6,8 +7,11 @@ export const POST: APIRoute = async ({ request }) => {
     if (!token || !channelId || !messageId) {
       return new Response(JSON.stringify({ error: 'Missing required parameters.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
-    const res = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages/${messageId}`, {
-      headers: { 'Authorization': `Bot ${token}` },
+    if (!isSnowflake(channelId) || !isSnowflake(messageId)) {
+      return new Response(JSON.stringify({ error: 'Invalid Discord channel or message ID.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+    }
+    const res = await fetch(`https://discord.com/api/v10/channels/${channelId.trim()}/messages/${messageId.trim()}`, {
+      headers: { 'Authorization': `Bot ${String(token).trim()}`, 'User-Agent': DISCORD_USER_AGENT },
     });
     const data = await res.json() as any;
     if (!res.ok) {

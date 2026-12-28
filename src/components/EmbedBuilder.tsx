@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import ToastContainer, { addToast } from './ToastSystem';
+import { confirmDialog } from './ConfirmDialog';
 import WebhookManager from './WebhookManager';
 import { I18nProvider, useT } from '../lib/i18n';
 import AppSidebar from './AppSidebar';
@@ -538,7 +539,7 @@ function EmbedItem({embed,onChange,onRemove,onDup,onMoveUp,onMoveDown,canUp,canD
           <button className="eb-icon-btn" onClick={onMoveUp}disabled={!canUp}title="Move up"><Fi name="arrow-up" style={{fontSize:13}}/></button>
           <button className="eb-icon-btn" onClick={onMoveDown}disabled={!canDown}title="Move down"><Fi name="arrow-down" style={{fontSize:13}}/></button>
           <button className="eb-icon-btn" onClick={onDup}title="Duplicate"><Fi name="copy" style={{fontSize:13}}/></button>
-          <button className="eb-icon-btn danger" onClick={()=>{if(confirm(t('eb_confirm_embed')))onRemove();}}title="Delete"><Fi name="trash" style={{fontSize:13}}/></button>
+          <button className="eb-icon-btn danger" onClick={async()=>{if(await confirmDialog(t('eb_confirm_embed'),{danger:true}))onRemove();}}title="Delete"><Fi name="trash" style={{fontSize:13}}/></button>
         </div>
       </div>
 
@@ -703,7 +704,7 @@ function MessageSection({msg,onChange,onRemove,onDup,index,total,forceCollapse,d
             </button>
           )}
           <button className="eb-icon-btn" onClick={onDup}title="Duplicate message"><Fi name="copy" style={{fontSize:13}}/></button>
-          {total>1&&<button className="eb-icon-btn danger" onClick={()=>{if(confirm(t('eb_confirm_msg')))onRemove();}}title="Delete message"><Fi name="trash" style={{fontSize:13}}/></button>}
+          {total>1&&<button className="eb-icon-btn danger" onClick={async()=>{if(await confirmDialog(t('eb_confirm_msg'),{danger:true}))onRemove();}}title="Delete message"><Fi name="trash" style={{fontSize:13}}/></button>}
         </div>
       </div>
 
