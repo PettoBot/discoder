@@ -1308,3 +1308,7 @@ html.lp-html body {
     font-size: 12px;
   }
 }
+
+@media (max-width: 340px) {
+  .lp-footer-grid { grid-template-columns: 1fr; }
+}
