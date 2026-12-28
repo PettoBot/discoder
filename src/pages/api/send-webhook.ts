@@ -1,14 +1,12 @@
 import type { APIRoute } from 'astro';
+import { DISCORD_USER_AGENT, parseDiscordWebhookUrl } from '../../lib/discordApi';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
     const { webhookUrl, components, allowedMentions } = await request.json() as any;
+    const parsedUrl = parseDiscordWebhookUrl(webhookUrl);
 
-    if (
-      !webhookUrl ||
-      typeof webhookUrl !== 'string' ||
-      !webhookUrl.match(/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/.+/)
-    ) {
+    if (!parsedUrl) {
       return new Response(JSON.stringify({ error: 'Invalid webhook URL.' }), {
         status: 400, headers: { 'Content-Type': 'application/json' },
       });
@@ -20,6 +18,9 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
+    parsedUrl.searchParams.set('wait', 'true');
+    parsedUrl.searchParams.set('with_components', 'true');
+
     const body: any = {
       flags: 1 << 15,
       components,
@@ -28,9 +29,9 @@ export const POST: APIRoute = async ({ request }) => {
         : { parse: [] },
     };
 
-    const res = await fetch(`${webhookUrl}?wait=true&with_components=true`, {
+    const res = await fetch(parsedUrl.toString(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'User-Agent': DISCORD_USER_AGENT },
       body: JSON.stringify(body),
     });
 

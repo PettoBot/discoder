@@ -1,10 +1,14 @@
 import type { APIRoute } from 'astro';
+import { DISCORD_USER_AGENT, isSnowflake } from '../../lib/discordApi';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
     const { token, channelId, messageId, components, allowedMentions } = await request.json() as any;
     if (!token || !channelId || !messageId) {
       return new Response(JSON.stringify({ error: 'Missing required parameters.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (!isSnowflake(channelId) || !isSnowflake(messageId)) {
+      return new Response(JSON.stringify({ error: 'Invalid Discord channel or message ID.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
     // The message may have been sent with text or embeds. A components message cannot have them, so they are cleared (Discord answers 50035 otherwise).
     const body: any = {
@@ -16,9 +20,9 @@ export const POST: APIRoute = async ({ request }) => {
         ? { parse: ['everyone', 'roles', 'users'] }
         : { parse: [] },
     };
-    const res = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages/${messageId}`, {
+    const res = await fetch(`https://discord.com/api/v10/channels/${channelId.trim()}/messages/${messageId.trim()}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bot ${token}` },
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bot ${String(token).trim()}`, 'User-Agent': DISCORD_USER_AGENT },
       body: JSON.stringify(body),
     });
     const raw = await res.text();

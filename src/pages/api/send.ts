@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { DISCORD_USER_AGENT, isSnowflake } from '../../lib/discordApi';
 
 export const POST: APIRoute = async ({ request }) => {
   const ct = (s: unknown) => new Response(JSON.stringify(s), { headers: { 'Content-Type': 'application/json' } });
@@ -30,6 +31,12 @@ export const POST: APIRoute = async ({ request }) => {
     if (!token?.trim() || !channelId?.trim() || !components?.length) {
       return new Response(JSON.stringify({ error: 'Missing required fields: token, channelId, or components.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
+    if (!isSnowflake(channelId)) {
+      return new Response(JSON.stringify({ error: 'Invalid Discord channel ID.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (replyId?.trim() && !isSnowflake(replyId)) {
+      return new Response(JSON.stringify({ error: 'Invalid reply message ID.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+    }
 
     const payload: Record<string, unknown> = {
       flags: 1 << 15,
@@ -55,7 +62,7 @@ export const POST: APIRoute = async ({ request }) => {
         method: 'POST',
         headers: {
           'Authorization': `Bot ${token.trim()}`,
-          'User-Agent': 'DiscordComponentBuilder (local, 1.0)',
+          'User-Agent': DISCORD_USER_AGENT,
         },
         body: outForm,
       });
@@ -65,7 +72,7 @@ export const POST: APIRoute = async ({ request }) => {
         headers: {
           'Authorization': `Bot ${token.trim()}`,
           'Content-Type': 'application/json',
-          'User-Agent': 'DiscordComponentBuilder (local, 1.0)',
+          'User-Agent': DISCORD_USER_AGENT,
         },
         body: JSON.stringify(payload),
       });

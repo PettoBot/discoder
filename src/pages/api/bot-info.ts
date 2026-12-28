@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { DISCORD_USER_AGENT } from '../../lib/discordApi';
 
 export const GET: APIRoute = async ({ request }) => {
   const token = new URL(request.url).searchParams.get('token')?.trim();
@@ -6,7 +7,7 @@ export const GET: APIRoute = async ({ request }) => {
 
   try {
     const res = await fetch('https://discord.com/api/v10/users/@me', {
-      headers: { Authorization: `Bot ${token}`, 'User-Agent': 'DiscordComponentBuilder (local, 1.0)' },
+      headers: { Authorization: `Bot ${token}`, 'User-Agent': DISCORD_USER_AGENT },
     });
     if (!res.ok) return new Response(JSON.stringify({ error: 'Invalid token' }), { status: res.status });
     const d = await res.json() as { id: string; username: string; avatar: string | null; global_name?: string | null };

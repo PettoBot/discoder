@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { DISCORD_USER_AGENT, isSnowflake } from '../../lib/discordApi';
 
 export const POST: APIRoute = async ({ request }) => {
   const json = (s: unknown, status = 200) =>
@@ -11,6 +12,7 @@ export const POST: APIRoute = async ({ request }) => {
       channelId: string; token: string;
       messageId?: string; threadId?: string; replyId?: string;
       username?: string; avatar_url?: string;
+      allowedMentions?: boolean;
       attachments?: Array<{ id: number; filename: string }>;
     };
     let incomingForm: FormData | null = null;
@@ -25,10 +27,22 @@ export const POST: APIRoute = async ({ request }) => {
     } else {
       body = await request.json();
     }
-    const { content, embeds, components, channelId, token, messageId, threadId, replyId, username, avatar_url, attachments } = body;
+    const { content, embeds, components, channelId, token, messageId, threadId, replyId, username, avatar_url, allowedMentions, attachments } = body;
 
     if (!token?.trim() || !channelId?.trim()) {
       return json({ error: 'Missing required fields: token or channelId.' }, 400);
+    }
+    if (!isSnowflake(channelId)) {
+      return json({ error: 'Invalid Discord channel ID.' }, 400);
+    }
+    if (messageId?.trim() && !isSnowflake(messageId)) {
+      return json({ error: 'Invalid Discord message ID.' }, 400);
+    }
+    if (threadId?.trim() && !isSnowflake(threadId)) {
+      return json({ error: 'Invalid Discord thread ID.' }, 400);
+    }
+    if (replyId?.trim() && !isSnowflake(replyId)) {
+      return json({ error: 'Invalid Discord reply message ID.' }, 400);
     }
 
     const payload: Record<string, unknown> = { embeds };
@@ -36,16 +50,21 @@ export const POST: APIRoute = async ({ request }) => {
     if (Array.isArray(components) && components.length > 0) payload.components = components;
     if (username?.trim()) payload.username = username;
     if (avatar_url?.trim()) payload.avatar_url = avatar_url;
+    if (typeof allowedMentions === 'boolean') {
+      payload.allowed_mentions = allowedMentions
+        ? { parse: ['everyone', 'roles', 'users'] }
+        : { parse: [] };
+    }
     if (replyId?.trim() && !messageId) payload.message_reference = { message_id: replyId.trim(), fail_if_not_exists: false };
 
-    let url = messageId
-      ? `https://discord.com/api/v10/channels/${channelId.trim()}/messages/${messageId}`
+    let url = messageId?.trim()
+      ? `https://discord.com/api/v10/channels/${channelId.trim()}/messages/${messageId.trim()}`
       : `https://discord.com/api/v10/channels/${channelId.trim()}/messages`;
     if (threadId?.trim() && !messageId) url += `?thread_id=${threadId.trim()}`;
 
     // A message that uses components V2 cannot be changed into a normal one, so it is said before Discord answers with a bare 400.
-    if (messageId) {
-      const current = await fetch(url, { headers: { Authorization: `Bot ${token.trim()}`, 'User-Agent': 'DiscordComponentBuilder (local, 1.0)' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { flags?: number } | null;
+    if (messageId?.trim()) {
+      const current = await fetch(url, { headers: { Authorization: `Bot ${token.trim()}`, 'User-Agent': DISCORD_USER_AGENT } }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { flags?: number } | null;
       if (current && typeof current.flags === 'number' && (current.flags & (1 << 15))) {
         return json({ error: 'This message uses components V2.', code: 'v2_message' }, 400);
       }
@@ -66,7 +85,7 @@ export const POST: APIRoute = async ({ request }) => {
         method: messageId ? 'PATCH' : 'POST',
         headers: {
           Authorization: `Bot ${token.trim()}`,
-          'User-Agent': 'DiscordComponentBuilder (local, 1.0)',
+          'User-Agent': DISCORD_USER_AGENT,
         },
         body: outForm,
       });
@@ -76,7 +95,7 @@ export const POST: APIRoute = async ({ request }) => {
         headers: {
           Authorization: `Bot ${token.trim()}`,
           'Content-Type': 'application/json',
-          'User-Agent': 'DiscordComponentBuilder (local, 1.0)',
+          'User-Agent': DISCORD_USER_AGENT,
         },
         body: JSON.stringify(payload),
       });

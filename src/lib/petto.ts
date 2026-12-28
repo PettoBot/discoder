@@ -199,7 +199,19 @@ export function cleanV2Components(raw: unknown): { components: any[]; dropped: b
   return { components, dropped: after.components < before.components || after.chars < before.chars };
 }
 
-const stripIds = (nodes: any): any => JSON.parse(JSON.stringify(nodes, (key, value) => (key === '_id' || key === 'id' || value === null ? undefined : value)));
+function stripIds(node: any): any {
+  if (Array.isArray(node)) return node.map(stripIds);
+  if (!node || typeof node !== 'object') return node;
+  const isComponentNode = typeof node.type === 'number';
+  const out: Record<string, any> = {};
+  for (const [key, value] of Object.entries(node)) {
+    if (key === '_id' || value === null || value === undefined) continue;
+    // Strip only component node IDs; keep emoji.id and default_values[].id intact
+    if (key === 'id' && isComponentNode) continue;
+    out[key] = stripIds(value);
+  }
+  return out;
+}
 
 export function encodePettoV2Code(components: unknown): string {
   const { components: clean } = cleanV2Components(components);
