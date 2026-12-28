@@ -1271,7 +1271,9 @@ html.lp-html body {
   .lp-hero-grid { grid-template-columns: 1fr; }
   .lp-showcase { grid-template-columns: 1fr; }
   .lp-oss-card { grid-template-columns: 1fr; }
-  .lp-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+  .lp-foot-brand { grid-column: 1 / -1; }
+  .lp-foot-brand p { max-width: 420px; }
 }
 
 @media (max-width: 760px) {
@@ -1282,11 +1284,16 @@ html.lp-html body {
   .lp-hero { padding: 38px 0 32px; }
   .lp-section { padding: 48px 0; }
   .lp-oss-card { padding: 24px; }
-  .lp-footer-grid { grid-template-columns: 1fr; }
+  .lp-footer { padding: 38px 0 28px; }
+  .lp-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  .lp-foot-col a,
+  .lp-foot-col button { padding: 5px 0; font-size: 13px; }
+  .lp-foot-bottom { margin-top: 26px; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .lp-foot-legal { gap: 10px 16px; }
 }
 
 @media (max-width: 480px) {
-  .lp-container { padding: 0 14px; }
+  .lp-container { padding: 0 20px; }
   .lp-nav-inner {
     height: auto;
     min-height: 60px;
