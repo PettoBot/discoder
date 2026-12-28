@@ -1,4 +1,4 @@
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
 :root {
   color-scheme: dark;
@@ -3068,6 +3068,23 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
   .app-body[data-mtab="edit"] .mp-tree,
   .app-body[data-mtab="props"] .mp-props,
   .app-body[data-mtab="preview"] .mp-preview { display: flex !important; }
+  .app-body[data-mtab="tree"] .mp-tree {
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .app-body[data-mtab="tree"] .mp-tree > .config-bar,
+  .app-body[data-mtab="tree"] .mp-tree > .toolbar,
+  .app-body[data-mtab="tree"] .mp-tree > .panel-header,
+  .app-body[data-mtab="tree"] .mp-tree > div:not(.panel-body) {
+    flex-shrink: 0;
+  }
+  .app-body[data-mtab="tree"] .mp-tree > .panel-body {
+    flex: 0 0 auto;
+    overflow-y: visible;
+    min-height: 240px;
+    padding-bottom: 28px;
+  }
   .app-body[data-mtab="preview"] .mp-preview .panel-center { display: block !important; width: 100% !important; flex: 1; min-height: 0; overflow-y: auto; }
   .app-body[data-mtab="setup"] .mp-tree { display: flex !important; }
   .app-body[data-mtab="setup"] .mp-msgs,
@@ -3119,7 +3136,10 @@ small { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums
 
   input, textarea, select { font-size: 16px; padding: 10px 11px; }
   input[type="color"] { height: 40px; width: 48px; }
-  button:not(.ui-switch):not(.dt-switch):not(.spot-dot):not(.spot-x):not(.spot-btn-sec):not(.spot-btn-pri):not(.modal-page-dot):not(.swatch):not(.eb-swatch):not(.lp-lang-btn):not(.lp-lang-opt):not(.sb-lang-btn):not(.sb-lang-compact):not(.ui-select-opt) { min-height: 38px; }
+  html:not(.lp-html) button:not(.ui-switch):not(.dt-switch):not(.spot-dot):not(.spot-x):not(.spot-btn-sec):not(.spot-btn-pri):not(.modal-page-dot):not(.swatch):not(.eb-swatch):not(.sb-lang-btn):not(.sb-lang-compact):not(.ui-select-opt):not(.tree-twist) { min-height: 38px; }
+  .tree-twist { width: 22px; height: 22px; min-height: 0; padding: 0; }
+  .lp-swatch { width: 22px; height: 22px; min-height: 0; padding: 0; }
+  .lp-dc-react { min-height: 0; }
   .spot-dot { width: 7px; height: 7px; min-height: 0; }
   .spot-dot.active { width: 18px; }
   .spot-x { width: 32px; height: 32px; min-height: 0; }
