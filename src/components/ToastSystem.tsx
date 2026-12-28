@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IcCheck, IcX, IcAlertTriangle, IcInfo } from './Icons';
+import ConfirmHost from './ConfirmDialog';
 
 export type ToastKind = 'ok' | 'err' | 'warn' | 'info';
 
@@ -78,28 +79,31 @@ export default function ToastContainer() {
     };
   }, []);
 
-  if (!toasts.length) return null;
-
   return (
-    <div className="toast-container" role="status" aria-live="polite">
-      {toasts.map(t => (
-        <div
-          key={t.id}
-          className={`toast toast-${t.kind}`}
-          style={{ ['--toast-delay' as string]: `${Math.max(300, t.ttl - 240)}ms` }}
-        >
-          <span className="toast-icon">{ICON[t.kind]}</span>
-          <span className="toast-text">{t.msg}</span>
-          <button
-            type="button"
-            className="toast-close"
-            onClick={() => dismiss(t.id)}
-            aria-label="Close"
-          >
-            <IcX size={12} />
-          </button>
+    <>
+      {toasts.length > 0 && (
+        <div className="toast-container" role="status" aria-live="polite">
+          {toasts.map(t => (
+            <div
+              key={t.id}
+              className={`toast toast-${t.kind}`}
+              style={{ ['--toast-delay' as string]: `${Math.max(300, t.ttl - 240)}ms` }}
+            >
+              <span className="toast-icon">{ICON[t.kind]}</span>
+              <span className="toast-text">{t.msg}</span>
+              <button
+                type="button"
+                className="toast-close"
+                onClick={() => dismiss(t.id)}
+                aria-label="Close"
+              >
+                <IcX size={12} />
+              </button>
+            </div>
+          ))}
         </div>
-      ))}
-    </div>
+      )}
+      <ConfirmHost />
+    </>
   );
 }
