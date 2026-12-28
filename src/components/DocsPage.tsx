@@ -256,8 +256,10 @@ function searchDocPages(pages: DocPageDef[], rawQuery: string, lang: DocLang): S
     // Bonus for hitting every query term
     if (matchedTokens.size === tokens.length) totalScore *= 1.25;
 
-    const useSummary = !bestSnippetSec || bestSnippetSec.kind === 'title' || bestSnippetSec.kind === 'summary';
-    const rawSnippet = useSummary ? page.summary : bestSnippetSec.text;
+    const rawSnippet =
+      bestSnippetSec && bestSnippetSec.kind !== 'title' && bestSnippetSec.kind !== 'summary'
+        ? bestSnippetSec.text
+        : page.summary;
     const snippet = buildSnippet(rawSnippet, tokens);
 
     hits.push({
